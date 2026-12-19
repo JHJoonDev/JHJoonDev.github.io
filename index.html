@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; frame-src 'self'; connect-src 'none'; font-src 'self' data:; base-uri 'self'; form-action 'none'">
+  <title>JHJoon — Playable Tech Notes</title>
+  <meta name="description" content="화합물 데이터와 제약 R&amp;D 현장을 다루는 화학정보학 엔지니어의 플레이어블 기술 블로그. 16GB 데스크탑 홈서버에서 로컬 AI 에이전트 팀과 함께 만든 웹 장난감과 자동화 기록을 나눕니다.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#FAF9F6">
+  <link rel="canonical" href="https://jhjoondev.github.io/">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="JHJoon — Playable Tech Notes" href="rss.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="JHJoon">
+  <meta property="og:title" content="JHJoon — Playable Tech Notes">
+  <meta property="og:description" content="화합물 데이터와 제약 R&amp;D 현장을 다루는 화학정보학 엔지니어의 플레이어블 기술 블로그. 16GB 데스크탑 홈서버에서 로컬 AI 에이전트 팀과 함께 만든 웹 장난감과 자동화 기록을 나눕니다.">
+  <meta property="og:url" content="https://jhjoondev.github.io/">
+  <meta property="og:image" content="https://jhjoondev.github.io/assets/og/2026-12-13-lcms-peak-detective-chemoinfo-sim.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="JHJoon — Playable Tech Notes">
+  <meta name="twitter:description" content="화합물 데이터와 제약 R&amp;D 현장을 다루는 화학정보학 엔지니어의 플레이어블 기술 블로그. 16GB 데스크탑 홈서버에서 로컬 AI 에이전트 팀과 함께 만든 웹 장난감과 자동화 기록을 나눕니다.">
+  <meta name="twitter:image" content="https://jhjoondev.github.io/assets/og/2026-12-13-lcms-peak-detective-chemoinfo-sim.png">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="assets/theme_toggle.js"></script>
+  <script defer src="assets/showreel_data.js"></script>
+  <script defer src="assets/showreel.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "JHJoon — Playable Tech Notes",
+  "url": "https://jhjoondev.github.io/",
+  "description": "화합물 데이터와 제약 R&D 현장을 다루는 화학정보학 엔지니어의 플레이어블 기술 블로그. 16GB 데스크탑 홈서버에서 로컬 AI 에이전트 팀과 함께 만든 웹 장난감과 자동화 기록을 나눕니다.",
+  "inLanguage": "ko-KR",
+  "author": {
+    "@type": "Person",
+    "name": "JHJoon",
+    "url": "https://github.com/JHJoonDev"
+  }
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="./">
+        <span class="brand-name">JHJoon</span>
+        <span class="brand-sub">Chemoinformatics Engineer · Web Toys &amp; Multi-Agent Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a class="nav-link" href="./" aria-current="page">글 목록</a>
+        <a class="nav-link" href="arcade/index.html">장난감 오락실</a>
+        <a class="nav-link" href="museum/index.html">분자 박물관</a>
+        <a class="nav-link" href="rss.xml">RSS</a>
+        <a class="nav-link" href="https://github.com/JHJoonDev" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        
+        <button type="button" class="theme-btn" id="themeToggle" aria-label="라이트 다크 테마 전환" aria-pressed="false">다크 모드</button>
+      </nav>
+    </div>
+  </header>
+  <main id="mainContent" class="container home-container">
+    <section class="web-hero" aria-label="소개 및 연구실 히어로">
+      <div class="hero-copy">
+        <span class="hero-status-pill"><span class="hero-status-dot" aria-hidden="true"></span>Chemoinformatics × Local Multi-Agent Lab</span>
+        <h1 class="hero-title">읽고 끝나는 글 대신, 브라우저에서 직접 만져 보는 기술 기록</h1>
+        <p class="hero-lead">화합물 데이터와 제약 R&amp;D 현장을 다루는 화학정보학(Chemoinformatics) 엔지니어입니다. 집의 16GB 데스크탑 홈서버(RTX 2060 6GB)에서 로컬 AI 에이전트 팀과 함께 직접 만지고 놀 수 있는 웹 장난감과 자동화 파이프라인을 실험하고 기록합니다.</p>
+        <div class="hero-stack-list" aria-label="핵심 기술 스택">
+          <span class="hero-stack-tag">Zero-CDN Playable</span>
+          <span class="hero-stack-tag">Chemoinformatics &amp; GxP</span>
+          <span class="hero-stack-tag">11-Bot Local Ops</span>
+        </div>
+        <div class="hero-cta-row">
+          <a class="btn btn-primary" href="posts/2026-12-13-lcms-peak-detective-chemoinfo-sim/index.html">🔬 최신 플레이어블 #03 바로 실행 →</a>
+          <a class="btn btn-secondary" href="arcade/index.html">장난감 오락실 4종 둘러보기</a>
+        </div>
+      </div>
+      <div class="hero-cinema-frame">
+        <video id="heroLabVideo" class="hero-video" autoplay loop muted playsinline preload="metadata" poster="assets/hero/hero_lab_poster.webp" width="1280" height="720">
+          <source src="assets/hero/hero_lab_loop.webm" type="video/webm">
+          <source src="assets/hero/hero_lab_loop.mp4" type="video/mp4">
+        </video>
+        <img class="hero-poster-fallback" src="assets/hero/hero_lab_poster.webp" alt="화학정보학 엔지니어의 등각 서재 및 데스크탑 홈서버 디오라마" width="1280" height="720">
+        <button type="button" id="heroMotionToggle" class="hero-motion-toggle" aria-label="배경 모션 일시정지" aria-pressed="false">⏸ 모션</button>
+      </div>
+    </section>
+    
+    <section id="engineeringShowreel" class="showreel-section" aria-labelledby="showreelHeading" data-showreel-bound="0">
+      <div class="showreel-header">
+        <div>
+          <span class="section-kicker">Engineering Showreel · 6 Chapters</span>
+          <h2 id="showreelHeading" class="section-heading">엔지니어링 쇼릴</h2>
+          <p class="section-lead">화학정보학 파이프라인부터 품질 검증, 분자 시각화, 로컬 에이전트 작업실까지 6개 핵심 엔지니어링 흐름을 구조 도해로 둘러보세요.</p>
+        </div>
+      </div>
+
+      <div class="showreel-shell">
+        <div class="showreel-tabs" role="tablist" aria-label="엔지니어링 쇼릴 6개 챕터">
+          <button type="button" class="showreel-tab" role="tab" id="showreelTab-1" data-showreel-slot="blog_hero_01_chem_meets_code" aria-selected="true" aria-controls="showreelStagePanel"><span class="showreel-tab-num">01</span><span class="showreel-tab-label">화학 × 코드</span></button><button type="button" class="showreel-tab" role="tab" id="showreelTab-2" data-showreel-slot="blog_hero_02_interactive_sim_stage" aria-selected="false" aria-controls="showreelStagePanel"><span class="showreel-tab-num">02</span><span class="showreel-tab-label">시뮬레이션 무대</span></button><button type="button" class="showreel-tab" role="tab" id="showreelTab-3" data-showreel-slot="blog_hero_03_precision_verification" aria-selected="false" aria-controls="showreelStagePanel"><span class="showreel-tab-num">03</span><span class="showreel-tab-label">정밀 검증</span></button><button type="button" class="showreel-tab" role="tab" id="showreelTab-4" data-showreel-slot="blog_hero_04_molecular_architecture" aria-selected="false" aria-controls="showreelStagePanel"><span class="showreel-tab-num">04</span><span class="showreel-tab-label">분자 아키텍처</span></button><button type="button" class="showreel-tab" role="tab" id="showreelTab-5" data-showreel-slot="blog_hero_05_cleanroom_automation" aria-selected="false" aria-controls="showreelStagePanel"><span class="showreel-tab-num">05</span><span class="showreel-tab-label">클린룸 자동화</span></button><button type="button" class="showreel-tab" role="tab" id="showreelTab-6" data-showreel-slot="blog_hero_06_builders_atelier" aria-selected="false" aria-controls="showreelStagePanel"><span class="showreel-tab-num">06</span><span class="showreel-tab-label">메이커 작업실</span></button>
+        </div>
+
+        <div id="showreelStagePanel" class="showreel-stage-grid" role="tabpanel" aria-labelledby="showreelTab-1">
+          <div id="showreelFrame" class="showreel-cinema-frame is-reduced-motion">
+            <img id="showreelPoster" class="showreel-poster" src="assets/showreel/blog_hero_01_chem_meets_code_poster.svg" alt="화학 × 코드 파이프라인 프리뷰" width="960" height="540">
+            <video id="showreelVideo" class="showreel-video hidden" muted loop playsinline preload="none" poster="assets/showreel/blog_hero_01_chem_meets_code_poster.svg" aria-hidden="true"></video>
+            <button type="button" id="showreelMotionToggle" class="hero-motion-toggle hidden" aria-label="쇼릴 모션 전환" aria-pressed="false">⏸ 모션</button>
+          </div>
+          <div class="showreel-caption-box">
+            <span id="showreelOrder" class="cinema-domain">01 / 06</span>
+            <h3 id="showreelTitle" class="showreel-title">화학 × 코드 파이프라인</h3>
+            <p id="showreelSubtitle" class="showreel-subtitle">Chem Meets Code</p>
+            <p id="showreelCaption" class="showreel-caption">화합물 구조 데이터와 정량적 구조-활성 관계(QSAR) 연산을 하나의 재현 가능한 소프트웨어 흐름으로 엮습니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="filter-bar" role="group" aria-label="카테고리 필터">
+      <button type="button" class="filter-chip" data-category="all" aria-pressed="true">전체</button><button type="button" class="filter-chip" data-category="playable-toys" aria-pressed="false">🎮 Playable Toys</button><button type="button" class="filter-chip" data-category="agent-engineering" aria-pressed="false">🤖 Agent Engineering</button><button type="button" class="filter-chip" data-category="bio-ai" aria-pressed="false">🧬 Bio × AI</button>
+    </div>
+
+    <section class="featured-card post-filter-item" data-categories="playable-toys,bio-ai" aria-label="대표 플레이어블 포스트">
+      <a class="featured-thumb-link" href="posts/2026-12-13-lcms-peak-detective-chemoinfo-sim/index.html">
+        <img class="featured-thumb" src="assets/thumbs/2026-12-13-lcms-peak-detective-chemoinfo-sim.png" alt="LC-MS Peak Detective 아트워크 미리보기" width="1200" height="630">
+      </a>
+      <div class="featured-body">
+        <div class="meta-row">
+          <span class="badge-playable">🎮 LIVE PLAYABLE #03</span>
+          <time datetime="2026-12-13">2026-12-13</time>
+          <span>읽기 약 7분</span>
+        </div>
+        <h2 class="featured-title"><a href="posts/2026-12-13-lcms-peak-detective-chemoinfo-sim/index.html">미량 불순물 추리가 정반응 예측보다 어려운 이유: 브라우저로 옮긴 LC-MS 피크 탐정 시뮬레이터</a></h2>
+        <p class="featured-desc">제약 CMC 현장에서 0.05% 미지 피크를 추적하는 사고 과정을 결정론적 HRMS 정밀 질량·동위원소 봉투·CID MS/MS 물리 엔진과 6개 사건 시뮬레이터로 구현한 제작기입니다.</p>
+        <div class="tag-list"><span class="tag-pill">#Chemoinformatics</span><span class="tag-pill">#LCMS</span><span class="tag-pill">#CMC</span><span class="tag-pill">#PlayableBlog</span><span class="tag-pill">#ZeroCDN</span></div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="posts/2026-12-13-lcms-peak-detective-chemoinfo-sim/index.html">🎮 바로 플레이 &amp; 제작기 읽기 →</a>
+          <a class="btn btn-secondary" href="play/03-lcms-peak-detective/index.html" target="_blank" rel="noopener noreferrer">⛶ 게임만 전체화면 실행 ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="최근 노트 목록">
+      <h2 class="section-heading">최근 노트</h2>
+      <div class="post-list">
+        <article class="post-row post-filter-item" data-categories="agent-engineering,playable-toys">
+          <div>
+            <div class="meta-row">
+              <span class="badge-category">🤖 Agent Engineering</span><span class="badge-category">🎮 Playable Toys</span>
+              <time datetime="2026-12-18">2026-12-18</time>
+              <span>읽기 약 8분</span>
+            </div>
+            <h3 class="post-row-title"><a href="posts/2026-12-18-graph-split-label-cliff-applicability-domain/index.html">같은 모델이 0.911에서 0.714로: 그래프 벤치마크는 분할이 점수를 정한다</a></h3>
+            <p class="post-row-excerpt">같은 5-NN 모델이 무작위 분할에서는 순위 점수(ROC-AUC) 0.911, 순환 코어를 통째로 떼어 낸 코어 분할에서는 0.714를 받았습니다. 합성 그래프 50,000개 벤치마크로 학습·시험 누수, 라벨 절벽, 적용 영역(Applicability Domain) 보류 임계값이 점수를 어떻게 바꾸는지 직접 만져 볼 수 있게 정리했습니다.</p>
+          </div>
+          
+        </article><article class="post-row post-filter-item" data-categories="agent-engineering,playable-toys">
+          <div>
+            <div class="meta-row">
+              <span class="badge-category">🤖 Agent Engineering</span><span class="badge-category">🎮 Playable Toys</span>
+              <time datetime="2026-12-17">2026-12-17</time>
+              <span>읽기 약 7분</span>
+            </div>
+            <h3 class="post-row-title"><a href="posts/2026-12-17-threads-isometric-store-miniature-skill/index.html">스레드에서 본 가게 미니어처 프롬프트를 로컬 에이전트 스킬로 옮겨 본 이야기</a></h3>
+            <p class="post-row-excerpt">스레드(Threads)에서 본 &#x27;실제 가게 외관 사진 → 3D 아이소메트릭 미니어처&#x27; 프롬프트 아이디어를 출발점으로, 여러 매장을 같은 크기(폭 70%, 좌우 여백 15%)와 파스텔 배경으로 맞추는 로컬 스킬(isometric-store-miniature)과 오프라인 Pillow 정규화 파이프라인을 만든 제작기입니다.</p>
+          </div>
+          
+        </article><article class="post-row post-filter-item" data-categories="agent-engineering">
+          <div>
+            <div class="meta-row">
+              <span class="badge-category">🤖 Agent Engineering</span>
+              <time datetime="2026-12-16">2026-12-16</time>
+              <span>읽기 약 8분</span>
+            </div>
+            <h3 class="post-row-title"><a href="posts/2026-12-16-cloud-vm-open-source-audit-freefall-grad-gpui-kit/index.html">GitHub 스타와 README는 절반만 믿는다: 클라우드 Linux VM에서 직접 빌드해 본 급상승 오픈소스 3종 (Freefall · Grad · GPUI Kit 1.0)</a></h3>
+            <p class="post-row-excerpt">해커 뉴스와 GitHub에서 급상승한 오픈소스 3종(Freefall, Grad, GPUI Kit 1.0)을 격리 클라우드 Linux VM에서 직접 빌드·실행해 README 홍보 주장과 실제 터미널 관측치, 미확인 경계를 항목별로 검증한 1인칭 엔지니어링 리뷰입니다.</p>
+          </div>
+          
+        </article><article class="post-row post-filter-item" data-categories="playable-toys,agent-engineering">
+          <div>
+            <div class="meta-row">
+              <span class="badge-category">🎮 Playable Toys</span><span class="badge-category">🤖 Agent Engineering</span>
+              <time datetime="2026-12-11">2026-12-11</time>
+              <span>읽기 약 7분</span>
+            </div>
+            <h3 class="post-row-title"><a href="posts/2026-12-11-jhj-cat-office-tycoon/index.html">16GB 데스크탑 홈서버의 AI 에이전트 팀을 고양이 오피스 타이쿤 웹 장난감으로 만든 이야기</a></h3>
+            <p class="post-row-excerpt">16GB 데스크탑 홈서버(RTX 2060 6GB)에서 일하는 로컬 AI 에이전트 팀을 브라우저에서 직접 만지고 놀 수 있는 고양이 오피스 웹 장난감으로 만든 과정과 42종 스프라이트 외곽선 BFS 투명화·Zero-CDN·이종 모델 교차 검증 기록입니다.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="play/01-jhj-bot-town/index.html" target="_blank" rel="noopener noreferrer">⛶ 전체화면 실행 ↗</a>
+        </article>
+      </div>
+      <div id="emptyCategoryState" class="empty-state hidden" role="status">
+        이 카테고리의 첫 노트를 준비하고 있습니다. 조만간 제약·화학 QA 도메인 웹 장난감과 실험 기록을 올릴 예정입니다.
+      </div>
+    </section>
+    
+    <section class="project-cinema-section" aria-labelledby="projectShowcaseHeading">
+      <div class="section-header-row">
+        <div>
+          <span class="section-kicker">Interactive Portfolio · 6 Projects</span>
+          <h2 id="projectShowcaseHeading" class="section-heading">화학·품질·시뮬레이션 6대 프로젝트</h2>
+          <p class="section-lead">카드를 가리키거나 포커스하면 각 작업의 핵심 화면을 무음 시네마그래프로 미리 볼 수 있습니다. 모션 감축 설정 시에는 정지 포스터를 유지합니다.</p>
+        </div>
+      </div>
+      <div class="project-cinema-grid">
+        <article class="project-cinema-card" data-cinema-card="proj_01_chem_workbench" data-cinema-state="video-ready" tabindex="0">
+          <div class="cinema-media">
+            <img class="cinema-poster" src="assets/cinemagraphs/proj_01_chem_workbench_poster.webp" alt="화합물 합성·불순물 분석 워크벤치 프리뷰" width="960" height="540">
+            <video class="cinema-video" muted loop playsinline preload="none" poster="assets/cinemagraphs/proj_01_chem_workbench_poster.webp" aria-hidden="true"><source src="assets/showcase/flow_chem_workbench.webm" type="video/webm"><source src="assets/showcase/flow_chem_workbench.mp4" type="video/mp4"></video>
+            <button type="button" class="cinema-preview-btn" aria-label="화합물 합성·불순물 분석 워크벤치 시네마그래프 미리보기 전환" aria-pressed="false">▶ 프리뷰</button>
+          </div>
+          <div class="cinema-card-body">
+            <span class="cinema-domain">화학정보학 · 합성 R&amp;D</span>
+            <h3 class="cinema-title">화합물 합성·불순물 분석 워크벤치</h3>
+            <p class="cinema-subtitle">Chem R&amp;D Workbench</p>
+            <p class="cinema-desc">합성 경로, 원료·중간체 물성, 고분해능 불순물 스펙트럼을 한 화면에서 대조하고 실험 이력을 추적하는 로컬 화학정보학 워크벤치입니다.</p>
+            <div class="cinema-card-foot">
+              <span class="cinema-status-text">로컬 R&amp;D 워크벤치</span>
+            </div>
+          </div>
+        </article><article class="project-cinema-card" data-cinema-card="proj_02_gxp_copilot" data-cinema-state="video-ready" tabindex="0">
+          <div class="cinema-media">
+            <img class="cinema-poster" src="assets/cinemagraphs/proj_02_gxp_copilot_poster.webp" alt="GxP 문서 검증 코파일럿 프리뷰" width="960" height="540">
+            <video class="cinema-video" muted loop playsinline preload="none" poster="assets/cinemagraphs/proj_02_gxp_copilot_poster.webp" aria-hidden="true"><source src="assets/showcase/flow_gxp_copilot.webm" type="video/webm"><source src="assets/showcase/flow_gxp_copilot.mp4" type="video/mp4"></video>
+            <button type="button" class="cinema-preview-btn" aria-label="GxP 문서 검증 코파일럿 시네마그래프 미리보기 전환" aria-pressed="false">▶ 프리뷰</button>
+          </div>
+          <div class="cinema-card-body">
+            <span class="cinema-domain">규제 문서 · 품질보증</span>
+            <h3 class="cinema-title">GxP 문서 검증 코파일럿</h3>
+            <p class="cinema-subtitle">gxp-doc-copilot</p>
+            <p class="cinema-desc">의약품 제조·품질관리 기준(GxP) 표준작업지침서(SOP)와 변경 이력의 문구·표·수치 불일치를 자동 대조하고 근거 줄 번호를 제시합니다.</p>
+            <div class="cinema-card-foot">
+              <span class="cinema-status-text">로컬 문서 검증 도구</span>
+            </div>
+          </div>
+        </article><article class="project-cinema-card" data-cinema-card="proj_03_reaction_doe" data-cinema-state="video-ready" tabindex="0">
+          <div class="cinema-media">
+            <img class="cinema-poster" src="assets/showcase/flow_reaction_card_studio_poster.png" alt="ReactionCard &amp; DoE Studio 프리뷰" width="960" height="540">
+            <video class="cinema-video" muted loop playsinline preload="none" poster="assets/showcase/flow_reaction_card_studio_poster.png" aria-hidden="true"><source src="assets/showcase/flow_reaction_card_studio.webm" type="video/webm"><source src="assets/showcase/flow_reaction_card_studio.mp4" type="video/mp4"></video>
+            <button type="button" class="cinema-preview-btn" aria-label="ReactionCard &amp; DoE Studio 시네마그래프 미리보기 전환" aria-pressed="false">▶ 프리뷰</button>
+          </div>
+          <div class="cinema-card-body">
+            <span class="cinema-domain">반응 최적화 · DoE</span>
+            <h3 class="cinema-title">ReactionCard &amp; DoE Studio</h3>
+            <p class="cinema-subtitle">합성 스크리닝 · 실험계획법 스튜디오</p>
+            <p class="cinema-desc">엑셀 반응 스크리닝 표를 붙여넣으면 논문 규격 비교 장표, 2인자 수율·불순물 히트맵, 실험계획법(DoE) 미실험 추천 조건 3가지를 즉시 생성합니다.</p>
+            <div class="cinema-card-foot">
+              <span class="cinema-status-text">오프라인 단일 파일 웹앱</span>
+            </div>
+          </div>
+        </article><article class="project-cinema-card" data-cinema-card="proj_04_lcms_detective" data-cinema-state="video-ready" tabindex="0">
+          <div class="cinema-media">
+            <img class="cinema-poster" src="assets/cinemagraphs/proj_04_lcms_detective_poster.webp" alt="LC-MS Peak Detective 프리뷰" width="960" height="540">
+            <video class="cinema-video" muted loop playsinline preload="none" poster="assets/cinemagraphs/proj_04_lcms_detective_poster.webp" aria-hidden="true"><source src="assets/cinemagraphs/proj_04_lcms_detective.webm" type="video/webm"><source src="assets/cinemagraphs/proj_04_lcms_detective.mp4" type="video/mp4"></video>
+            <button type="button" class="cinema-preview-btn" aria-label="LC-MS Peak Detective 시네마그래프 미리보기 전환" aria-pressed="false">▶ 프리뷰</button>
+          </div>
+          <div class="cinema-card-body">
+            <span class="cinema-domain">분석화학 · 플레이어블 #03</span>
+            <h3 class="cinema-title">LC-MS Peak Detective</h3>
+            <p class="cinema-subtitle">미지 불순물 질량분석 추리 시뮬레이터</p>
+            <p class="cinema-desc">0.05% 기준을 넘긴 미지 피크를 정밀 질량차(ΔDa), M+2 동위원소 봉투, 희석액 대조군과 충돌 유도 조각화(CID MS/MS)로 추리하는 6개 사건 시뮬레이터입니다.</p>
+            <div class="cinema-card-foot">
+              <a class="btn btn-secondary btn-sm cinema-card-cta" href="posts/2026-12-13-lcms-peak-detective-chemoinfo-sim/index.html">바로 플레이 →</a>
+            </div>
+          </div>
+        </article><article class="project-cinema-card" data-cinema-card="proj_05_gmp_crisis" data-cinema-state="video-ready" tabindex="0">
+          <div class="cinema-media">
+            <img class="cinema-poster" src="assets/cinemagraphs/proj_05_gmp_crisis_poster.webp" alt="GMP Batch Crisis 프리뷰" width="960" height="540">
+            <video class="cinema-video" muted loop playsinline preload="none" poster="assets/cinemagraphs/proj_05_gmp_crisis_poster.webp" aria-hidden="true"><source src="assets/cinemagraphs/proj_05_gmp_crisis.webm" type="video/webm"><source src="assets/cinemagraphs/proj_05_gmp_crisis.mp4" type="video/mp4"></video>
+            <button type="button" class="cinema-preview-btn" aria-label="GMP Batch Crisis 시네마그래프 미리보기 전환" aria-pressed="false">▶ 프리뷰</button>
+          </div>
+          <div class="cinema-card-body">
+            <span class="cinema-domain">제조 품질 · GMP</span>
+            <h3 class="cinema-title">GMP Batch Crisis</h3>
+            <p class="cinema-subtitle">출하 12시간 전 제약 품질 위기 시뮬레이션</p>
+            <p class="cinema-desc">출하 직전 클린룸 일탈 경보와 품질 실사 압박 속에서 의약품 제조·품질관리 기준(GMP)에 따라 배치 보류, 원인 조사, 출하 판단을 직접 내리는 제약 품질보증(QA) 시뮬레이션입니다.</p>
+            <div class="cinema-card-foot">
+              <a class="btn btn-secondary btn-sm cinema-card-cta" href="arcade/index.html">오락실 보기 →</a>
+            </div>
+          </div>
+        </article><article class="project-cinema-card" data-cinema-card="proj_06_scaleup_tycoon" data-cinema-state="video-ready" tabindex="0">
+          <div class="cinema-media">
+            <img class="cinema-poster" src="assets/cinemagraphs/proj_06_scaleup_tycoon_poster.webp" alt="Scale-Up Reactor Tycoon 프리뷰" width="960" height="540">
+            <video class="cinema-video" muted loop playsinline preload="none" poster="assets/cinemagraphs/proj_06_scaleup_tycoon_poster.webp" aria-hidden="true"><source src="assets/cinemagraphs/proj_06_scaleup_tycoon.webm" type="video/webm"><source src="assets/cinemagraphs/proj_06_scaleup_tycoon.mp4" type="video/mp4"></video>
+            <button type="button" class="cinema-preview-btn" aria-label="Scale-Up Reactor Tycoon 시네마그래프 미리보기 전환" aria-pressed="false">▶ 프리뷰</button>
+          </div>
+          <div class="cinema-card-body">
+            <span class="cinema-domain">공정화학 · 스케일업</span>
+            <h3 class="cinema-title">Scale-Up Reactor Tycoon</h3>
+            <p class="cinema-subtitle">10g 플라스크에서 500L 파일럿 반응기까지</p>
+            <p class="cinema-desc">실험실 유리 플라스크 반응을 500L 스테인리스 파일럿 반응기로 키울 때 마주치는 발열 폭주, 냉각 제어, 시딩 결정화를 체험하는 공정 시뮬레이터입니다.</p>
+            <div class="cinema-card-foot">
+              <a class="btn btn-secondary btn-sm cinema-card-cta" href="arcade/index.html">오락실 보기 →</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+    
+    <section class="museum-home-banner" aria-labelledby="museumBannerHeading">
+      <div class="museum-banner-copy">
+        <span class="section-kicker">Everyday Molecule Museum · 12 Exhibits</span>
+        <h2 id="museumBannerHeading" class="museum-banner-title">약장 속 분자 박물관</h2>
+        <p class="museum-banner-desc">진통제, 디카페인 커피, 장용 코팅 알약, 불소 치약, 페니실린까지. 매일 마주치는 12가지 약과 생활 소재 속 분자 작동 원리를 3D 시네마 루프와 쉬운 3줄 해설, PubChem·PMC 출처로 정리했습니다.</p>
+      </div>
+      <div class="museum-banner-actions">
+        <a class="btn btn-primary" href="museum/index.html">분자 박물관 12종 둘러보기 →</a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© 2026 JHJoon · Zero-CDN Static Playable Tech Blog</span>
+      <div class="footer-links">
+        <a href="arcade/index.html">장난감 오락실</a>
+        <a href="museum/index.html">분자 박물관</a>
+        <a href="rss.xml">RSS</a>
+        <a href="https://github.com/JHJoonDev" target="_blank" rel="noopener noreferrer">GitHub</a>
+        
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

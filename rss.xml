@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>JHJoon — Playable Tech Notes</title>
+    <link>https://jhjoondev.github.io/</link>
+    <atom:link href="https://jhjoondev.github.io/rss.xml" rel="self" type="application/rss+xml" />
+    <description>화합물 데이터와 제약 R&amp;D 현장을 다루는 화학정보학 엔지니어의 플레이어블 기술 블로그. 16GB 데스크탑 홈서버에서 로컬 AI 에이전트 팀과 함께 만든 웹 장난감과 자동화 기록을 나눕니다.</description>
+    <language>ko</language>
+    <item>
+      <title>같은 모델이 0.911에서 0.714로: 그래프 벤치마크는 분할이 점수를 정한다</title>
+      <link>https://jhjoondev.github.io/posts/2026-12-18-graph-split-label-cliff-applicability-domain/</link>
+      <guid isPermaLink="true">https://jhjoondev.github.io/posts/2026-12-18-graph-split-label-cliff-applicability-domain/</guid>
+      <pubDate>Fri, 18 Dec 2026 21:30:00 +0900</pubDate>
+      <description>같은 5-NN 모델이 무작위 분할에서는 순위 점수(ROC-AUC) 0.911, 순환 코어를 통째로 떼어 낸 코어 분할에서는 0.714를 받았습니다. 합성 그래프 50,000개 벤치마크로 학습·시험 누수, 라벨 절벽, 적용 영역(Applicability Domain) 보류 임계값이 점수를 어떻게 바꾸는지 직접 만져 볼 수 있게 정리했습니다.</description>
+    </item>
+    <item>
+      <title>스레드에서 본 가게 미니어처 프롬프트를 로컬 에이전트 스킬로 옮겨 본 이야기</title>
+      <link>https://jhjoondev.github.io/posts/2026-12-17-threads-isometric-store-miniature-skill/</link>
+      <guid isPermaLink="true">https://jhjoondev.github.io/posts/2026-12-17-threads-isometric-store-miniature-skill/</guid>
+      <pubDate>Thu, 17 Dec 2026 22:50:00 +0900</pubDate>
+      <description>스레드(Threads)에서 본 &#x27;실제 가게 외관 사진 → 3D 아이소메트릭 미니어처&#x27; 프롬프트 아이디어를 출발점으로, 여러 매장을 같은 크기(폭 70%, 좌우 여백 15%)와 파스텔 배경으로 맞추는 로컬 스킬(isometric-store-miniature)과 오프라인 Pillow 정규화 파이프라인을 만든 제작기입니다.</description>
+    </item>
+    <item>
+      <title>GitHub 스타와 README는 절반만 믿는다: 클라우드 Linux VM에서 직접 빌드해 본 급상승 오픈소스 3종 (Freefall · Grad · GPUI Kit 1.0)</title>
+      <link>https://jhjoondev.github.io/posts/2026-12-16-cloud-vm-open-source-audit-freefall-grad-gpui-kit/</link>
+      <guid isPermaLink="true">https://jhjoondev.github.io/posts/2026-12-16-cloud-vm-open-source-audit-freefall-grad-gpui-kit/</guid>
+      <pubDate>Wed, 16 Dec 2026 10:45:00 +0900</pubDate>
+      <description>해커 뉴스와 GitHub에서 급상승한 오픈소스 3종(Freefall, Grad, GPUI Kit 1.0)을 격리 클라우드 Linux VM에서 직접 빌드·실행해 README 홍보 주장과 실제 터미널 관측치, 미확인 경계를 항목별로 검증한 1인칭 엔지니어링 리뷰입니다.</description>
+    </item>
+    <item>
+      <title>미량 불순물 추리가 정반응 예측보다 어려운 이유: 브라우저로 옮긴 LC-MS 피크 탐정 시뮬레이터</title>
+      <link>https://jhjoondev.github.io/posts/2026-12-13-lcms-peak-detective-chemoinfo-sim/</link>
+      <guid isPermaLink="true">https://jhjoondev.github.io/posts/2026-12-13-lcms-peak-detective-chemoinfo-sim/</guid>
+      <pubDate>Sun, 13 Dec 2026 17:20:00 +0900</pubDate>
+      <description>제약 CMC 현장에서 0.05% 미지 피크를 추적하는 사고 과정을 결정론적 HRMS 정밀 질량·동위원소 봉투·CID MS/MS 물리 엔진과 6개 사건 시뮬레이터로 구현한 제작기입니다.</description>
+    </item>
+    <item>
+      <title>16GB 데스크탑 홈서버의 AI 에이전트 팀을 고양이 오피스 타이쿤 웹 장난감으로 만든 이야기</title>
+      <link>https://jhjoondev.github.io/posts/2026-12-11-jhj-cat-office-tycoon/</link>
+      <guid isPermaLink="true">https://jhjoondev.github.io/posts/2026-12-11-jhj-cat-office-tycoon/</guid>
+      <pubDate>Fri, 11 Dec 2026 17:20:00 +0900</pubDate>
+      <description>16GB 데스크탑 홈서버(RTX 2060 6GB)에서 일하는 로컬 AI 에이전트 팀을 브라우저에서 직접 만지고 놀 수 있는 고양이 오피스 웹 장난감으로 만든 과정과 42종 스프라이트 외곽선 BFS 투명화·Zero-CDN·이종 모델 교차 검증 기록입니다.</description>
+    </item>
+  </channel>
+</rss>

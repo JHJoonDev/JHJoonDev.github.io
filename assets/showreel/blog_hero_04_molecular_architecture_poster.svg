@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1820"/>
+      <stop offset="100%" stop-color="#122733"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="48%" r="55%">
+      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0E1621" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <rect width="960" height="540" fill="url(#halo)"/>
+  <g stroke="rgba(148,163,184,0.09)" stroke-width="1">
+    <line x1="0" y1="108" x2="960" y2="108"/><line x1="0" y1="216" x2="960" y2="216"/>
+    <line x1="0" y1="324" x2="960" y2="324"/><line x1="0" y1="432" x2="960" y2="432"/>
+    <line x1="160" y1="0" x2="160" y2="540"/><line x1="320" y1="0" x2="320" y2="540"/>
+    <line x1="480" y1="0" x2="480" y2="540"/><line x1="640" y1="0" x2="640" y2="540"/>
+    <line x1="800" y1="0" x2="800" y2="540"/>
+  </g>
+
+  <!-- Binding Pocket Electrostatic Contour Isolines -->
+  <path d="M84 74 C270 74 334 150 402 184 L584 184 C658 184 708 224 708 270 C708 316 658 356 584 356 L402 356 C334 390 270 466 84 466" fill="rgba(56,189,248,0.06)" stroke="#38BDF8" stroke-width="2" stroke-dasharray="8 7"/>
+  <path d="M124 112 C282 112 344 176 410 206 L568 206 C624 206 664 234 664 270 C664 306 624 334 568 334 L410 334 C344 364 282 428 124 428" fill="rgba(45,212,191,0.08)" stroke="#2DD4BF" stroke-width="3.5"/>
+  <!-- Hydrogen Bond Vectors -->
+  <line x1="564" y1="206" x2="546" y2="236" stroke="#F59E0B" stroke-width="3" stroke-dasharray="5 4"/>
+  <line x1="564" y1="334" x2="546" y2="304" stroke="#F59E0B" stroke-width="3" stroke-dasharray="5 4"/>
+  <line x1="664" y1="270" x2="624" y2="270" stroke="#F59E0B" stroke-width="3" stroke-dasharray="5 4"/>
+  <circle cx="564" cy="206" r="8" fill="#38BDF8"/><circle cx="564" cy="334" r="8" fill="#38BDF8"/><circle cx="664" cy="270" r="8" fill="#F59E0B"/>
+  <!-- Docked Bicyclic Ligand Geometry -->
+  <g transform="translate(504, 270)" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="rgba(45,212,191,0.22)" stroke="#2DD4BF" stroke-width="4.5"/>
+    <polygon points="45,-26 98,-40 120,0 98,40 45,26" fill="rgba(245,158,11,0.18)" stroke="#F59E0B" stroke-width="4"/>
+    <line x1="-45" y1="0" x2="-126" y2="0" stroke="#5EEAD4" stroke-width="4.5"/>
+    <line x1="-126" y1="0" x2="-174" y2="-42" stroke="#5EEAD4" stroke-width="4"/>
+    <line x1="-126" y1="0" x2="-174" y2="42" stroke="#38BDF8" stroke-width="4"/>
+    <circle cx="-174" cy="-42" r="14" fill="#F59E0B"/>
+    <circle cx="-174" cy="42" r="12" fill="#38BDF8"/>
+    <circle cx="0" cy="0" r="18" fill="none" stroke="#5EEAD4" stroke-width="2.5"/>
+  </g>
+  <!-- Right Inset: Energy Well Curve -->
+  <rect x="748" y="84" width="166" height="372" rx="18" fill="rgba(15,23,42,0.82)" stroke="#2A3B4F" stroke-width="2"/>
+  <line x1="774" y1="406" x2="888" y2="406" stroke="#475569" stroke-width="2"/>
+  <path d="M776 144 C798 148 806 368 832 368 C858 368 866 238 890 226" fill="none" stroke="#2DD4BF" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="832" cy="368" r="8" fill="#F59E0B"/>
+  <line x1="774" y1="368" x2="888" y2="368" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="5 5"/>
+</svg>
