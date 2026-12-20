@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; frame-src 'self'; connect-src 'none'; font-src 'self' data:; base-uri 'self'; form-action 'none'">
+  <title>16GB로 시작한 데스크탑 홈서버의 AI 에이전트 팀을 고양이 오피스 타이쿤 웹 장난감으로 만든 이야기 · JHJoon</title>
+  <meta name="description" content="16GB로 시작해 현재 32GB로 운영 중인 데스크탑 홈서버(RTX 2060 6GB)의 로컬 AI 에이전트 팀을 브라우저에서 직접 만지고 놀 수 있는 고양이 오피스 웹 장난감으로 만든 과정과 42종 스프라이트 외곽선 BFS 투명화·Zero-CDN·이종 모델 교차 검증 기록입니다.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#FAF9F6">
+  <link rel="canonical" href="https://jhjoondev.github.io/posts/2026-12-11-jhj-cat-office-tycoon/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="JHJoon — Playable Tech Notes" href="../../rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="JHJoon">
+  <meta property="og:title" content="16GB로 시작한 데스크탑 홈서버의 AI 에이전트 팀을 고양이 오피스 타이쿤 웹 장난감으로 만든 이야기 · JHJoon">
+  <meta property="og:description" content="16GB로 시작해 현재 32GB로 운영 중인 데스크탑 홈서버(RTX 2060 6GB)의 로컬 AI 에이전트 팀을 브라우저에서 직접 만지고 놀 수 있는 고양이 오피스 웹 장난감으로 만든 과정과 42종 스프라이트 외곽선 BFS 투명화·Zero-CDN·이종 모델 교차 검증 기록입니다.">
+  <meta property="og:url" content="https://jhjoondev.github.io/posts/2026-12-11-jhj-cat-office-tycoon/">
+  <meta property="og:image" content="https://jhjoondev.github.io/assets/og/2026-12-11-jhj-cat-office-tycoon.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="16GB로 시작한 데스크탑 홈서버의 AI 에이전트 팀을 고양이 오피스 타이쿤 웹 장난감으로 만든 이야기 · JHJoon">
+  <meta name="twitter:description" content="16GB로 시작해 현재 32GB로 운영 중인 데스크탑 홈서버(RTX 2060 6GB)의 로컬 AI 에이전트 팀을 브라우저에서 직접 만지고 놀 수 있는 고양이 오피스 웹 장난감으로 만든 과정과 42종 스프라이트 외곽선 BFS 투명화·Zero-CDN·이종 모델 교차 검증 기록입니다.">
+  <meta name="twitter:image" content="https://jhjoondev.github.io/assets/og/2026-12-11-jhj-cat-office-tycoon.png">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <script defer src="../../assets/theme_toggle.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "16GB로 시작한 데스크탑 홈서버의 AI 에이전트 팀을 고양이 오피스 타이쿤 웹 장난감으로 만든 이야기",
+  "alternativeHeadline": "도형 조직도(v1)에서 42종 스프라이트 외곽선 자동 누끼와 Zero-CDN 60fps 캔버스 게임(v3)까지",
+  "description": "16GB로 시작해 현재 32GB로 운영 중인 데스크탑 홈서버(RTX 2060 6GB)의 로컬 AI 에이전트 팀을 브라우저에서 직접 만지고 놀 수 있는 고양이 오피스 웹 장난감으로 만든 과정과 42종 스프라이트 외곽선 BFS 투명화·Zero-CDN·이종 모델 교차 검증 기록입니다.",
+  "image": [
+    "https://jhjoondev.github.io/assets/og/2026-12-11-jhj-cat-office-tycoon.png"
+  ],
+  "datePublished": "2026-12-11T17:20:00+09:00",
+  "dateModified": "2026-12-11T17:20:00+09:00",
+  "inLanguage": "ko-KR",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://jhjoondev.github.io/posts/2026-12-11-jhj-cat-office-tycoon/"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "JHJoon",
+    "url": "https://github.com/JHJoonDev"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "JHJoon",
+    "url": "https://jhjoondev.github.io/"
+  },
+  "keywords": "PlayableToys, MultiAgent, Canvas2D, ZeroCDN, SpriteBFS"
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="../../index.html">
+        <span class="brand-name">JHJoon</span>
+        <span class="brand-sub">Pharma QA → Chemoinformatics &amp; AI Agent Builder · Playable Tech Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a class="nav-link" href="../../index.html">글 목록</a>
+        <a class="nav-link" href="../../arcade/index.html">장난감 오락실</a>
+        <a class="nav-link" href="../../museum/index.html">분자 박물관</a>
+        <a class="nav-link" href="../../rss.xml">RSS</a>
+        <a class="nav-link" href="https://github.com/JHJoonDev" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        
+        <button type="button" class="theme-btn" id="themeToggle" aria-label="라이트 다크 테마 전환" aria-pressed="false">다크 모드</button>
+      </nav>
+    </div>
+  </header>
+  <main id="mainContent" class="post-shell">
+    <article>
+      <header class="article-narrow post-header">
+        <p class="post-meta-line">
+          Playable Toys · Agent Engineering<span class="post-meta-sep" aria-hidden="true">·</span><time datetime="2026-12-11">2026-12-11</time><span class="post-meta-sep" aria-hidden="true">·</span>읽기 약 7분
+        </p>
+        <h1 class="post-title">16GB로 시작한 데스크탑 홈서버의 AI 에이전트 팀을 고양이 오피스 타이쿤 웹 장난감으로 만든 이야기</h1>
+        <p class="post-subtitle">도형 조직도(v1)에서 42종 스프라이트 외곽선 자동 누끼와 Zero-CDN 60fps 캔버스 게임(v3)까지</p>
+        <div class="post-utility-bar">
+          <div class="post-byline">
+            <span>JHJoon</span>
+            <span class="post-byline-role">Pharma QA → Chemoinformatics &amp; AI Agent Builder</span>
+          </div>
+          <div class="post-utility-actions">
+            <a class="post-utility-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjhjoondev.github.io%2Fposts%2F2026-12-11-jhj-cat-office-tycoon%2F" target="_blank" rel="noopener noreferrer">LinkedIn 공유 ↗</a>
+            <button type="button" class="post-utility-btn btn-copy-link" data-copy-url="https://jhjoondev.github.io/posts/2026-12-11-jhj-cat-office-tycoon/" data-default-label="링크 복사">링크 복사</button>
+          </div>
+        </div>
+      </header>
+      
+    <section class="stage-breakout" aria-label="라이브 플레이 스테이지">
+      <div class="playable-stage">
+        <div class="stage-bar">
+          <span class="stage-title">
+            <span class="live-dot" aria-hidden="true"></span>
+            🎮 LIVE PLAYABLE TOY #01 · JHJ 냥이 사옥
+          </span>
+          <div class="stage-controls">
+            <span id="focusFeedback" class="focus-feedback" role="status" aria-live="polite"></span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnFocusToy">키보드(WASD) 포커스 맞추기</button>
+            <a class="btn btn-primary btn-sm" href="../../play/01-jhj-bot-town/index.html" target="_blank" rel="noopener noreferrer">⛶ 새 탭 전체화면으로 크게 열기 ↗</a>
+          </div>
+        </div>
+        <div class="stage-viewport">
+          <iframe id="toyStageFrame" class="stage-iframe" src="../../play/01-jhj-bot-town/index.html" title="JHJ 냥이 사옥 인터랙티브 웹 장난감" allow="autoplay"></iframe>
+        </div>
+        <div class="stage-tip">
+          <span class="tip-desktop">💡 팁: 고양이를 클릭해 [🐟 츄르 간식]을 주거나, 상단 [🛠️ 가구 꾸미기]로 3단 캣타워와 택배 상자를 놓아 보세요. [🎮 직접 조종]을 켜면 WASD 키로 사옥을 걸어 다닐 수 있습니다.</span>
+          <span class="tip-mobile">📱 모바일 팁: 사옥을 드래그해 둘러보고 고양이를 터치해 [🐟 츄르 간식]을 주거나, 위 [🛠️ 가구 꾸미기]로 캣타워와 택배 상자를 놓아 보세요. 더 넓게 꾸미려면 [⛶ 새 탭 전체화면]을 눌러 보세요.</span>
+        </div>
+      </div>
+    </section>
+      <div class="article-narrow prose">
+        <h2>왜 로그 테이블 대신 미니어처 고양이 사옥을 만들었나</h2>
+
+<p>제약 분석·품질보증(QA) 실무 4년을 거쳐 지금은 제약 데이터·화학정보학 도구를 AI와 함께 만드는 빌더로 일하고 있으며, 퇴근 후와 주말에는 <code>16GB</code>로 출발해 현재 <code>32GB</code>로 운영 중인 집 책상 아래 데스크탑 홈서버(<code>RTX 2060 6GB</code>)에서 문서 검증과 개인 실험을 돕는 로컬 AI 에이전트 팀을 돌리고 있습니다. 사옥 안은 <strong>총괄 관제실, 기획·장난감 아틀리에, 타 모델 기반 감사 게이트, 바이오·화학 연구실, 퀀트 딜링룸, 미디어 스튜디오, 인프라 기관실</strong> 등 7개 구역으로 나뉘어 각자 맡은 업무를 처리합니다.</p>
+
+<p>이 장난감을 처음 빚을 때는 12마리 고양이 사원으로 출발했고, 이후 역할이 겹치던 기획·발행 보조 역할을 정리하고 지금 이 블로그를 굽는 <code>BlogBot</code>을 합류시켜 현재 실제 서버는 <strong>11마리 전담 체제</strong>로 운영하고 있습니다. 처음에는 이 팀의 움직임을 터미널 로그와 상태 표로만 확인했습니다. 표는 정확하지만 조금만 지나면 눈에 잘 들어오지 않았습니다. 어떤 에이전트가 기획안을 넘겼고 누가 검증 도장을 찍었는지, 굳이 딱딱한 모니터링 대시보드 대신 <strong>직접 클릭해서 간식을 주고 가구도 옮길 수 있는 미니어처 공간</strong>으로 옮겨 두면 훨씬 재미있겠다는 생각이 들었습니다.</p>
+
+<p>위 스테이지가 그렇게 완성된 첫 번째 웹 장난감 <strong>JHJ 냥이 사옥</strong>입니다. 별도 백엔드 서버 없이 정적 HTML과 캔버스만으로 돌아가므로, 글을 읽다가 언제든 위 화면에서 고양이를 클릭해 츄르를 주거나 가구를 옮겨 보실 수 있습니다.</p>
+
+<h2>3번 갈아엎으며 찾은 손맛 (<code>v1 → v2 → v3</code>)</h2>
+
+<p>처음부터 지금의 따뜻한 파스텔 고양이 사옥이 나온 것은 아닙니다. 세 번의 판올림을 거치면서 화면 구조와 조작감을 통째로 바꿨습니다.</p>
+
+<div class="table-block"><div class="table-scroll" tabindex="0" role="region" aria-label="표 (좁은 화면에서는 옆으로 밀어 보기)"><table><thead><tr><th>버전</th><th>그래픽·공간 구조</th><th>상호작용 방식</th><th>한계와 전환 이유</th></tr></thead><tbody><tr><td><code>v1</code></td><td>바닥 없는 SVG(벡터 그래픽) 마름모 조직도</td><td>고정 카드 조회</td><td>공간감이 없어 클릭해 볼 동기가 약함</td></tr><tr><td><code>v2</code></td><td><code>22×16</code> 연결 사옥 그리드 + <code>Canvas 2D</code></td><td><code>A*</code>(최단 경로 탐색) 이동, <code>WASD</code> 직접 조종, <code>localStorage</code> 가구 배치</td><td>손맛은 생겼지만 코드로 그린 도형 캐릭터가 딱딱해 보임</td></tr><tr><td><code>v3</code></td><td>고양이 12마리 × 2포즈(24종) + 오피스 가구(14종) + 러그·액자·소품(4종) = <strong>총 42종 일러스트 스프라이트</strong></td><td>사원증 카드, 츄르 간식 보상, 오피스 이벤트 3종, 낮·밤 조명 전환</td><td>지금의 최종 형태 (길찾기·무오염·모바일 맞춤 등 자동 검증 11개 항목 및 독립 시각 검수 통과)</td></tr></tbody></table></div><p class="table-scroll-hint" aria-hidden="true">옆으로 밀어 표 전체 보기 →</p></div>
+
+<p><code>v1</code>은 말 그대로 부서 배치를 마름모 모양으로 기울여 놓은 도표에 가까웠습니다. 여기서 과감히 기존 SVG 구조를 걷어내고, <code>v2</code>에서 타일 기반 사옥 바닥과 <code>A*</code>(최단 경로 탐색 알고리즘) 길찾기, 개더타운처럼 캐릭터를 직접 움직이는 <code>WASD</code> 조종, 그리고 브라우저 저장소(<code>localStorage</code>)에 나만의 배치를 기억하는 가구 편집기를 붙였습니다.</p>
+
+<p>그다음 <code>v3</code>에서는 딱딱한 도형 대신 <strong>12마리 품종별 고양이 × 보행·업무 2포즈(24종) + 캣타워·택배 상자·실험대 등 오피스 가구(14종) + 발바닥 러그·벽면 액자·냉온수기·냥코인 소품(4종) = 총 42종</strong> 일러스트 스프라이트를 그려 넣었습니다. 클릭하면 각 고양이의 품종과 사원증이 열리고, 츄르 간식을 건네면 하트 파티클과 함께 코인이 쌓입니다.</p>
+
+<figure class="diagram-figure" aria-label="JHJ 냥이 사옥 정적 파이프라인 구조">
+  <svg viewBox="0 0 720 190" role="img" aria-label="원본 스프라이트 생성에서 BFS 외곽선 투명화, 단일 Data URI 아틀라스, Zero-CDN 60fps 캔버스까지의 파이프라인">
+    <defs>
+      <marker id="arrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" opacity="0.65"/>
+      </marker>
+    </defs>
+    <g fill="none" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.5">
+      <rect x="14" y="42" width="148" height="96" rx="12" fill="var(--surface-subtle)"/>
+      <rect x="196" y="42" width="154" height="96" rx="12" fill="var(--surface-subtle)"/>
+      <rect x="384" y="42" width="154" height="96" rx="12" fill="var(--surface-subtle)"/>
+      <rect x="572" y="42" width="134" height="96" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
+    </g>
+    <g stroke="currentColor" stroke-opacity="0.55" stroke-width="1.8" marker-end="url(#arrowHead)">
+      <line x1="162" y1="90" x2="192" y2="90"/>
+      <line x1="350" y1="90" x2="380" y2="90"/>
+      <line x1="538" y1="90" x2="568" y2="90"/>
+    </g>
+    <g fill="currentColor" font-family="var(--font-sans)" text-anchor="middle">
+      <text x="88" y="76" font-size="13.5" font-weight="800">1. 일러스트 42종</text>
+      <text x="88" y="98" font-size="11.5" opacity="0.75">순백(#FFFFFF) 배경</text>
+      <text x="88" y="116" font-size="11.5" opacity="0.75">닫힌 코코아 윤곽선</text>
+
+      <text x="273" y="76" font-size="13.5" font-weight="800">2. 외곽선 BFS 누끼</text>
+      <text x="273" y="98" font-size="11.5" opacity="0.75">4변 바깥에서만 제거</text>
+      <text x="273" y="116" font-size="11.5" opacity="0.75">흰 털·머그컵 100% 보존</text>
+
+      <text x="461" y="76" font-size="13.5" font-weight="800">3. 단일 JS 아틀라스</text>
+      <text x="461" y="98" font-size="11.5" opacity="0.75">WebP 548 KB 압축</text>
+      <text x="461" y="116" font-size="11.5" opacity="0.75">Data URI 751 KB 번들</text>
+
+      <text x="639" y="76" font-size="13.5" font-weight="800" fill="var(--accent)">4. 60fps 캔버스</text>
+      <text x="639" y="98" font-size="11.5" opacity="0.82">외부 통신 0건</text>
+      <text x="639" y="116" font-size="11.5" opacity="0.82">GitHub Pages 정적 구동</text>
+    </g>
+  </svg>
+  <figcaption>스프라이트 생성부터 정적 브라우저 구동까지 외부 CDN 없이 완결되는 자산 파이프라인</figcaption>
+</figure>
+
+<h2>핵심 엔지니어링 노트 3가지</h2>
+
+<p>작은 웹 장난감이지만 나중에 다른 프로젝트에도 그대로 써먹을 만한 기술 포인트 세 가지가 남았습니다.</p>
+
+<h3>1. 반사광 없는 외곽선 BFS(너비 우선 탐색) 자동 투명화</h3>
+
+<p>AI로 캐릭터 스프라이트를 뽑고 배경을 지울 때 흔히 마젠타(<code>#FF00FF</code>) 크로마키 배경을 씁니다. 그런데 실제로 해 보면 캐릭터 테두리에 분홍색 반사광이 번져 픽셀이 지저분해집니다. 반대로 흰색 배경을 단순 색상 치환으로 지우면 페르시안 고양이의 흰 털이나 흰 머그컵 안쪽까지 같이 구멍이 뚫려 버립니다.</p>
+
+<p>해법은 생성 단계의 제약과 후처리 알고리즘을 짝으로 묶는 것이었습니다. 먼저 이미지를 만들 때 아래 세 가지 시각 조건을 고정했습니다.</p>
+
+<ul><li><code>100% pure flat solid white (#FFFFFF) background</code>: 그라데이션이나 노이즈 없는 순백 단색 배경</li><li><code>thick clean CLOSED dark-cocoa outer contour (#4A3324)</code>: 끊긴 틈이 없는 굵은 코코아색 닫힌 외곽선</li><li><code>ZERO ground shadow / ZERO cast shadow</code>: 바닥 그림자와 투영 그림자 완전 금지</li></ul>
+
+<p>제가 정한 생성 조건 세 가지(순백 배경, 닫힌 외곽선, 바닥 그림자 금지)가 방벽 역할을 해 주므로, 후처리는 AI 코딩 에이전트가 구현한 <strong>외곽선 BFS(너비 우선 탐색)</strong> 함수를 돌려 이미지 4변 바깥 배경만 지우고 페르시안 고양이의 흰 털과 머그컵 내부가 손상 없이 남는지 기준으로 확인했습니다.</p>
+
+<pre><code class="language-python">from collections import deque
+from PIL import Image
+
+def cutout_closed_contour_bfs(img: Image.Image, th: int = 240) -&gt; Image.Image:
+    rgba = img.convert(&quot;RGBA&quot;)
+    px, (w, h) = rgba.load(), rgba.size
+    is_bg = lambda c: c[0] &gt;= th and c[1] &gt;= th and c[2] &gt;= th
+    seeds = [(x, y) for x in range(w) for y in (0, h - 1)] + [
+        (x, y) for y in range(h) for x in (0, w - 1)
+    ]
+    visited, queue = set(), deque()
+    for pt in seeds:
+        if pt not in visited and is_bg(px[pt]):
+            visited.add(pt)
+            queue.append(pt)
+    while queue:
+        cx, cy = queue.popleft()
+        px[cx, cy] = (0, 0, 0, 0)
+        for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+            if 0 &lt;= nx &lt; w and 0 &lt;= ny &lt; h and (nx, ny) not in visited and is_bg(px[nx, ny]):
+                visited.add((nx, ny))
+                queue.append((nx, ny))
+    return rgba</code></pre>
+
+<p>이렇게 처리하니 페르시안 고양이의 흰 털과 머그컵 내부는 온전히 남고 바깥 배경만 매끈하게 투명화되었습니다. 42종 스프라이트 전체 용량은 <code>WebP</code> 기준 <code>548 KB</code>, 단일 자바스크립트 아틀라스 번들로 묶어도 <code>~751 KB</code>에 불과합니다.</p>
+
+<h3>2. 서버 비용 0원 · 외부 요청 0건(<code>Zero-CDN</code>) 아틀라스</h3>
+
+<p>웹 장난감은 로컬 HTML 파일을 바로 열거나(<code>file://</code>), 지금처럼 GitHub Pages 정적 호스팅에 올려도 똑같이 실행되어야 관리가 편합니다. 만약 개별 이미지 파일을 <code>fetch()</code>로 불러오면 로컬 파일 환경에서 브라우저 보안 정책(<code>SecurityError</code>, 캔버스 오염)에 걸리기 쉽습니다.</p>
+
+<p>그래서 42종 투명 WebP 이미지를 모두 <code>Data URI</code>(이미지를 문자열로 직접 내장하는 방식) 형태로 묶어 <code>window.JHJ_SPRITE_ATLAS</code> 하나의 스크립트 파일에 담았고, 페이지 헤더에는 <code>connect-src &#x27;none&#x27;</code> <code>CSP</code>(콘텐츠 보안 정책)를 걸어 두었습니다. 덕분에 외부 CDN이나 폰트 서버로 나가는 네트워크 요청이 단 한 건도 없으며, 상주 백엔드 서버 없이 정적 파일 7개(<code>~860 KB</code>)만으로 60fps 렌더링을 유지합니다.</p>
+
+<h3>3. 구현자(<code>ToyBot</code>) × 독립 감사관(<code>VerifyBot</code>) 교차 검수</h3>
+
+<p>혼자 코드를 짜고 혼자 테스트를 통과시키면 대개 본인이 편한 조건만 보게 됩니다. 이번 작업에서는 구현을 맡은 <code>ToyBot</code>과 별개로, 다른 모델(<code>Claude Opus 5.5</code>)로 돌아가는 독립 검증 에이전트 <code>VerifyBot</code>이 <strong>11개 자동 검증 시나리오(벽 통과 0건, 캔버스 픽셀 무오염, 로컬 저장소 복원, 외부 네트워크 요청 0건 등)</strong>와 데스크톱·모바일(<code>360×800</code>) 실화면 캡처 육안 검수를 따로 수행했습니다.</p>
+
+<p>실제로 1차 검수에서 미디어 스튜디오 방에 나란히 서 있던 두 고양이 사원의 이름표가 서로 겹치는 문제, 방 명패가 벽과 화이트보드에 가려지는 문제, 그리고 모바일 화면에서 사옥 건물 양옆이 잘리는 문제가 잡혔습니다. 화면 좌표 기준으로 이름표 박스를 밀어내는 충돌 회피 로직과 방 명패 배치 조정, 모바일 자동 맞춤을 보강한 뒤에야 최종 통과 판정을 받았습니다. 코드 테스트만으로는 놓치기 쉬운 시각 결함을 이종 모델의 독립 검수가 꽤 정확하게 걸러 준 셈입니다.</p>
+
+<blockquote><p>정적 블로그로 공개하면서 로컬 서버의 내부 포트 번호나 개인 작업 로그가 섞이지 않도록, <strong>원본 빌더 저장소와 공개 정적 배포 트리(<code>dist/</code>)를 물리적으로 분리</strong>하고 공개 직전 <strong>7종 자동 검문소(개인 폴더 경로·내부 IP·API 키·비공개 연구 데이터·외부 추적 스크립트 <code>0건</code> 확인)</strong>를 모두 통과할 때만 정적 파일만 배포되도록 설계했습니다.</p></blockquote>
+
+<h2>다음 장난감 예고</h2>
+
+<p>첫 글에서는 집 데스크탑 홈서버(<code>16GB</code>에서 출발해 현재 <code>32GB</code> 운영)의 에이전트 팀을 구경하는 장난감을 올렸지만, 다음에는 제가 일해 온 제약 분석·품질 현장 쪽 이야기를 풀어 보려 합니다.</p>
+
+<p>준비 중인 2호 장난감은 품질보증 실무에서 자주 마주치는 <strong>CoA(시험성적서) 유효숫자 오류와 HPLC(고성능 액체 크로마토그래피) 교정 만료를 찾아내는 배치 추리 게임</strong>입니다. 연구 현장 문서의 깐깐한 검증 규칙을 누구나 브라우저에서 3분 안에 체험해 볼 수 있는 작은 퍼즐로 다듬어 보겠습니다.</p>
+        <footer class="post-end-meta">
+          <ul class="tag-row" aria-label="글 태그"><li class="tag-text">#PlayableToys</li><li class="tag-text">#MultiAgent</li><li class="tag-text">#Canvas2D</li><li class="tag-text">#ZeroCDN</li><li class="tag-text">#SpriteBFS</li></ul>
+          <div class="post-bottom-share">
+          <span class="post-bottom-share-label">재미있게 만져 보셨다면 동료나 LinkedIn에 공유해 주세요.</span>
+          <div class="post-utility-actions">
+            <a class="post-utility-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjhjoondev.github.io%2Fposts%2F2026-12-11-jhj-cat-office-tycoon%2F" target="_blank" rel="noopener noreferrer">LinkedIn 공유 ↗</a>
+            <button type="button" class="post-utility-btn btn-copy-link" data-copy-url="https://jhjoondev.github.io/posts/2026-12-11-jhj-cat-office-tycoon/" data-default-label="링크 복사">링크 복사</button>
+          </div>
+        </div>
+        </footer>
+        <aside class="author-card" aria-label="저자 소개">
+          <span class="author-name">JHJoon · Pharma QA → Chemoinformatics &amp; AI Agent Builder</span>
+          <p class="author-bio">제약 분석·품질보증(QA) 실무 4년 뒤 소프트웨어·AI로 영역을 넓혔습니다. 집의 32GB 데스크탑 홈서버(RTX 2060 6GB)에서 로컬 AI 에이전트 팀과 함께 제약 데이터·화학정보학 도구와 직접 만져 볼 수 있는 웹 장난감을 만들고 검증 게이트로 확인하며 기록합니다.</p>
+        </aside>
+        <p class="back-home-link"><a href="../../index.html">← 전체 글 목록으로 돌아가기</a></p>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© 2026 JHJoon · Zero-CDN Static Playable Tech Blog</span>
+      <div class="footer-links">
+        <a href="../../arcade/index.html">장난감 오락실</a>
+        <a href="../../museum/index.html">분자 박물관</a>
+        <a href="../../rss.xml">RSS</a>
+        <a href="https://github.com/JHJoonDev" target="_blank" rel="noopener noreferrer">GitHub</a>
+        
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

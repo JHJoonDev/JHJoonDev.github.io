@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111319"/>
+      <stop offset="100%" stop-color="#1B202B"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="48%" r="55%">
+      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0E1621" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <rect width="960" height="540" fill="url(#halo)"/>
+  <g stroke="rgba(148,163,184,0.09)" stroke-width="1">
+    <line x1="0" y1="108" x2="960" y2="108"/><line x1="0" y1="216" x2="960" y2="216"/>
+    <line x1="0" y1="324" x2="960" y2="324"/><line x1="0" y1="432" x2="960" y2="432"/>
+    <line x1="160" y1="0" x2="160" y2="540"/><line x1="320" y1="0" x2="320" y2="540"/>
+    <line x1="480" y1="0" x2="480" y2="540"/><line x1="640" y1="0" x2="640" y2="540"/>
+    <line x1="800" y1="0" x2="800" y2="540"/>
+  </g>
+
+  <!-- Topographic Desk Backdrop Contours -->
+  <g fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="1.5">
+    <ellipse cx="480" cy="270" rx="396" ry="206"/>
+    <ellipse cx="480" cy="270" rx="300" ry="156" stroke-dasharray="8 8"/>
+    <ellipse cx="480" cy="270" rx="194" ry="104"/>
+  </g>
+  <!-- Radial Routing Bus Lines from Central Home-Server Node to 6 Agent Workstations -->
+  <g stroke="#2DD4BF" stroke-width="3" opacity="0.72">
+    <line x1="480" y1="270" x2="206" y2="132"/><line x1="480" y1="270" x2="754" y2="132"/>
+    <line x1="480" y1="270" x2="152" y2="270"/><line x1="480" y1="270" x2="808" y2="270"/>
+    <line x1="480" y1="270" x2="206" y2="408"/><line x1="480" y1="270" x2="754" y2="408"/>
+  </g>
+  <!-- 6 Specialized Agent Workstation Cards -->
+  <g>
+    <rect x="132" y="94" width="148" height="76" rx="14" fill="#141C2B" stroke="#2DD4BF" stroke-width="2.5"/>
+    <rect x="152" y="114" width="68" height="10" rx="5" fill="#2DD4BF"/><rect x="152" y="136" width="106" height="8" rx="4" fill="#475569"/>
+
+    <rect x="680" y="94" width="148" height="76" rx="14" fill="#141C2B" stroke="#38BDF8" stroke-width="2.5"/>
+    <rect x="700" y="114" width="76" height="10" rx="5" fill="#38BDF8"/><rect x="700" y="136" width="104" height="8" rx="4" fill="#475569"/>
+
+    <rect x="78" y="232" width="148" height="76" rx="14" fill="#141C2B" stroke="#F59E0B" stroke-width="2.5"/>
+    <rect x="98" y="252" width="84" height="10" rx="5" fill="#F59E0B"/><rect x="98" y="274" width="96" height="8" rx="4" fill="#475569"/>
+
+    <rect x="734" y="232" width="148" height="76" rx="14" fill="#141C2B" stroke="#2DD4BF" stroke-width="2.5"/>
+    <rect x="754" y="252" width="74" height="10" rx="5" fill="#2DD4BF"/><rect x="754" y="274" width="108" height="8" rx="4" fill="#475569"/>
+
+    <rect x="132" y="370" width="148" height="76" rx="14" fill="#141C2B" stroke="#38BDF8" stroke-width="2.5"/>
+    <rect x="152" y="390" width="88" height="10" rx="5" fill="#38BDF8"/><rect x="152" y="412" width="94" height="8" rx="4" fill="#475569"/>
+
+    <rect x="680" y="370" width="148" height="76" rx="14" fill="#141C2B" stroke="#F59E0B" stroke-width="2.5"/>
+    <rect x="700" y="390" width="66" height="10" rx="5" fill="#F59E0B"/><rect x="700" y="412" width="104" height="8" rx="4" fill="#475569"/>
+  </g>
+  <!-- Central Local Home-Server Core Hub -->
+  <g transform="translate(480, 270)">
+    <polygon points="0,-78 68,-39 68,39 0,78 -68,39 -68,-39" fill="#0F172A" stroke="#2DD4BF" stroke-width="4.5"/>
+    <rect x="-34" y="-26" width="68" height="14" rx="5" fill="#2DD4BF" opacity="0.9"/>
+    <rect x="-34" y="-4" width="68" height="14" rx="5" fill="#38BDF8" opacity="0.85"/>
+    <rect x="-34" y="18" width="68" height="14" rx="5" fill="#F59E0B" opacity="0.9"/>
+  </g>
+</svg>

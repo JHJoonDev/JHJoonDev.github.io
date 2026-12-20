@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>JHJoon — Playable Tech Notes</title>
+    <link>https://jhjoondev.github.io/</link>
+    <atom:link href="https://jhjoondev.github.io/rss.xml" rel="self" type="application/rss+xml" />
+    <description>제약 분석·품질보증(QA) 실무 4년 뒤 소프트웨어·AI로 넓히며, 32GB 데스크탑 홈서버에서 로컬 AI 에이전트 팀과 제약 데이터·화학정보학 도구와 웹 장난감을 만들고 검증하는 기록입니다.</description>
+    <language>ko</language>
+    <item>
+      <title>로컬 멀티 에이전트 워크스테이션 운영기: 분산 리스 락 시뮬레이터(#09)와 MCP 방화벽 실측</title>
+      <link>https://jhjoondev.github.io/posts/2026-12-20-multi-agent-lease-lock-and-mcp-firewall-bench/</link>
+      <guid isPermaLink="true">https://jhjoondev.github.io/posts/2026-12-20-multi-agent-lease-lock-and-mcp-firewall-bench/</guid>
+      <pubDate>Sun, 20 Dec 2026 16:35:00 +0900</pubDate>
+      <description>32GB 데스크탑 홈서버에서 로컬 멀티 에이전트 팀을 운영하며 만든 분산 리스 락·재시도 폭주 시뮬레이터(#09)와, 내용 주소 지정(CAS) 스냅샷 롤백·JSON-RPC stdio MCP 방화벽 실측 벤치마크의 한계를 솔직하게 기록합니다.</description>
+    </item>
+    <item>
+      <title>임상 3상을 통과하고도 신약 허가가 보류되는 이유: 공개 FDA CRL·EMA 사례와 LC-MS 분석 아티팩트(가짜 피크) 사전 검증 설계</title>
+      <link>https://jhjoondev.github.io/posts/2026-12-20-fda-ema-cmc-failure-and-lcms-artifact-forensics/</link>
+      <guid isPermaLink="true">https://jhjoondev.github.io/posts/2026-12-20-fda-ema-cmc-failure-and-lcms-artifact-forensics/</guid>
+      <pubDate>Sun, 20 Dec 2026 16:30:00 +0900</pubDate>
+      <description>임상 효능을 입증하고도 NDSRI, 용출·동등성, CCIT·침출물(E&amp;L), 데이터 무결성 결함으로 허가가 보류된 공개 FDA CRL·EMA 사례 10건과 LC-MS 분석 아티팩트(가짜 피크) 30분 초기 점검 설계를 정리합니다.</description>
+    </item>
+    <item>
+      <title>같은 모델이 0.911에서 0.714로: 그래프 벤치마크는 분할이 점수를 정한다</title>
+      <link>https://jhjoondev.github.io/posts/2026-12-18-graph-split-label-cliff-applicability-domain/</link>
+      <guid isPermaLink="true">https://jhjoondev.github.io/posts/2026-12-18-graph-split-label-cliff-applicability-domain/</guid>
+      <pubDate>Fri, 18 Dec 2026 21:30:00 +0900</pubDate>
+      <description>같은 5-NN 모델이 무작위 분할에서는 ROC-AUC 0.911, 순환 코어 골격을 통째로 떼어 낸 스캐폴드(코어) 분할에서는 0.714를 받았습니다. 합성 그래프 50,000개 벤치마크로 학습·시험 누수, 라벨 절벽(Activity Cliff 구조 모사), 적용 영역(Applicability Domain) 보류 임계값이 점수를 어떻게 바꾸는지 직접 만져 볼 수 있게 정리했습니다.</description>
+    </item>
+    <item>
+      <title>스레드에서 본 가게 미니어처 프롬프트를 로컬 에이전트 스킬로 옮겨 본 이야기</title>
+      <link>https://jhjoondev.github.io/posts/2026-12-17-threads-isometric-store-miniature-skill/</link>
+      <guid isPermaLink="true">https://jhjoondev.github.io/posts/2026-12-17-threads-isometric-store-miniature-skill/</guid>
+      <pubDate>Thu, 17 Dec 2026 22:50:00 +0900</pubDate>
+      <description>스레드(Threads)에서 본 &#x27;실제 가게 외관 사진 → 3D 아이소메트릭 미니어처&#x27; 프롬프트 아이디어를 출발점으로, 여러 매장을 같은 크기(폭 70%, 좌우 여백 15%)와 파스텔 배경으로 맞추는 로컬 스킬(isometric-store-miniature)과 오프라인 Pillow 정규화 파이프라인을 만든 제작기입니다.</description>
+    </item>
+    <item>
+      <title>GitHub 스타와 README는 절반만 믿는다: 격리 Linux VM에서 점검해 본 급상승 오픈소스 3종 (Freefall · Grad · GPUI Kit 1.0)</title>
+      <link>https://jhjoondev.github.io/posts/2026-12-16-cloud-vm-open-source-audit-freefall-grad-gpui-kit/</link>
+      <guid isPermaLink="true">https://jhjoondev.github.io/posts/2026-12-16-cloud-vm-open-source-audit-freefall-grad-gpui-kit/</guid>
+      <pubDate>Wed, 16 Dec 2026 10:45:00 +0900</pubDate>
+      <description>해커 뉴스와 GitHub에서 급상승한 오픈소스 3종(Freefall, Grad, GPUI Kit 1.0)을 격리 클라우드 Linux VM에서 코딩 에이전트로 설치·실행해 README 주장과 실제 실행 로그, 미확인 경계를 항목별로 대조한 도입 검토자 시점 점검 기록입니다.</description>
+    </item>
+    <item>
+      <title>미량 불순물 추리가 정반응 예측보다 어려운 이유: 브라우저로 옮긴 LC-MS 피크 탐정 시뮬레이터</title>
+      <link>https://jhjoondev.github.io/posts/2026-12-13-lcms-peak-detective-chemoinfo-sim/</link>
+      <guid isPermaLink="true">https://jhjoondev.github.io/posts/2026-12-13-lcms-peak-detective-chemoinfo-sim/</guid>
+      <pubDate>Sun, 13 Dec 2026 17:20:00 +0900</pubDate>
+      <description>분석·QA 관점에서 0.05% 미지 피크를 추적하는 사고 과정을 공개 문헌 사례와 함께 결정론적 HRMS 정밀 질량·동위원소 패턴·MS/MS(CID) 6개 사건 시뮬레이터로 옮기고 검증 기준으로 확인한 기록입니다.</description>
+    </item>
+    <item>
+      <title>16GB로 시작한 데스크탑 홈서버의 AI 에이전트 팀을 고양이 오피스 타이쿤 웹 장난감으로 만든 이야기</title>
+      <link>https://jhjoondev.github.io/posts/2026-12-11-jhj-cat-office-tycoon/</link>
+      <guid isPermaLink="true">https://jhjoondev.github.io/posts/2026-12-11-jhj-cat-office-tycoon/</guid>
+      <pubDate>Fri, 11 Dec 2026 17:20:00 +0900</pubDate>
+      <description>16GB로 시작해 현재 32GB로 운영 중인 데스크탑 홈서버(RTX 2060 6GB)의 로컬 AI 에이전트 팀을 브라우저에서 직접 만지고 놀 수 있는 고양이 오피스 웹 장난감으로 만든 과정과 42종 스프라이트 외곽선 BFS 투명화·Zero-CDN·이종 모델 교차 검증 기록입니다.</description>
+    </item>
+  </channel>
+</rss>

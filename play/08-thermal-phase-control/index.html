@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline' 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Bench-to-Plant 열·상평형 제어 시뮬레이터 — 08-thermal-phase-control</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<style>
+/* styles.css — 08-thermal-phase-control. System fonts only; no external resources. */
+:root,
+[data-theme="light"] {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-2: #eef1f6;
+  --surface-alpha: rgba(255, 255, 255, 0.85);
+  --text: #141821;
+  --muted: #485164;
+  --border: #c5ccd8;
+  --accent: #0b57d0;
+  --accent-text: #ffffff;
+  --ok: #0d6e34;
+  --bad: #b3261e;
+  --focus: #0b57d0;
+  --grid: #e3e7ee;
+  --axis: #8a93a3;
+  --limit: #b3261e;
+  --limit-text: #9c2119;
+  --s1: #1f5fbf;
+  --s2: #b54708;
+  --s3: #0b7a62;
+  --s4: #7a3fb0;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #0e1117;
+  --surface: #161a22;
+  --surface-2: #1e2330;
+  --surface-alpha: rgba(22, 26, 34, 0.85);
+  --text: #e7eaf0;
+  --muted: #a8b0bf;
+  --border: #3a4252;
+  --accent: #8ab4f8;
+  --accent-text: #0b1220;
+  --ok: #6dd58c;
+  --bad: #ff8a80;
+  --focus: #8ab4f8;
+  --grid: #262c38;
+  --axis: #6c7586;
+  --limit: #ff8a80;
+  --limit-text: #ffa198;
+  --s1: #8ab4f8;
+  --s2: #ffb070;
+  --s3: #5fd4b8;
+  --s4: #c9a0ff;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.55 "Pretendard", "Malgun Gothic", "Noto Sans KR", "Apple SD Gothic Neo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3 { line-height: 1.3; margin: 0; }
+p { margin: 0.4em 0; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip {
+  position: absolute; left: 8px; top: -60px; z-index: 10;
+  background: var(--accent); color: var(--accent-text); padding: 12px 16px; border-radius: 8px;
+  min-height: 44px; text-decoration: none;
+}
+.skip:focus { top: 8px; }
+
+/* top bar */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.eyebrow { font: 600 12px/1.2 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; color: var(--muted); margin: 0 0 2px; letter-spacing: 0.02em; }
+.topbar h1 { font-size: 19px; }
+.top-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.progress-text { font-weight: 600; color: var(--muted); }
+
+/* buttons & inputs: every control is at least 44 x 44 px */
+.btn {
+  min-height: 44px; min-width: 44px; padding: 10px 16px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--text);
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.btn.ghost { background: transparent; }
+.small-full { width: 100%; margin-top: 12px; }
+select, input[type="number"] {
+  min-height: 44px; width: 100%; padding: 8px 10px; font: inherit; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+}
+input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: var(--accent); background: transparent; }
+
+/* layout */
+.layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; padding: 20px; max-width: 1760px; margin: 0 auto; }
+.sidebar { position: sticky; top: 12px; align-self: start; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+.side-title { font-size: 15px; margin-bottom: 10px; color: var(--muted); }
+.mission-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.mission-btn {
+  display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 8px;
+  width: 100%; min-height: 48px; padding: 8px 10px; text-align: left;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer;
+}
+.mission-btn[aria-current="true"] { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); background: var(--surface-2); }
+.mnum { font: 700 13px/1 ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
+.mname { font-size: 14px; font-weight: 600; }
+.mbadge { font-size: 12px; font-weight: 700; }
+.mbadge.win { color: var(--ok); }
+.mbadge.fail { color: var(--bad); }
+
+.content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.mission-title { font-size: 20px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; min-width: 0; }
+.card h3 { font-size: 16px; margin-bottom: 8px; }
+.step { color: var(--accent); margin-right: 4px; }
+.physics { color: var(--muted); font-size: 14px; }
+.lever-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 16px; margin-bottom: 12px; }
+.lever label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.range-row { display: grid; grid-template-columns: minmax(0, 1fr) 86px; align-items: center; gap: 10px; }
+.range-row output { font: 600 14px/1.2 ui-monospace, Menlo, Consolas, monospace; text-align: right; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.status { color: var(--muted); min-height: 1.5em; }
+
+.gauges { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.gauge { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.gl { display: block; font-size: 12px; color: var(--muted); }
+.gv { display: block; font: 700 16px/1.3 ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hint { color: var(--muted); grid-column: 1 / -1; }
+.playbar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; margin-bottom: 10px; }
+.panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.panel { margin: 0; min-width: 0; background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; padding: 8px; }
+.panel figcaption { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.panel canvas { display: block; width: 100%; height: 200px; }
+
+.postmortem .verdict { font-size: 18px; font-weight: 800; }
+.verdict.ok, td.ok { color: var(--ok); }
+.verdict.bad, td.bad { color: var(--bad); }
+.table-wrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--grid); }
+thead th { color: var(--muted); font-weight: 600; }
+.lesson { font-weight: 600; }
+.audit { font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
+.audit-summary { font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+.audit-details summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--muted); }
+.audit-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+td.ref { color: var(--muted); }
+sub, sup { font-size: 0.72em; line-height: 0; }
+.foot { color: var(--muted); font-size: 13px; padding: 4px 2px 20px; }
+
+/* wide: cause + levers on the left, gauges on the right */
+@media (min-width: 1500px) {
+  .content { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+  .mission-title, .postmortem, .foot { grid-column: 1 / -1; }
+  .mission-title { grid-row: 1; }
+  #causeCard { grid-column: 1; grid-row: 2; }
+  #leverCard { grid-column: 1; grid-row: 3; }
+  #gaugeSection { grid-column: 2; grid-row: 2 / span 2; }
+  .postmortem { grid-row: 4; }
+  .foot { grid-row: 5; }
+}
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 230px minmax(0, 1fr); gap: 14px; padding: 14px; }
+  .panels { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .layout { grid-template-columns: minmax(0, 1fr); padding: 10px; }
+  .sidebar { position: static; }
+  /* narrow: mission picker becomes one swipeable chip row so the current stage title is on the first screen */
+  .sidebar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; padding: 10px; }
+  .side-title { margin: 0; grid-row: 1; grid-column: 1; }
+  #resetBtn { grid-row: 1; grid-column: 2; width: auto; margin: 0; }
+  .mission-list { grid-column: 1 / -1; display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; padding-bottom: 6px; }
+  .mission-list li { flex: 0 0 74%; max-width: 250px; scroll-snap-align: start; }
+  .mission-btn { grid-template-columns: 28px minmax(0, 1fr); }
+  .mbadge { grid-column: 2; }
+  .topbar { padding: 10px 12px; }
+  .topbar h1 { font-size: 17px; }
+  .card { padding: 12px; }
+  .actions .btn { flex: 1 1 100%; }
+  .range-row { grid-template-columns: minmax(0, 1fr) 74px; }
+  .gauges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
+/* Korean line breaking (local Chromium polish 2026-12-18): keep Hangul words whole, keep
+   numbers with their units and verdict words on one line in the post-mortem table. */
+body { word-break: keep-all; overflow-wrap: break-word; }
+#pmTable td:nth-child(2), #pmTable td:nth-child(3), #pmTable td:nth-child(4), #pmTable th:nth-child(4) { white-space: nowrap; }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="topbar">
+  <div class="brand">
+    <p class="eyebrow">TOY LABS #08 · 오프라인 교육용 시뮬레이터</p>
+    <h1>Bench-to-Plant 열·상평형 제어 시뮬레이터</h1>
+  </div>
+  <div class="top-actions">
+    <span id="progressText" class="progress-text" aria-live="polite">0 / 10 해결</span>
+    <button id="themeToggle" type="button" class="btn ghost" aria-pressed="false">☾ 다크</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" aria-label="구조 미션 목록">
+    <h2 class="side-title">구조 미션 10</h2>
+    <ol id="missionList" class="mission-list"></ol>
+    <button id="resetBtn" type="button" class="btn ghost small-full">진행 기록 초기화</button>
+  </nav>
+
+  <main id="main" class="content">
+    <h2 id="mTitle" class="mission-title" tabindex="-1">미션</h2>
+
+    <section id="causeCard" class="card" aria-labelledby="s1h">
+      <h3 id="s1h"><span class="step">①</span> 벤치 스케일 착시 원인</h3>
+      <p id="mIllusion"></p>
+      <p id="mPhysics" class="physics"></p>
+    </section>
+
+    <section id="leverCard" class="card" aria-labelledby="s3h">
+      <h3 id="s3h"><span class="step">③</span> 엔지니어 제어 레버</h3>
+      <div class="lever-grid">
+        <div class="lever">
+          <label for="scaleSelect">용기 규모</label>
+          <select id="scaleSelect"></select>
+        </div>
+        <div class="lever">
+          <label for="seedInput">센서 잡음 시드</label>
+          <input id="seedInput" type="number" inputmode="numeric" min="0" max="4294967295" value="20261217">
+        </div>
+      </div>
+      <div id="leverBox" class="lever-grid"></div>
+      <div class="actions">
+        <button id="runBtn" type="button" class="btn primary">▶ 시뮬레이션 실행</button>
+        <button id="naiveBtn" type="button" class="btn">벤치 처방 불러오기</button>
+        <button id="hintBtn" type="button" class="btn">모범 구조 처방</button>
+      </div>
+      <p id="runStatus" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="gaugeSection" class="card" aria-labelledby="s2h">
+      <h3 id="s2h"><span class="step">②</span> 실시간 다중 게이지</h3>
+      <div id="gauges" class="gauges" aria-live="off"></div>
+      <div class="playbar">
+        <button id="playBtn" type="button" class="btn" aria-pressed="false">▶ 재생</button>
+        <label class="sr-only" for="playProgress">재생 위치</label>
+        <input id="playProgress" type="range" min="0" max="1000" step="1" value="0">
+      </div>
+      <div id="panels" class="panels"></div>
+    </section>
+
+    <section id="pmCard" class="card postmortem" aria-labelledby="s4h" tabindex="-1" hidden>
+      <h3 id="s4h"><span class="step">④</span> 라운드 종료 정량 사후분석</h3>
+      <p id="pmVerdict" class="verdict"></p>
+      <div class="table-wrap">
+        <table id="pmTable">
+          <caption class="sr-only">목표 지표와 결과</caption>
+          <thead><tr><th scope="col">지표</th><th scope="col">결과</th><th scope="col">목표</th><th scope="col">판정</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="pmCompare"></p>
+      <p id="pmLesson" class="lesson"></p>
+      <p id="pmAuditSummary" class="audit-summary"></p>
+      <details class="audit-details">
+        <summary>검증 정보 (수지 잔차·시드·결과 해시)</summary>
+        <p id="pmAudit" class="audit"></p>
+      </details>
+    </section>
+
+    <footer class="foot">
+      <p>교육용 예시 모델입니다. 수치는 스스로 일관되도록 만든 가상 공정 값이며 설계나 안전 판단에 쓰면 안 됩니다. 외부 네트워크·글꼴·CDN을 쓰지 않습니다.</p>
+    </footer>
+  </main>
+</div>
+<script>
+/*
+ * physics_ode.js — Bench-to-Plant Thermal & Phase-Equilibrium Control Simulator
+ * Deterministic coupled ODE engine (Dormand–Prince RK45, adaptive step) with a
+ * seeded PRNG for sensor noise. Works in the browser (window.PhysicsODE) and in
+ * Node (module.exports). No dependencies, no network.
+ *
+ * All physics here is illustrative and self-consistent, not a design tool.
+ * Units: SI internally (K, s, m^3, J, W, mol, kg); pit depth in micrometres.
+ */
+(function (root, factory) {
+  'use strict';
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.PhysicsODE = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var RGAS = 8.314462618;
+  var K0 = 273.15;
+
+  /* ---------------- State vector layout ---------------- */
+  var IX = {
+    H: 0,      // sensible enthalpy relative to Tref, J  (T = Tref + H / (rhoCp V))
+    V: 1,      // liquid volume, m^3
+    nA: 2,     // unreacted feed in vessel (accumulation), mol
+    nP: 3,     // product, mol
+    nB: 4,     // by-product / degradation product, mol
+    nFed: 5,   // cumulative feed charged (incl. initial charge), mol
+    Egen: 6,   // cumulative heat generated, J
+    Erem: 7,   // cumulative heat removed through jacket, J
+    Efeed: 8,  // cumulative enthalpy carried in by feed streams, J
+    s: 9,      // initiation progress 0..1 (logistic induction)
+    mS: 10,    // dissolved solute, kg
+    m1: 11,    // Form I (target / metastable) crystals, kg
+    m2: 12,    // Form II or off-spec solid, kg
+    mO: 13,    // oiled-out liquid droplet phase, kg
+    mIn: 14,   // cumulative solute/seed added after t0, kg
+    clM: 15,   // chloride held in vessel liquor, kg
+    clOut: 16, // cumulative chloride removed (purge + scavenger), kg
+    clIn: 17,  // cumulative chloride charged, kg
+    pit: 18,   // deepest pit, um
+    G: 19,     // dissolved gas in liquid, mol
+    Gin: 20,   // cumulative gas transferred across interface, mol
+    Gcons: 21, // cumulative gas consumed by reaction, mol
+    Vf: 22,    // cumulative filtrate volume, m^3
+    Vw: 23,    // aqueous quench water added, m^3
+    sol: 24,   // solvent left to remove (stage 10), m^3
+    solOut: 25 // cumulative solvent removed, m^3
+  };
+  var NSTATE = 26;
+
+  /* ---------------- Seeded PRNG ---------------- */
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function makeRng(seed) {
+    var u = mulberry32(seed);
+    var spare = null;
+    return {
+      uniform: u,
+      normal: function () {
+        if (spare !== null) { var s = spare; spare = null; return s; }
+        var a = 0, b = 0;
+        while (a <= 1e-12) a = u();
+        b = u();
+        var r = Math.sqrt(-2 * Math.log(a));
+        spare = r * Math.sin(2 * Math.PI * b);
+        return r * Math.cos(2 * Math.PI * b);
+      }
+    };
+  }
+
+  /* ---------------- Helpers ---------------- */
+  function clamp(x, lo, hi) { return x < lo ? lo : x > hi ? hi : x; }
+  function pos(x) { return x > 0 ? x : 0; }
+  // Arrhenius factor relative to reference temperature; exponent clamped so a
+  // runaway can never overflow to Infinity.
+  function arr(k0, Ea, T, Tr) {
+    if (!k0) return 0;
+    var e = -(Ea / RGAS) * (1 / T - 1 / Tr);
+    return k0 * Math.exp(clamp(e, -60, 12));
+  }
+  // Vertical cylindrical vessel, H/D = 1.2 at nominal volume.
+  function vesselDiameter(Vnom) { return Math.pow((4 * Vnom) / (Math.PI * 1.2), 1 / 3); }
+  function wettedArea(D, V) {
+    var h = V / (Math.PI * D * D / 4);
+    return Math.PI * D * h + Math.PI * D * D / 4;
+  }
+  // Solubility curve (kg/m^3) — van't Hoff style exponential in Celsius.
+  function csat(T, a, b) { return a * Math.exp(b * (T - K0)); }
+
+  /* ---------------- Right-hand side ---------------- */
+  // p: static parameters, u: piecewise-constant inputs, d: discrete dynamic
+  // parameters changed only at control boundaries (e.g. seed reference size).
+  function rhs(t, y, dy, p, u, d) {
+    var V = y[1] > 1e-9 ? y[1] : 1e-9;
+    var C = p.rhoCp * V;
+    var T = p.Tref + y[0] / C;
+    var A = wettedArea(p.D, V);
+    var Qrem = p.U * A * (T - u.Tj);
+
+    var nA = pos(y[2]), nP = pos(y[3]);
+    var s = clamp(y[9], 0, 1);
+
+    // Initiation (induction) — logistic autocatalytic onset.
+    if (p.kInit > 0) {
+      dy[9] = arr(p.kInit, p.EaInit, T, p.Tr) * (s + p.initEps) * (1 - s) * (u.initBoost || 1);
+    } else dy[9] = 0;
+
+    // Gas–liquid limitation
+    var gasFactor = 1, g = 0;
+    if (p.gas) {
+      g = pos(y[19]) / V;
+      gasFactor = g / (p.Kg + g);
+    }
+    var kR = arr(p.k0, p.Ea, T, p.Tr);
+    var r = kR * s * nA * gasFactor;                         // main reaction, mol/s
+    var rS = arr(p.kS0, p.EaS, T, p.Tr) * s * nA;           // thermal side reaction
+    if (p.gas) rS += p.kStarve * s * nA * (1 - gasFactor);  // gas-starved by-product
+    // Damkohler-controlled mixing selectivity loss
+    var Da = p.tauR > 0 ? u.tmix / p.tauR : 0;
+    var phi = p.phiMax * Da / (1 + Da);
+
+    var rd = arr(p.kd0, p.Ead, T, p.Tr) * (u.degFactor === undefined ? 1 : u.degFactor) * nP;
+    var w = p.kh0 ? pos(y[23]) / V : 0;
+    var rh = w > 0 ? arr(p.kh0, p.Eah, T, p.Tr) * nP * w : 0;
+
+    var F = u.F || 0, Fw = u.Fw || 0;
+    dy[2] = F - r - rS;
+    dy[3] = r * (1 - phi) - rd - rh;
+    dy[4] = r * phi + rS + rd + rh;
+    dy[5] = F;
+
+    var Qgen = p.dH * r + p.dHs * rS + p.dHq * Fw * (u.quenchActive ? 1 : 0);
+    var Fv = p.cFeed > 0 ? F / p.cFeed : 0;
+    var Qfeed = (Fv > 0 ? Fv * p.rhoCp * (u.Tf - p.Tref) : 0) + (Fw > 0 ? Fw * p.rhoCp * (u.Tw - p.Tref) : 0);
+    dy[0] = Qgen - Qrem + Qfeed;
+    dy[1] = Fv + Fw;
+    dy[6] = Qgen;
+    dy[7] = Qrem;
+    dy[8] = Qfeed;
+    dy[23] = Fw;
+
+    // Crystallisation / phase equilibrium
+    if (p.cryst) {
+      var c = pos(y[10]) / V;
+      var cs1 = csat(T, p.csA, p.csB);
+      var cs2 = cs1 * p.ratio2;
+      var cl = cs1 * p.Sllps;
+      var Tw = T + p.wallW * (u.Tj - T);
+      var clw = csat(Tw, p.csA, p.csB) * p.Sllps;
+      var m1 = pos(y[11]), m2 = pos(y[12]), mO = pos(y[13]);
+      var A1 = d.a1 * Math.pow(m1, 2 / 3);
+      var A2 = d.a2 * Math.pow(m2, 2 / 3);
+      var G1 = p.kg * A1 * (c - cs1);
+      if (c < cs1 && m1 <= 0) G1 = 0;
+      var G2 = p.kg2 * A2 * (c - cs2);
+      if (c < cs2 && m2 <= 0) G2 = 0;
+      var x1 = pos(c - cs1 * p.S1crit), x2 = pos(c - cs2 * p.S2crit);
+      var x2w = pos(c - csat(Tw, p.csA, p.csB) * p.ratio2 * p.S2crit);
+      var B1 = p.kn1 * V * x1 * x1;
+      var B2 = (p.kn2 * V * x2 * x2 + p.kn2w * A * x2w) * (u.nuc2Factor || 1);
+      var O = p.ko * (V * pos(c - cl) + p.koWall * A * pos(c - clw));
+      var rO = p.kox * mO;
+      var rOd = p.kod * mO * pos((cl - c) / cl);
+      dy[10] = -G1 - G2 - B1 - B2 - O + rOd;
+      dy[11] = G1 + B1;
+      dy[12] = G2 + B2 + rO;
+      dy[13] = O - rO - rOd;
+    } else { dy[10] = 0; dy[11] = 0; dy[12] = 0; dy[13] = 0; }
+    dy[14] = 0;
+
+    // Trace halide autocatalytic pitting
+    if (p.corr) {
+      var clM = pos(y[15]);
+      var ppm = clM / (V * p.rho) * 1e6;
+      var kOut = (u.kPurge || 0) + (u.kScav || 0);
+      dy[15] = (u.clSource || 0) - kOut * clM;
+      dy[16] = kOut * clM;
+      dy[17] = u.clSource || 0;
+      dy[18] = arr(p.kp, p.Eap, T, p.Tr) * pos(ppm - u.ccrit) / u.ccrit * (1 + pos(y[18]) / p.pit0);
+    } else { dy[15] = 0; dy[16] = 0; dy[17] = 0; dy[18] = 0; }
+
+    // Gas–liquid mass transfer (kLa)
+    if (p.gas) {
+      var J = (u.kLa || 0) * ((u.Gsat || 0) * V - pos(y[19]));
+      dy[19] = J - r * p.gasStoich;
+      dy[20] = J;
+      dy[21] = r * p.gasStoich;
+    } else { dy[19] = 0; dy[20] = 0; dy[21] = 0; }
+
+    // Cake filtration (Ruth): dVf/dt = dP Af^2 / (mu (alpha c Vf + Rm Af))
+    if (p.filt && u.filtering) {
+      dy[22] = u.dP * p.Af * p.Af / (p.mu * (u.alpha * p.cSolids * pos(y[22]) + u.Rm * p.Af));
+    } else dy[22] = 0;
+
+    // Solvent stripping (stage 10)
+    if (p.strip) {
+      var ev = (u.evapK || 0) * pos(y[24]);
+      dy[24] = -ev;
+      dy[25] = ev;
+    } else { dy[24] = 0; dy[25] = 0; }
+
+    return { T: T, Qgen: Qgen, Qrem: Qrem, A: A, Da: Da, r: r };
+  }
+
+  /* ---------------- Dormand–Prince RK45 ---------------- */
+  var a21 = 1 / 5,
+    a31 = 3 / 40, a32 = 9 / 40,
+    a41 = 44 / 45, a42 = -56 / 15, a43 = 32 / 9,
+    a51 = 19372 / 6561, a52 = -25360 / 2187, a53 = 64448 / 6561, a54 = -212 / 729,
+    a61 = 9017 / 3168, a62 = -355 / 33, a63 = 46732 / 5247, a64 = 49 / 176, a65 = -5103 / 18656,
+    b1 = 35 / 384, b3 = 500 / 1113, b4 = 125 / 192, b5 = -2187 / 6784, b6 = 11 / 84,
+    e1 = 71 / 57600, e3 = -71 / 16695, e4 = 71 / 1920, e5 = -17253 / 339200, e6 = 22 / 525, e7 = -1 / 40;
+
+  function makeWork(n) {
+    var w = {};
+    ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'yt', 'yn'].forEach(function (k) { w[k] = new Float64Array(n); });
+    return w;
+  }
+
+  /*
+   * Integrate y in place from t0 to t1. f(t, y, dy). atol: Float64Array.
+   * Returns {steps, rejected, ok, h}. `stop(y)` may end integration early.
+   */
+  function rk45(f, y, t0, t1, opt, w) {
+    var n = y.length;
+    var rtol = opt.rtol, atol = opt.atol;
+    var h = opt.h > 0 ? Math.min(opt.h, t1 - t0) : (t1 - t0) / 10;
+    var hmin = (t1 - t0) * 1e-12 + 1e-12;
+    var maxSteps = opt.maxSteps || 5000;
+    var k1 = w.k1, k2 = w.k2, k3 = w.k3, k4 = w.k4, k5 = w.k5, k6 = w.k6, k7 = w.k7, yt = w.yt, yn = w.yn;
+    var t = t0, steps = 0, rejected = 0, i;
+    f(t, y, k1);
+    while (t < t1) {
+      if (steps + rejected > maxSteps) return { steps: steps, rejected: rejected, ok: false, h: h, t: t };
+      if (t + h > t1) h = t1 - t;
+      for (i = 0; i < n; i++) yt[i] = y[i] + h * a21 * k1[i];
+      f(t + h / 5, yt, k2);
+      for (i = 0; i < n; i++) yt[i] = y[i] + h * (a31 * k1[i] + a32 * k2[i]);
+      f(t + 3 * h / 10, yt, k3);
+      for (i = 0; i < n; i++) yt[i] = y[i] + h * (a41 * k1[i] + a42 * k2[i] + a43 * k3[i]);
+      f(t + 4 * h / 5, yt, k4);
+      for (i = 0; i < n; i++) yt[i] = y[i] + h * (a51 * k1[i] + a52 * k2[i] + a53 * k3[i] + a54 * k4[i]);
+      f(t + 8 * h / 9, yt, k5);
+      for (i = 0; i < n; i++) yt[i] = y[i] + h * (a61 * k1[i] + a62 * k2[i] + a63 * k3[i] + a64 * k4[i] + a65 * k5[i]);
+      f(t + h, yt, k6);
+      for (i = 0; i < n; i++) yn[i] = y[i] + h * (b1 * k1[i] + b3 * k3[i] + b4 * k4[i] + b5 * k5[i] + b6 * k6[i]);
+      f(t + h, yn, k7);
+      var err = 0;
+      for (i = 0; i < n; i++) {
+        var sc = atol[i] + rtol * Math.max(Math.abs(y[i]), Math.abs(yn[i]));
+        var ei = h * (e1 * k1[i] + e3 * k3[i] + e4 * k4[i] + e5 * k5[i] + e6 * k6[i] + e7 * k7[i]) / sc;
+        err += ei * ei;
+      }
+      err = Math.sqrt(err / n);
+      if (!(err === err)) err = 1e9; // NaN guard -> reject and shrink
+      if (err <= 1) {
+        t += h;
+        for (i = 0; i < n; i++) { y[i] = yn[i]; k1[i] = k7[i]; }
+        steps++;
+        var fac = err === 0 ? 5 : Math.min(5, Math.max(0.2, 0.9 * Math.pow(err, -0.2)));
+        h *= fac;
+        if (opt.stop && opt.stop(y)) return { steps: steps, rejected: rejected, ok: true, h: h, t: t, stopped: true };
+      } else {
+        rejected++;
+        h *= Math.max(0.1, 0.9 * Math.pow(err, -0.25));
+        if (h < hmin) return { steps: steps, rejected: rejected, ok: false, h: h, t: t };
+      }
+    }
+    return { steps: steps, rejected: rejected, ok: true, h: h, t: t };
+  }
+
+  /* ---------------- Default parameter set ---------------- */
+  function baseParams(Vnom) {
+    return {
+      Vnom: Vnom, D: vesselDiameter(Vnom), U: 350, rhoCp: 1.9e6, rho: 950, Tref: 298.15, Tr: 298.15,
+      k0: 0, Ea: 70000, kInit: 0, EaInit: 60000, initEps: 1e-4,
+      kS0: 0, EaS: 110000, dH: 0, dHs: 0, dHq: 0, cFeed: 0,
+      tauR: 0, phiMax: 0, kd0: 0, Ead: 120000, kh0: 0, Eah: 90000,
+      cryst: false, csA: 60, csB: 0.035, ratio2: 0.8, Sllps: 1.6, wallW: 0.5,
+      kg: 4e-4, kg2: 4e-4, kn1: 0, kn2: 0, kn2w: 0, S1crit: 1.5, S2crit: 1.3,
+      ko: 0, koWall: 0, kox: 0, kod: 0,
+      corr: false, kp: 0, Eap: 50000, pit0: 50,
+      gas: false, Kg: 1, gasStoich: 1, kStarve: 0,
+      filt: false, Af: 1, mu: 1e-3, cSolids: 100,
+      strip: false
+    };
+  }
+
+  /* ---------------- Simulation driver ----------------
+   * cfg = { params, y0, dyn, tEnd, dt (control interval) | dtFn(t,ctx),
+   *         policy(ctx) -> u, event(ctx) (optional discrete jumps),
+   *         sensors(ctx, rng) (optional), stopT (relief temperature K),
+   *         record(ctx) -> object of extra trace fields (optional) }
+   */
+  function simulate(cfg, opts) {
+    opts = opts || {};
+    var seed = (opts.seed === undefined ? 1 : opts.seed) >>> 0;
+    var rng = makeRng(seed);
+    var p = cfg.params;
+    var d = cfg.dyn || { a1: 0, a2: 0 };
+    var y = new Float64Array(NSTATE);
+    for (var i = 0; i < NSTATE; i++) y[i] = cfg.y0[i] || 0;
+    var y0 = new Float64Array(y);
+    var w = makeWork(NSTATE);
+    var scale = cfg.scale || defaultScale(p, y0);
+    var atol = new Float64Array(NSTATE);
+    for (i = 0; i < NSTATE; i++) atol[i] = 1e-9 * scale[i];
+    var rtol = opts.rtol || 1e-7;
+    var aux = {};
+    var u = {};
+    var f = function (t, yy, dy) { aux = rhs(t, yy, dy, p, u, d); };
+    var dummy = new Float64Array(NSTATE);
+
+    var t = 0, h = 0, totalSteps = 0, totalRejected = 0;
+    var trace = { t: [], T: [], Tj: [], acc: [], qv: [], Da: [], conv: [], extra: [] };
+    var events = [];
+    var status = 'complete';
+    var maxBal = { mass: 0, energy: 0, cryst: 0, chloride: 0, gas: 0, solvent: 0 };
+    var ctx = { t: 0, y: y, p: p, d: d, rng: rng, state: cfg.initState ? cfg.initState() : {}, sensors: null, aux: null, u: u };
+
+    function snapshot() {
+      // evaluate auxiliaries at current state with current inputs
+      aux = rhs(t, y, dummy, p, u, d);
+      ctx.aux = aux;
+      var V = y[1];
+      var fed = y[5];
+      trace.t.push(t);
+      trace.T.push(aux.T - K0);
+      trace.Tj.push(u.Tj - K0);
+      var accRef = cfg.accRef || fed;
+      trace.acc.push(accRef > 0 ? 100 * pos(y[2]) / accRef : 0);
+      trace.qv.push(aux.Qgen / (V * 1000));
+      trace.Da.push(aux.Da);
+      trace.conv.push(fed > 0 ? 100 * (1 - pos(y[2]) / fed) : 0);
+      trace.extra.push(cfg.record ? cfg.record(ctx) : null);
+      checkBalances();
+    }
+    function rel(res, mag) { return Math.abs(res) / (mag > 1e-30 ? mag : 1e-30); }
+    function checkBalances() {
+      var b;
+      b = rel(y[5] - (y[2] + y[3] + y[4]), Math.abs(y[5]) + Math.abs(y[2]) + Math.abs(y[3]) + Math.abs(y[4]) + 1e-12);
+      if (b > maxBal.mass) maxBal.mass = b;
+      var dE = (y[0] - y0[0]) - (y[6] - y[7] + y[8]);
+      b = rel(dE, Math.abs(y[0]) + Math.abs(y0[0]) + Math.abs(y[6]) + Math.abs(y[7]) + Math.abs(y[8]) + 1e-6);
+      if (b > maxBal.energy) maxBal.energy = b;
+      var mc = (y[10] + y[11] + y[12] + y[13]) - (y0[10] + y0[11] + y0[12] + y0[13]) - y[14];
+      b = rel(mc, Math.abs(y[10]) + Math.abs(y[11]) + Math.abs(y[12]) + Math.abs(y[13]) + Math.abs(y[14]) + 1e-12);
+      if (b > maxBal.cryst) maxBal.cryst = b;
+      var mcl = (y[15] - y0[15]) + y[16] - y[17];
+      b = rel(mcl, Math.abs(y[15]) + Math.abs(y0[15]) + Math.abs(y[16]) + Math.abs(y[17]) + 1e-15);
+      if (b > maxBal.chloride) maxBal.chloride = b;
+      var mg = (y[19] - y0[19]) - y[20] + y[21];
+      b = rel(mg, Math.abs(y[19]) + Math.abs(y0[19]) + Math.abs(y[20]) + Math.abs(y[21]) + 1e-12);
+      if (b > maxBal.gas) maxBal.gas = b;
+      var ms = (y[24] - y0[24]) + y[25];
+      b = rel(ms, Math.abs(y[24]) + Math.abs(y0[24]) + Math.abs(y[25]) + 1e-15);
+      if (b > maxBal.solvent) maxBal.solvent = b;
+    }
+
+    var stopT = cfg.stopT || 1e9;
+    var stopFn = function (yy) {
+      var V = yy[1] > 1e-9 ? yy[1] : 1e-9;
+      return p.Tref + yy[0] / (p.rhoCp * V) > stopT;
+    };
+
+    while (t < cfg.tEnd - 1e-9) {
+      var dt = cfg.dtFn ? cfg.dtFn(t, ctx) : cfg.dt;
+      if (t + dt > cfg.tEnd) dt = cfg.tEnd - t;
+      ctx.t = t;
+      // sensors (noisy, seeded) then controller
+      var Tnow = p.Tref + y[0] / (p.rhoCp * Math.max(y[1], 1e-9));
+      ctx.sensors = {
+        T: Tnow + 0.05 * rng.normal(),
+        accIR: (y[5] > 0 ? pos(y[2]) / y[5] : 0) + (cfg.irNoise || 0.004) * rng.normal(), // 1556 cm^-1 band
+        cIR: (y[1] > 0 ? pos(y[2]) / y[1] : 0) * (1 + 0.01 * rng.normal())
+      };
+      if (cfg.event) {
+        var jumps = cfg.event(ctx);
+        if (jumps && jumps.length) {
+          for (var j = 0; j < jumps.length; j++) {
+            y[jumps[j].i] += jumps[j].v;
+            events.push({ t: t, kind: jumps[j].kind || 'jump', label: jumps[j].label || '' });
+          }
+        }
+      }
+      var newU = cfg.policy(ctx);
+      for (var key in newU) if (Object.prototype.hasOwnProperty.call(newU, key)) u[key] = newU[key];
+      if (t === 0) snapshot();
+      var res = rk45(f, y, t, t + dt, { rtol: rtol, atol: atol, h: h, stop: stopFn, maxSteps: opts.maxSteps || 20000 }, w);
+      totalSteps += res.steps; totalRejected += res.rejected; h = res.h;
+      if (!res.ok) {
+        status = 'solver_limit';
+        t = res.t; snapshot();
+        events.push({ t: t, kind: 'solver', label: 'step limit' });
+        break;
+      }
+      t = res.t;
+      if (res.stopped) {
+        status = 'relief';
+        snapshot();
+        events.push({ t: t, kind: 'relief', label: 'relief' });
+        break;
+      }
+      ctx.t = t;
+      snapshot();
+      if (cfg.done && cfg.done(ctx)) { status = 'done'; break; }
+    }
+    return {
+      seed: seed,
+      status: status,
+      tEnd: t,
+      y: Array.prototype.slice.call(y),
+      y0: Array.prototype.slice.call(y0),
+      trace: trace,
+      events: events,
+      balance: maxBal,
+      steps: totalSteps,
+      rejected: totalRejected,
+      state: ctx.state
+    };
+  }
+
+  function defaultScale(p, y0) {
+    var Vn = p.Vnom;
+    var E = p.rhoCp * Vn * 10;
+    var nScale = Math.max(1, Math.abs(y0[5]) + (p.cFeed > 0 ? p.cFeed * Vn : 0));
+    var mScale = Math.max(1e-3, y0[10] + y0[11] + y0[12] + y0[13]);
+    var sc = new Float64Array(NSTATE);
+    sc[0] = E; sc[1] = Vn; sc[2] = sc[3] = sc[4] = sc[5] = nScale;
+    sc[6] = sc[7] = sc[8] = E; sc[9] = 1;
+    sc[10] = sc[11] = sc[12] = sc[13] = sc[14] = mScale;
+    sc[15] = sc[16] = sc[17] = 1e-3 * Vn;
+    sc[18] = 1;
+    sc[19] = sc[20] = sc[21] = Math.max(1, nScale * 0.1);
+    sc[22] = Vn; sc[23] = Vn; sc[24] = sc[25] = Vn;
+    return sc;
+  }
+
+  /* initial enthalpy for a given temperature */
+  function enthalpyAt(p, V, Tc) { return p.rhoCp * V * (Tc + K0 - p.Tref); }
+
+  /* order-of-hash for deterministic reproducibility checks */
+  function hashResult(res) {
+    var h = 2166136261 >>> 0;
+    var s = res.status + '|' + res.y.map(function (v) { return v.toPrecision(15); }).join(',');
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h.toString(16);
+  }
+
+  return {
+    IX: IX, NSTATE: NSTATE, K0: K0, RGAS: RGAS,
+    mulberry32: mulberry32, makeRng: makeRng,
+    arr: arr, csat: csat, vesselDiameter: vesselDiameter, wettedArea: wettedArea,
+    rhs: rhs, rk45: rk45, makeWork: makeWork, baseParams: baseParams,
+    simulate: simulate, enthalpyAt: enthalpyAt, hashResult: hashResult, clamp: clamp, pos: pos
+  };
+});
+
+</script>
+<script>
+/*
+ * missions_10.js — 10 guided Korean engineering rescue missions.
+ * Each mission builds a deterministic simulation config for PhysicsODE.simulate,
+ * evaluates the result against quantitative targets, and writes a post-mortem.
+ * Browser: window.Missions10. Node: module.exports.
+ */
+(function (root, factory) {
+  'use strict';
+  var P = (typeof module === 'object' && module.exports) ? require('./physics_ode.js') : root.PhysicsODE;
+  var api = factory(P);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.Missions10 = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (P) {
+  'use strict';
+
+  var IX = P.IX, K0 = P.K0, clamp = P.clamp, pos = P.pos;
+  function C2K(c) { return c + K0; }
+  function jacket(T, Tsp, Kc, lo, hi) { return clamp(Tsp - Kc * (T - Tsp), lo, hi); }
+  // Discrete PI jacket controller with conditional-integration anti-windup.
+  function piJacket(st, T, Tsp, dt, lo, hi) {
+    var Kc = 10, Ti = 900, e = Tsp - T, I = st.I || 0;
+    var raw = Tsp + Kc * e + I;
+    if (!((raw >= hi && e > 0) || (raw <= lo && e < 0))) I += Kc * e * dt / Ti;
+    st.I = I;
+    return clamp(Tsp + Kc * e + I, lo, hi);
+  }
+  function maxOf(a) { var m = -Infinity; for (var i = 0; i < a.length; i++) if (a[i] > m) m = a[i]; return m; }
+  function extraMax(res, key) {
+    var m = -Infinity, e = res.trace.extra;
+    for (var i = 0; i < e.length; i++) if (e[i] && e[i][key] > m) m = e[i][key];
+    return m;
+  }
+  function lastExtra(res, key) { var e = res.trace.extra; return e.length ? e[e.length - 1][key] : NaN; }
+  // Fixed decimals with a thousands separator on the integer part (12129 -> 12,129).
+  function fmt(v, d) {
+    if (!(v === v && isFinite(v))) return '—';
+    var t = v.toFixed(d === undefined ? 1 : d), neg = t.charAt(0) === '-', parts = (neg ? t.slice(1) : t).split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + parts.join('.');
+  }
+  function check(label, value, unit, target, pass, digits) {
+    return { label: label, value: value, unit: unit, target: target, pass: !!pass, text: fmt(value, digits) + (unit ? ' ' + unit : '') };
+  }
+
+  var SCALES = [
+    { key: 'bench', label: '벤치 10 L', V: 0.01 },
+    { key: 'pilot', label: '파일럿 0.5 m³', V: 0.5 },
+    { key: 'plant2', label: '플랜트 2.0 m³', V: 2.0 },
+    { key: 'plant5', label: '플랜트 5.0 m³', V: 5.0 }
+  ];
+  function scaleOf(key) { for (var i = 0; i < SCALES.length; i++) if (SCALES[i].key === key) return SCALES[i]; return SCALES[2]; }
+  function isBench(Vn) { return Vn < 0.05; }
+  // Hold time between end of operation and isolation grows with scale (transfers, filter queue).
+  function plantHoldH(Vn) { return isBench(Vn) ? 0.5 : Vn < 1 ? 3 : Vn < 3 ? 6 : 10; }
+
+  /* ======================= Stage 01 ======================= */
+  var S01 = {
+    id: '01',
+    title: '20분 개시 지연과 20% 미반응물 축적 열급등 — 실시간 적외선 광학 센서(1556 cm⁻¹) 연동 반회분식 투입 제어',
+    short: '개시 지연 · 미반응물 축적 열급등',
+    illusion: '25°C 초기 장입액을 50°C까지 데우는 시간은 부피/전열 면적(V/A)에 비례합니다. 10 L 벤치는 A/V가 약 24 m⁻¹라 4분 만에 데워져 반응이 바로 개시되고, 90분 타이머 투입에도 축적률이 6% 남짓이라 레시피가 완벽해 보입니다. 5 m³ 용기는 A/V가 약 3 m⁻¹로 8배 작아 가열에 20분이 걸리고, 그동안 투입된 원료가 20% 넘게 쌓였다가 한꺼번에 반응해 550 W/L를 훌쩍 넘는 열급등과 폭주(파열판 작동)로 이어집니다.',
+    physics: '개시 진행도 s(t)는 로지스틱 유도기를 따르며 개시 활성화에너지(120 kJ/mol)가 커서 온도가 낮으면 거의 멈춥니다. Q_gen = ΔH·k(T)·s·n_A, Q_rem = U·A·(T − T_j). 축적률 = 미반응 n_A / 전체 투입 예정량. MTSR(냉각이 멈췄을 때 도달할 최악 온도) = 현재 T + 미반응물의 단열 온도 상승.',
+    levers: [
+      { key: 'mode', type: 'select', label: '투입 제어 방식', options: [{ value: 'timer', label: '타이머 정량 투입' }, { value: 'ir', label: '적외선(IR, 1556 cm⁻¹) 연동 투입' }] },
+      { key: 'doseMin', type: 'range', label: '투입 시간', unit: '분', min: 20, max: 180, step: 5 },
+      { key: 'accLimit', type: 'range', label: 'IR 축적 상한', unit: '%', min: 2, max: 20, step: 1 },
+      { key: 'TjMin', type: 'range', label: '재킷 최저 온도', unit: '°C', min: -20, max: 40, step: 1 }
+    ],
+    naive: { mode: 'timer', doseMin: 90, accLimit: 10, TjMin: -10 },
+    rescue: { mode: 'ir', doseMin: 180, accLimit: 5, TjMin: -10 },
+    targets: { Tmax: 65, acc: 10, conv: 98 },
+    build: function (lv, Vn) {
+      var p = P.baseParams(Vn);
+      var K = S01.K;
+      p.Tr = C2K(50); p.k0 = K.k0; p.Ea = 65000; p.kInit = K.kInit; p.EaInit = K.EaInit; p.initEps = 1e-4;
+      p.dH = 2.5e5;
+      var nTot = 2000 * Vn; p.cFeed = nTot / (0.4 * Vn);
+      var V0 = 0.6 * Vn, Tsp = C2K(50);
+      var y0 = []; y0[IX.H] = P.enthalpyAt(p, V0, K.T0); y0[IX.V] = V0; y0[IX.s] = 0;
+      var rate = nTot / (lv.doseMin * 60), dt = 15;
+      var dTad = function (nA, V) { return nA * p.dH / (p.rhoCp * V); };
+      return {
+        params: p, y0: y0, tEnd: 5 * 3600, dt: dt, accRef: nTot, stopT: C2K(115), irNoise: 0.004,
+        initState: function () { return { phase: 'prime' }; },
+        policy: function (ctx) {
+          var y = ctx.y, fed = y[IX.nFed], F = 0, st = ctx.state;
+          var remain = Math.max(0, nTot - fed);
+          if (lv.mode === 'timer') F = Math.min(rate, remain / dt);
+          else {
+            var accMeas = ctx.sensors.accIR * fed / nTot;   // noisy IR estimate of accumulation vs total charge
+            if (st.phase === 'prime') { F = Math.min(rate, Math.max(0, 0.05 * nTot - fed) / dt); if (fed >= 0.05 * nTot - 1e-9) st.phase = 'wait'; }
+            else if (st.phase === 'wait') { F = 0; if (ctx.sensors.accIR < 0.5) st.phase = 'dose'; }
+            else F = accMeas > lv.accLimit / 100 ? 0 : Math.min(rate, remain / dt);
+          }
+          return { F: F, Tf: C2K(25), Tj: piJacket(st, ctx.sensors.T, Tsp, dt, C2K(lv.TjMin), C2K(60)), tmix: 0 };
+        },
+        record: function (ctx) {
+          var y = ctx.y, T = ctx.aux.T;
+          return { mtsr: T - K0 + dTad(pos(y[IX.nA]), y[IX.V]) };
+        }
+      };
+    },
+    evaluate: function (res) {
+      var t = this.targets;
+      var Tmax = maxOf(res.trace.T), acc = maxOf(res.trace.acc), y = res.y;
+      var conv = 100 * (y[IX.nP] + y[IX.nB]) / (2000 * this._Vn);
+      var checks = [
+        check('최고 온도', Tmax, '°C', '≤ ' + t.Tmax + ' °C', Tmax <= t.Tmax && res.status !== 'relief'),
+        check('최대 축적률', acc, '%', '≤ ' + t.acc + ' %', acc <= t.acc),
+        check('최고 발열 밀도', maxOf(res.trace.qv), 'W/L', '참고값', true, 0),
+        check('최종 전환율', conv, '%', '≥ ' + t.conv + ' %', conv >= t.conv && res.y[IX.nFed] >= 0.999 * 2000 * this._Vn)
+      ];
+      return finish(res, checks);
+    },
+    lesson: function (ev) {
+      if (ev.win) return '개시를 IR로 확인한 뒤 소비 속도만큼만 투입해 축적을 묶어 두었습니다. 축적이 작으면 열적 최악 시나리오(MTSR)도 작아집니다.';
+      return '투입을 시간표대로만 하면 개시 지연 동안 원료가 쌓입니다. IR 연동 투입으로 개시를 확인하고, 축적 상한을 5% 안팎으로 묶어 보세요.';
+    },
+    panels: [
+      { title: '온도 (°C)', series: [{ key: 'T', label: '반응물 T' }, { key: 'Tj', label: '재킷 온도', dash: true }, { key: 'x:mtsr', label: 'MTSR', dash: true }], limits: [{ y: 65, label: '한계 65°C' }] },
+      { title: '축적률 (% 전체 투입량)', series: [{ key: 'acc', label: '미반응 축적' }], limits: [{ y: 10, label: '목표 10%' }] },
+      { title: '발열 밀도 (W/L)', series: [{ key: 'qv', label: '발열 밀도' }] },
+      { title: '전환율 (%)', series: [{ key: 'conv', label: '전환율' }], limits: [{ y: 98, label: '98%' }] }
+    ]
+  };
+
+  // Stage 01 kinetics (balance pass 2026-12-18): the initial charge starts at 25 °C and is
+  // heated by the jacket. Initiation is strongly temperature-dependent (E_a 120 kJ/mol), so the
+  // induction delay is set by heat-up time, which scales with V/A: ~5 min at 10 L, 20–40 min in
+  // a 0.5–5 m³ vessel. The 90-min timer recipe therefore keeps accumulation low at the bench
+  // and builds a large unreacted inventory in the plant.
+  S01.K = { k0: 0.01, kInit: 0.05, EaInit: 120000, T0: 25 };
+
+  /* ======================= Stage 02 ======================= */
+  var S02 = {
+    id: '02',
+    title: '고발열 산화 공정(단열 온도 상승 ΔT_{ad} = 160 K) — 62°C 등온 70분 정량 도징 제어',
+    short: '단열 온도 상승(ΔT_{ad}) · 등온 도징',
+    illusion: '벤치에서는 20분 만에 산화제를 넣어도 큰 냉각 면적이 62°C를 지켜 줍니다. 플랜트에서는 같은 투입 속도의 발열(수백 W/L)이 재킷 능력(수십 W/L)을 훨씬 넘어 온도와 MTSR이 함께 치솟습니다.',
+    physics: 'ΔT_{ad} = c_tot·ΔH/(ρc_p) = 160 K. 투입 속도로 발열을 제한하고 ΔT 인터록으로 열 수지를 맞춥니다.',
+    levers: [
+      { key: 'doseMin', type: 'range', label: '도징 시간', unit: '분', min: 10, max: 180, step: 5 },
+      { key: 'TjMin', type: 'range', label: '재킷 최저 온도', unit: '°C', min: -20, max: 50, step: 1 },
+      { key: 'interlock', type: 'select', label: 'ΔT 인터록 (T > 63.5°C 시 투입 정지)', options: [{ value: 'off', label: '사용 안 함' }, { value: 'on', label: '사용' }] }
+    ],
+    naive: { doseMin: 20, TjMin: -10, interlock: 'off' },
+    rescue: { doseMin: 70, TjMin: -10, interlock: 'on' },
+    targets: { Tmax: 66, mtsr: 90, conv: 98 },
+    build: function (lv, Vn) {
+      var p = P.baseParams(Vn);
+      p.Tr = C2K(62); p.k0 = 0.01; p.Ea = 60000; p.dH = 2e5;
+      var nTot = 1520 * Vn, V0 = 0.5 * Vn; p.cFeed = nTot / (0.5 * Vn);
+      var Tsp = C2K(62), dt = 15, rate = nTot / (lv.doseMin * 60);
+      var y0 = []; y0[IX.H] = P.enthalpyAt(p, V0, 62); y0[IX.V] = V0; y0[IX.s] = 1;
+      this._Vn = Vn;
+      return {
+        params: p, y0: y0, tEnd: 4 * 3600, dt: dt, accRef: nTot, stopT: C2K(115),
+        policy: function (ctx) {
+          var remain = Math.max(0, nTot - ctx.y[IX.nFed]);
+          var F = Math.min(rate, remain / dt);
+          if (lv.interlock === 'on' && ctx.sensors.T > C2K(63.5)) F = 0;
+          return { F: F, Tf: C2K(25), Tj: piJacket(ctx.state, ctx.sensors.T, Tsp, dt, C2K(lv.TjMin), C2K(90)), tmix: 0 };
+        },
+        record: function (ctx) {
+          var y = ctx.y;
+          return { mtsr: ctx.aux.T - K0 + pos(y[IX.nA]) * p.dH / (p.rhoCp * y[IX.V]), fedPct: 100 * y[IX.nFed] / nTot };
+        }
+      };
+    },
+    evaluate: function (res) {
+      var t = this.targets, Tmax = maxOf(res.trace.T), mtsr = extraMax(res, 'mtsr');
+      var conv = 100 * (res.y[IX.nP] + res.y[IX.nB]) / (1520 * this._Vn);
+      return finish(res, [
+        check('최고 온도', Tmax, '°C', '≤ ' + t.Tmax + ' °C', Tmax <= t.Tmax && res.status !== 'relief'),
+        check('최대 MTSR', mtsr, '°C', '≤ ' + t.mtsr + ' °C', mtsr <= t.mtsr),
+        check('최종 전환율', conv, '%', '≥ ' + t.conv + ' %', conv >= t.conv)
+      ]);
+    },
+    lesson: function (ev) {
+      return ev.win ? '발열 속도를 재킷 제거 능력 아래로 묶었습니다. 도징 시간이 곧 열 제어 수단입니다.'
+        : '플랜트 재킷이 뺄 수 있는 열은 W/L로 보면 벤치의 몇 분의 일입니다. 도징을 70분 이상으로 늘리고 ΔT 인터록을 켜 보세요.';
+    },
+    panels: [
+      { title: '온도 (°C)', series: [{ key: 'T', label: '반응물 T' }, { key: 'Tj', label: '재킷 온도', dash: true }], limits: [{ y: 66, label: '한계 66°C' }, { y: 62, label: '설정 62°C' }] },
+      { title: 'MTSR (°C)', series: [{ key: 'x:mtsr', label: 'MTSR' }], limits: [{ y: 90, label: '한계 90°C' }] },
+      { title: '발열 밀도 (W/L)', series: [{ key: 'qv', label: '발열 밀도' }] },
+      { title: '투입·축적 (%)', series: [{ key: 'x:fedPct', label: '누적 투입' }, { key: 'acc', label: '축적' }] }
+    ]
+  };
+
+  /* ---------- shared crystallisation helpers ---------- */
+  var RHO_S = 1300;
+  function areaCoef(dSeed, mRef) { return 6 / (RHO_S * dSeed) * Math.pow(Math.max(mRef, 1e-12), 1 / 3); }
+  function crystRecord(p) {
+    return function (ctx) {
+      var y = ctx.y, V = y[IX.V], T = ctx.aux.T;
+      var cs1 = P.csat(T, p.csA, p.csB);
+      var tot = y[IX.mS] + y[IX.m1] + y[IX.m2] + y[IX.mO];
+      return {
+        c: pos(y[IX.mS]) / V, cs1: cs1, cs2: cs1 * p.ratio2, cl: cs1 * p.Sllps, S: pos(y[IX.mS]) / V / cs1,
+        oil: 100 * pos(y[IX.mO]) / tot, f1: (y[IX.m1] + y[IX.m2]) > 1e-12 ? 100 * pos(y[IX.m1]) / (pos(y[IX.m1]) + pos(y[IX.m2])) : 100,
+        yield1: 100 * pos(y[IX.m1]) / tot, off: 100 * pos(y[IX.m2]) / tot, Tc: T - K0
+      };
+    };
+  }
+  var phasePanel = function (opts) {
+    return { title: opts.title || '상평형도 (농도 vs 온도)', type: 'phase', curves: opts.curves, xRange: opts.xRange, xLabel: 'T (°C)', yLabel: 'C (kg/m³)' };
+  };
+
+  /* ======================= Stage 03 ======================= */
+  var S03 = {
+    id: '03',
+    title: '준안정 결정형(Form I) 실종과 저에너지 결정형(Form II) 전환 위기 대응',
+    short: '결정형 I → II 전환',
+    illusion: '벤치는 냉각이 빠르고 벽면 온도가 벌크와 거의 같으며, 30분 만에 여과가 끝나 Form II가 핵생성할 시간도 장소도 없습니다. 플랜트는 차가운 재킷 벽면(ΔT 수십 K)에서 Form II가 핵생성하고, 여과 대기 6–10시간 동안 용매 매개 전이로 Form I이 녹아 Form II로 넘어갑니다.',
+    physics: 'C_sat,II = 0.82·C_sat,I. Form I 성장 = k_g·A_I·(C − C_sat,I), 시드 비표면적 ∝ 1/d_seed. Form II 핵생성은 벌크·벽면 과포화(벽면 T_w = (T+T_j)/2)에 비례합니다.',
+    levers: [
+      { key: 'seedSize', type: 'select', label: 'Form I 시드 크기', options: [{ value: 'fine', label: '미세 20–45 µm' }, { value: 'coarse', label: '조대 200–500 µm' }] },
+      { key: 'seedPct', type: 'range', label: '시드 투입량', unit: '%', min: 0.2, max: 5, step: 0.1 },
+      { key: 'coolH', type: 'range', label: '냉각 시간 (70→10°C)', unit: 'h', min: 1, max: 12, step: 0.5 },
+      { key: 'dTcap', type: 'range', label: '벽면 ΔT 상한 (T − T_j)', unit: 'K', min: 4, max: 60, step: 1 }
+    ],
+    naive: { seedSize: 'fine', seedPct: 1, coolH: 2, dTcap: 60 },
+    rescue: { seedSize: 'fine', seedPct: 2, coolH: 8, dTcap: 6 },
+    targets: { f1: 95, yield: 75 },
+    build: function (lv, Vn) {
+      var p = P.baseParams(Vn);
+      p.cryst = true; p.csA = 40; p.csB = 0.035; p.ratio2 = 0.82; p.Sllps = 9; p.kg = 2.8e-6; p.kg2 = 2.8e-7;
+      p.kn1 = 0; p.kn2 = 2e-6; p.kn2w = 4e-6; p.S2crit = 1.45; p.wallW = 0.5;
+      var V = 0.8 * Vn, c0 = P.csat(C2K(65), p.csA, p.csB), mTot = c0 * V;
+      var y0 = []; y0[IX.H] = P.enthalpyAt(p, V, 70); y0[IX.V] = V; y0[IX.s] = 0; y0[IX.mS] = mTot;
+      var dSeed = lv.seedSize === 'fine' ? 32e-6 : 350e-6;
+      var mSeed = lv.seedPct / 100 * mTot;
+      var dyn = { a1: 0, a2: areaCoef(20e-6, 1e-4 * mTot) };
+      var holdH = plantHoldH(Vn), coolS = lv.coolH * 3600;
+      var Tseed = C2K(63);
+      return {
+        params: p, y0: y0, dyn: dyn, tEnd: coolS + holdH * 3600 + 600, dt: 60,
+        initState: function () { return { seeded: false }; },
+        event: function (ctx) {
+          if (!ctx.state.seeded && ctx.sensors.T <= Tseed) {
+            ctx.state.seeded = true; dyn.a1 = areaCoef(dSeed, mSeed);
+            return [{ i: IX.m1, v: mSeed, kind: 'seed', label: 'Form I 시드' }, { i: IX.mIn, v: mSeed }];
+          }
+          return null;
+        },
+        policy: function (ctx) {
+          var Tsp = C2K(70 - 60 * Math.min(1, ctx.t / coolS));
+          var T = ctx.sensors.T;
+          return { Tj: jacket(T, Tsp, 6, Math.max(C2K(-15), T - lv.dTcap), C2K(90)), F: 0, tmix: 0 };
+        },
+        record: crystRecord(p)
+      };
+    },
+    evaluate: function (res) {
+      var t = this.targets, y = res.y, tot = y[IX.mS] + y[IX.m1] + y[IX.m2] + y[IX.mO];
+      var f1 = 100 * pos(y[IX.m1]) / Math.max(1e-12, pos(y[IX.m1]) + pos(y[IX.m2]));
+      var yl = 100 * (pos(y[IX.m1]) + pos(y[IX.m2])) / tot;
+      return finish(res, [
+        check('Form I 순도', f1, '%', '≥ ' + t.f1 + ' %', f1 >= t.f1),
+        check('결정 수율', yl, '%', '≥ ' + t.yield + ' %', yl >= t.yield),
+        check('최종 온도', res.trace.T[res.trace.T.length - 1], '°C', '참고값', true)
+      ]);
+    },
+    lesson: function (ev) {
+      return ev.win ? '미세 시드의 큰 표면적이 과포화를 Form I 성장으로 바로 소비했고, 벽면 ΔT를 묶어 Form II 핵생성 자리를 없앴습니다.'
+        : 'Form II는 과포화가 남는 곳(차가운 벽면, 느린 시드 성장)에서 생깁니다. 미세 시드 2% 이상, 냉각 8 h, 벽면 ΔT 6 K 이하를 시도해 보세요.';
+    },
+    panels: [
+      { title: '온도 (°C)', series: [{ key: 'T', label: '벌크 T' }, { key: 'Tj', label: '재킷 온도', dash: true }] },
+      phasePanel({ curves: ['cs1', 'cs2'], xRange: [5, 75] }),
+      { title: 'Form I 분율 (%)', series: [{ key: 'x:f1', label: 'Form I' }], limits: [{ y: 95, label: '목표 95%' }] },
+      { title: '과포화도 S (결정형 I 기준)', series: [{ key: 'x:S', label: 'S' }], limits: [{ y: 1.189, label: 'Form II 벌크 핵생성 임계' }] }
+    ]
+  };
+
+  /* ======================= Stage 04 ======================= */
+  var S04 = {
+    id: '04',
+    title: '유상 분리(Oiling-out, 과포화 액적 분리) 방어 — 용해도 곡선 매핑과 30°C 정밀 시딩',
+    short: '유상 분리(Oiling-out) 방어 · 30°C 시딩',
+    illusion: '벤치에서는 재킷이 벌크보다 몇 도만 차가워도 빠르게 식으므로, 벽면이 액-액 상분리(LLPS) 경계를 넘지 않습니다. 플랜트에서 같은 냉각 속도를 내려면 재킷이 20–40 K 더 차가워야 하고, 차가운 벽면에서 기름 방울이 먼저 생깁니다.',
+    physics: 'LLPS 경계 C_LLPS = 1.6·C_sat,I(T). 시딩 창 ≈ 29.5–34°C(포화 35°C, 벌크 LLPS 27°C). 벽면 오일 생성은 C > 1.6·C_sat(T_w)일 때.',
+    levers: [
+      { key: 'seedT', type: 'range', label: '시딩 온도', unit: '°C', min: 20, max: 45, step: 0.5 },
+      { key: 'seedSize', type: 'select', label: '시드 크기', options: [{ value: 'fine', label: '미세 20–45 µm' }, { value: 'coarse', label: '조대 200–500 µm' }] },
+      { key: 'seedPct', type: 'range', label: '시드 투입량', unit: '%', min: 0, max: 5, step: 0.1 },
+      { key: 'rate', type: 'range', label: '냉각 속도', unit: 'K/h', min: 2, max: 30, step: 1 },
+      { key: 'dTcap', type: 'range', label: '벽면 ΔT 상한', unit: 'K', min: 3, max: 60, step: 1 }
+    ],
+    naive: { seedT: 30, seedSize: 'fine', seedPct: 1, rate: 26, dTcap: 60 },
+    rescue: { seedT: 30, seedSize: 'fine', seedPct: 2, rate: 5, dTcap: 6 },
+    targets: { oil: 1, off: 1, yield: 80 },
+    build: function (lv, Vn) {
+      var p = P.baseParams(Vn);
+      p.cryst = true; p.csA = 40; p.csB = 0.06; p.ratio2 = 0.5; p.Sllps = 1.6; p.S1crit = 1.8;
+      p.kg = 2.8e-6; p.kn1 = 2e-5; p.ko = 2e-3; p.koWall = 0.8; p.kox = 2e-4; p.kod = 2e-3; p.wallW = 0.5;
+      var V = 0.8 * Vn, c0 = P.csat(C2K(35), p.csA, p.csB), mTot = c0 * V;
+      var y0 = []; y0[IX.H] = P.enthalpyAt(p, V, 50); y0[IX.V] = V; y0[IX.mS] = mTot;
+      var dSeed = lv.seedSize === 'fine' ? 32e-6 : 350e-6, mSeed = lv.seedPct / 100 * mTot;
+      var dyn = { a1: areaCoef(10e-6, 1e-4 * mTot), a2: 0 };
+      var coolS = (48 / lv.rate) * 3600;
+      return {
+        params: p, y0: y0, dyn: dyn, tEnd: coolS + 3600, dt: 60,
+        initState: function () { return { seeded: false }; },
+        event: function (ctx) {
+          if (mSeed > 0 && !ctx.state.seeded && ctx.sensors.T <= C2K(lv.seedT)) {
+            ctx.state.seeded = true; dyn.a1 = areaCoef(dSeed, mSeed + pos(ctx.y[IX.m1]));
+            return [{ i: IX.m1, v: mSeed, kind: 'seed', label: '시드 ' + lv.seedT + '°C' }, { i: IX.mIn, v: mSeed }];
+          }
+          return null;
+        },
+        policy: function (ctx) {
+          var Tsp = C2K(Math.max(2, 50 - lv.rate * ctx.t / 3600)), T = ctx.sensors.T;
+          return { Tj: jacket(T, Tsp, 6, Math.max(C2K(-20), T - lv.dTcap), C2K(90)), F: 0, tmix: 0 };
+        },
+        record: crystRecord(p)
+      };
+    },
+    evaluate: function (res) {
+      var t = this.targets, y = res.y, tot = y[IX.mS] + y[IX.m1] + y[IX.m2] + y[IX.mO];
+      var oil = extraMax(res, 'oil'), off = 100 * pos(y[IX.m2]) / tot, yl = 100 * pos(y[IX.m1]) / tot;
+      return finish(res, [
+        check('최대 오일 분율', oil, '%', '≤ ' + t.oil + ' %', oil <= t.oil, 2),
+        check('오일 유래 불량 고체', off, '%', '≤ ' + t.off + ' %', off <= t.off, 2),
+        check('정상 결정 수율', yl, '%', '≥ ' + t.yield + ' %', yl >= t.yield)
+      ]);
+    },
+    lesson: function (ev) {
+      return ev.win ? '포화(35°C)와 LLPS(27°C) 사이 30°C에서 미세 시드를 넣고, 벽면 ΔT를 묶어 차가운 벽에서도 LLPS를 넘지 않았습니다.'
+        : '오일은 벌크보다 먼저 차가운 벽면에서 생깁니다. 시딩 30°C, 미세 시드 2%, 냉각 5 K/h, 벽면 ΔT 6 K를 시도해 보세요.';
+    },
+    panels: [
+      { title: '온도 (°C)', series: [{ key: 'T', label: '벌크 T' }, { key: 'Tj', label: '재킷 온도', dash: true }], limits: [{ y: 30, label: '시딩 30°C' }] },
+      phasePanel({ curves: ['cs1', 'cl'], xRange: [0, 52] }),
+      { title: '오일(액적) 분율 (%)', series: [{ key: 'x:oil', label: '오일' }], limits: [{ y: 1, label: '한계 1%' }] },
+      { title: '정상 결정 수율 (%)', series: [{ key: 'x:yield1', label: '수율' }], limits: [{ y: 80, label: '목표 80%' }] }
+    ]
+  };
+
+  /* ======================= Stage 05 ======================= */
+  function tankMix(Vn, rpm) {
+    var D = P.vesselDiameter(Vn);
+    var Nmax = 400 * Math.pow(0.22 / D, 2 / 3);   // constant tip-speed style cap
+    var N = Math.min(rpm, Nmax);
+    return { tmix: (60 / N) * 4 * Math.sqrt(D / 0.22), N: N, Nmax: Nmax };
+  }
+  var S05 = {
+    id: '05',
+    title: '미세혼합 병목(담쾰러 수 Da > 1) 수율 붕괴 — 충돌 제트(Impinging-Jet) 혼합기 전환',
+    short: '미세혼합 · 담쾰러 수(Da)\u00A0>\u00A01',
+    illusion: '벤치 교반조는 300 rpm에서 혼합 시간이 1초 미만이라 Da ≈ 0.2입니다. 플랜트 교반조는 날개 끝 속도 제한 때문에 회전수를 올릴 수 없어 혼합 시간이 5–7초로 늘고 Da > 1이 되며, 투입 기둥(plume) 속 국부 과농도에서 부반응이 수율을 깎습니다.',
+    physics: 'Da = t_mix / t_rxn (t_rxn = 4 s). 부반응 분율 φ = 0.25·Da/(1+Da). 충돌 제트 t_mix ≈ 4 ms.',
+    levers: [
+      { key: 'mixer', type: 'select', label: '혼합 방식', options: [{ value: 'tank', label: '교반조 투입' }, { value: 'jet', label: '충돌 제트 혼합기' }] },
+      { key: 'rpm', type: 'range', label: '교반 속도', unit: 'rpm', min: 50, max: 400, step: 10 },
+      { key: 'doseMin', type: 'range', label: '투입 시간', unit: '분', min: 10, max: 120, step: 5 }
+    ],
+    naive: { mixer: 'tank', rpm: 300, doseMin: 60 },
+    rescue: { mixer: 'jet', rpm: 150, doseMin: 60 },
+    targets: { yield: 92 },
+    build: function (lv, Vn) {
+      var p = P.baseParams(Vn);
+      p.Tr = C2K(20); p.k0 = 0.05; p.Ea = 50000; p.dH = 5e4; p.tauR = 4; p.phiMax = 0.25;
+      var nTot = 1000 * Vn, V0 = 0.6 * Vn; p.cFeed = nTot / (0.4 * Vn);
+      var y0 = []; y0[IX.H] = P.enthalpyAt(p, V0, 20); y0[IX.V] = V0; y0[IX.s] = 1;
+      var mix = lv.mixer === 'jet' ? { tmix: 0.004 } : tankMix(Vn, lv.rpm);
+      var rate = nTot / (lv.doseMin * 60), dt = 20;
+      this._Vn = Vn;
+      return {
+        params: p, y0: y0, tEnd: 3 * 3600, dt: dt, accRef: nTot,
+        policy: function (ctx) {
+          var F = Math.min(rate, Math.max(0, nTot - ctx.y[IX.nFed]) / dt);
+          return { F: F, Tf: C2K(20), Tj: piJacket(ctx.state, ctx.sensors.T, C2K(20), dt, C2K(-10), C2K(40)), tmix: mix.tmix };
+        },
+        record: function (ctx) {
+          var y = ctx.y, made = y[IX.nP] + y[IX.nB];
+          return { sel: made > 1e-9 ? 100 * y[IX.nP] / made : 100, yieldP: 100 * y[IX.nP] / nTot, tmix: mix.tmix };
+        }
+      };
+    },
+    evaluate: function (res) {
+      var t = this.targets, yl = 100 * res.y[IX.nP] / (1000 * this._Vn);
+      var Da = res.trace.Da[res.trace.Da.length - 1];
+      return finish(res, [
+        check('제품 수율', yl, '%', '≥ ' + t.yield + ' %', yl >= t.yield),
+        check('Damköhler 수 Da', Da, '', '< 1 권장', Da < 1, 3),
+        check('혼합 시간', lastExtra(res, 'tmix'), 's', '참고값', true, 3)
+      ]);
+    },
+    lesson: function (ev) {
+      return ev.win ? '혼합 시간을 반응 시간보다 훨씬 짧게(Da ≪ 1) 만들어 국부 과농도 부반응을 없앴습니다.'
+        : '플랜트 교반조는 회전수를 무한정 올릴 수 없습니다. 투입 지점을 충돌 제트 혼합기로 바꿔 Da를 0.001 수준으로 낮춰 보세요.';
+    },
+    panels: [
+      { title: '혼합수 Damköhler Da', series: [{ key: 'Da', label: 'Da' }], limits: [{ y: 1, label: 'Da = 1' }] },
+      { title: '선택도 (%)', series: [{ key: 'x:sel', label: '선택도' }], limits: [{ y: 92, label: '92%' }] },
+      { title: '제품 수율 (%)', series: [{ key: 'x:yieldP', label: '수율' }] },
+      { title: '온도 (°C)', series: [{ key: 'T', label: '반응물 T' }, { key: 'Tj', label: '재킷 온도', dash: true }] }
+    ]
+  };
+
+  /* ======================= Stage 06 ======================= */
+  // Batch stirred-tank k_{L}a falls continuously with vessel size at constant tip speed
+  // (k_{L}a ∝ (P/V)^0.4 and P/V ∝ 1/D): one power law through 600 h⁻¹ at 10 L and
+  // 160 h⁻¹ at 5 m³ (exponent ≈ −0.64 on diameter), instead of a step table.
+  var KLA_EXP = Math.log(160 / 600) / Math.log(P.vesselDiameter(5) / P.vesselDiameter(0.01));
+  function batchKLa(Vn) { return 600 * Math.pow(P.vesselDiameter(Vn) / P.vesselDiameter(0.01), KLA_EXP); }
+  var S06 = {
+    id: '06',
+    title: '기체-액체 물질전달 상한 돌파 — 연속 흐름 반응기(물질전달 계수 k_{L}a 25배 향상) 전환',
+    short: '기액 물질전달 계수(k_{L}a) 상한 · 연속 흐름',
+    illusion: '벤치 플라스크는 표면 대비 부피가 작아 k_{L}a ≈ 600 h⁻¹입니다. 플랜트 회분식은 160 h⁻¹로 떨어지고 정격 압력(4 bar)도 낮아, 기체 공급이 반응을 따라가지 못하는 동안 기체 결핍 부반응이 쌓입니다.',
+    physics: 'J = k_{L}a·(C*·V − G), C* ∝ 압력. 반응 r = k·n_A·g/(K_g+g), 기체 결핍 부반응 ∝ n_A·(1 − g/(K_g+g)). 연속 흐름 k_{L}a = 4,000 h⁻¹ (회분식 160 h⁻¹의 25배).',
+    levers: [
+      { key: 'reactor', type: 'select', label: '반응기', options: [{ value: 'batch', label: '회분식 교반조' }, { value: 'flow', label: '연속 흐름 반응기' }] },
+      { key: 'bar', type: 'range', label: '기체 압력', unit: 'bar', min: 1, max: 10, step: 0.5 }
+    ],
+    naive: { reactor: 'batch', bar: 3 },
+    rescue: { reactor: 'flow', bar: 6 },
+    targets: { conv: 99, sel: 98 },
+    build: function (lv, Vn) {
+      var p = P.baseParams(Vn);
+      p.Tr = C2K(40); p.k0 = 0.05; p.Ea = 40000; p.gas = true; p.Kg = 0.3; p.gasStoich = 1; p.kStarve = 4e-5;
+      var V = 0.8 * Vn, nA0 = 800 * V;
+      var kLaH = lv.reactor === 'flow' ? 4000 : batchKLa(Vn);
+      var barEff = lv.reactor === 'batch' ? Math.min(lv.bar, 4) : lv.bar;
+      var Gsat = 8 * barEff / 3;
+      var y0 = []; y0[IX.H] = P.enthalpyAt(p, V, 40); y0[IX.V] = V; y0[IX.s] = 1; y0[IX.nA] = nA0; y0[IX.nFed] = nA0; y0[IX.G] = Gsat * V;
+      this._nA0 = nA0;
+      return {
+        params: p, y0: y0, tEnd: 2 * 3600, dt: 20,
+        policy: function (ctx) {
+          return { kLa: kLaH / 3600, Gsat: Gsat, Tj: C2K(40), F: 0, tmix: 0 };
+        },
+        record: function (ctx) {
+          var y = ctx.y, made = y[IX.nP] + y[IX.nB];
+          return { sel: made > 1e-9 ? 100 * y[IX.nP] / made : 100, gsat: 100 * pos(y[IX.G]) / (Gsat * y[IX.V]), kLaH: kLaH, barEff: barEff };
+        }
+      };
+    },
+    evaluate: function (res) {
+      var t = this.targets, y = res.y, made = y[IX.nP] + y[IX.nB];
+      var conv = 100 * made / this._nA0, sel = made > 0 ? 100 * y[IX.nP] / made : 0;
+      return finish(res, [
+        check('2시간 전환율', conv, '%', '≥ ' + t.conv + ' %', conv >= t.conv),
+        check('선택도', sel, '%', '≥ ' + t.sel + ' %', sel >= t.sel, 2),
+        check('k_{L}a', lastExtra(res, 'kLaH'), 'h⁻¹', '참고값', true, 0),
+        check('적용 압력', lastExtra(res, 'barEff'), 'bar', '회분식 정격 4 bar', true)
+      ]);
+    },
+    lesson: function (ev) {
+      return ev.win ? '물질전달 계수를 25배 키워 기체 공급이 반응 속도를 따라가게 만들었습니다. 결핍 구간이 사라지니 부반응도 사라집니다.'
+        : '회분식 플랜트는 k_{L}a와 압력 모두 상한이 있습니다. 연속 흐름 반응기로 바꾸고 압력을 6 bar 안팎으로 올려 보세요.';
+    },
+    panels: [
+      { title: '전환율 (%)', series: [{ key: 'conv', label: '전환율' }], limits: [{ y: 99, label: '99%' }] },
+      { title: '용존 기체 / 포화 (%)', series: [{ key: 'x:gsat', label: 'g / C*' }] },
+      { title: '선택도 (%)', series: [{ key: 'x:sel', label: '선택도' }], limits: [{ y: 98, label: '98%' }] },
+      { title: '온도 (°C)', series: [{ key: 'T', label: '반응물 T' }] }
+    ]
+  };
+
+  /* ======================= Stage 07 ======================= */
+  var S07 = {
+    id: '07',
+    title: '저온 5°C 염기 정량 계량 투입 및 수계 급랭(Quench) 순도 99.5% 달성',
+    short: '5°C 염기 투입 · 급랭 순도',
+    illusion: '벤치 재킷은 10분 투입과 5분 급랭의 열도 바로 흡수해 5°C 근처를 지킵니다. 플랜트에서는 같은 속도로 넣으면 온도가 10°C를 훌쩍 넘어 오르고, 높은 활성화에너지의 부반응과 급랭 중 가수분해가 순도를 99.5% 아래로 끌어내립니다.',
+    physics: '주반응 E_a 50 kJ/mol, 부반응 E_a 130 kJ/mol: 온도가 10 K 오르면 부반응 비율이 약 3.5배. 급랭 중화열과 물 분율에 비례한 가수분해.',
+    levers: [
+      { key: 'doseMin', type: 'range', label: '염기 투입 시간', unit: '분', min: 10, max: 120, step: 5 },
+      { key: 'quenchMin', type: 'range', label: '급랭 시간', unit: '분', min: 5, max: 60, step: 5 },
+      { key: 'TjMin', type: 'range', label: '재킷 최저 온도', unit: '°C', min: -25, max: 5, step: 1 },
+      { key: 'chilled', type: 'select', label: '급랭수 온도', options: [{ value: 'no', label: '상온수 20°C' }, { value: 'yes', label: '냉각수 2°C' }] }
+    ],
+    naive: { doseMin: 15, quenchMin: 5, TjMin: -20, chilled: 'no' },
+    rescue: { doseMin: 120, quenchMin: 40, TjMin: -15, chilled: 'yes' },
+    targets: { purity: 99.5, conv: 99, Tmax: 12 },
+    build: function (lv, Vn) {
+      var p = P.baseParams(Vn);
+      p.Tr = C2K(5); p.k0 = 0.02; p.Ea = 50000; p.kS0 = 2.5e-5; p.EaS = 130000; p.dH = 6e4; p.dHs = 6e4;
+      p.kh0 = 1.4e-6; p.Eah = 110000;
+      var nTot = 1500 * Vn, V0 = 0.5 * Vn; p.cFeed = nTot / (0.3 * Vn);
+      var Vq = 0.2 * Vn; p.dHq = 10 * p.rhoCp * Vn / Vq;
+      var y0 = []; y0[IX.H] = P.enthalpyAt(p, V0, 5); y0[IX.V] = V0; y0[IX.s] = 1;
+      var dt = 15, rate = nTot / (lv.doseMin * 60), tQ0 = (lv.doseMin + 20) * 60, tQ1 = tQ0 + lv.quenchMin * 60;
+      var Fw = Vq / (lv.quenchMin * 60), Tw = C2K(lv.chilled === 'yes' ? 2 : 20);
+      this._Vn = Vn;
+      return {
+        params: p, y0: y0, tEnd: 4 * 3600, dt: dt, accRef: nTot,
+        policy: function (ctx) {
+          var t = ctx.t, F = Math.min(rate, Math.max(0, nTot - ctx.y[IX.nFed]) / dt);
+          var q = t >= tQ0 - 1e-9 && t < tQ1 - 1e-9;
+          return { F: F, Tf: C2K(5), Fw: q ? Fw : 0, Tw: Tw, quenchActive: q, Tj: piJacket(ctx.state, ctx.sensors.T, C2K(5), dt, C2K(lv.TjMin), C2K(30)), tmix: 0 };
+        },
+        record: function (ctx) {
+          var y = ctx.y, made = y[IX.nP] + y[IX.nB];
+          return { purity: made > 1e-9 ? 100 * y[IX.nP] / made : 100 };
+        }
+      };
+    },
+    evaluate: function (res) {
+      var t = this.targets, y = res.y, made = y[IX.nP] + y[IX.nB];
+      var pur = made > 0 ? 100 * y[IX.nP] / made : 0, conv = 100 * made / (1500 * this._Vn), Tmax = maxOf(res.trace.T);
+      return finish(res, [
+        check('최종 순도', pur, '%', '≥ ' + t.purity + ' %', pur >= t.purity, 2),
+        check('전환율', conv, '%', '≥ ' + t.conv + ' %', conv >= t.conv),
+        check('최고 온도', Tmax, '°C', '≤ ' + t.Tmax + ' °C', Tmax <= t.Tmax)
+      ]);
+    },
+    lesson: function (ev) {
+      return ev.win ? '염기 투입과 급랭을 모두 재킷 능력에 맞춰 늘려 5°C 근처를 지켰습니다. 고활성화에너지 부반응은 몇 도 차이에도 민감합니다.'
+        : '플랜트에서는 투입과 급랭이 모두 열원입니다. 투입 120분, 급랭 40분, 2°C 냉각수, 재킷 −15°C를 시도해 보세요.';
+    },
+    panels: [
+      { title: '온도 (°C)', series: [{ key: 'T', label: '반응물 T' }, { key: 'Tj', label: '재킷 온도', dash: true }], limits: [{ y: 12, label: '한계 12°C' }, { y: 5, label: '설정 5°C' }] },
+      { title: '순도 (%)', series: [{ key: 'x:purity', label: '순도' }], limits: [{ y: 99.5, label: '99.5%' }] },
+      { title: '발열 밀도 (W/L)', series: [{ key: 'qv', label: '발열 밀도' }] },
+      { title: '축적률 (%)', series: [{ key: 'acc', label: '축적' }] }
+    ]
+  };
+
+  /* ======================= Stage 08 ======================= */
+  var S08 = {
+    id: '08',
+    title: '합금 용기 미량 염화이온(Cl⁻) 자동촉매 부식 루프 차단',
+    short: '염화 이온(Cl⁻) 자동촉매 공식 부식',
+    illusion: '벤치는 유리 반응기라 염화이온이 수백 ppm까지 쌓여도 부식이 보이지 않습니다. 플랜트 SS316 용기는 임계 농도(80°C에서 약 110 ppm)를 넘으면 공식(pitting)이 시작되고, 공식 안이 산성화되며 스스로 가속합니다.',
+    physics: 'Cl⁻ 수지: dM/dt = 공급 − (k_자연 + k_퍼지 + k_스캐빈저)·M. 공식 성장 dp/dt = k_p(T)·(ppm − c_crit)/c_crit·(1 + p/150 µm). 30일 캠페인.',
+    levers: [
+      { key: 'purgeDays', type: 'select', label: '모액 퍼지 주기', options: [{ value: '0', label: '퍼지 없음' }, { value: '7', label: '7일마다' }, { value: '3', label: '3일마다' }, { value: '1', label: '매일' }] },
+      { key: 'scav', type: 'select', label: '염화이온 스캐빈저(이온교환)', options: [{ value: 'off', label: '사용 안 함' }, { value: 'on', label: '사용' }] },
+      { key: 'Tset', type: 'range', label: '공정 온도', unit: '°C', min: 50, max: 100, step: 1 },
+      { key: 'material', type: 'select', label: '용기 재질', options: [{ value: 'ss316', label: 'SS316L' }, { value: 'c276', label: '하스텔로이 C-276 (교체 비용 큼)' }] }
+    ],
+    naive: { purgeDays: '0', scav: 'off', Tset: 80, material: 'ss316' },
+    rescue: { purgeDays: '1', scav: 'on', Tset: 70, material: 'ss316' },
+    targets: { pit: 100 },
+    build: function (lv, Vn) {
+      var p = P.baseParams(Vn);
+      p.corr = true; p.rho = 1000; p.Tr = C2K(80); p.kp = 0.3 / 3600; p.Eap = 50000; p.pit0 = 150;
+      var V = 0.8 * Vn, day = 86400;
+      var bench = isBench(Vn);
+      var ccrit = bench ? 1e9 : (lv.material === 'c276' ? 40 : 1) * 200 * Math.exp(-0.03 * (lv.Tset - 60));
+      var clSource = 40e-6 * V * p.rho / day;
+      var kNat = 1 / (10 * day), kPurge = lv.purgeDays === '0' ? 0 : 1 / (Number(lv.purgeDays) * day), kScav = lv.scav === 'on' ? 0.5 / day : 0;
+      var y0 = []; y0[IX.H] = P.enthalpyAt(p, V, lv.Tset); y0[IX.V] = V; y0[IX.s] = 0;
+      return {
+        params: p, y0: y0, tEnd: 30 * day, dt: 3600,
+        policy: function () { return { Tj: C2K(lv.Tset), F: 0, clSource: clSource, kPurge: kNat + kPurge, kScav: kScav, ccrit: ccrit, tmix: 0 }; },
+        done: function (ctx) { return ctx.y[IX.pit] >= 6000; },
+        record: function (ctx) {
+          var y = ctx.y;
+          return { ppm: pos(y[IX.clM]) / (y[IX.V] * p.rho) * 1e6, ccrit: Math.min(ccrit, 5000), pit: pos(y[IX.pit]), day: ctx.t / day };
+        }
+      };
+    },
+    evaluate: function (res) {
+      var t = this.targets, pit = lastExtra(res, 'pit'), ppm = lastExtra(res, 'ppm'), cc = lastExtra(res, 'ccrit');
+      return finish(res, [
+        check('30일 최대 공식 깊이', pit, 'µm', '≤ ' + t.pit + ' µm', pit <= t.pit && res.status !== 'done', 1),
+        check('최종 Cl⁻ 농도', ppm, 'ppm', '참고값', true, 0),
+        check('임계 Cl⁻ 농도', cc, 'ppm', '참고값', true, 0)
+      ]);
+    },
+    lesson: function (ev) {
+      return ev.win ? 'Cl⁻ 농도를 임계값 아래로 유지해 공식이 시작되지 않게 했습니다. 자동촉매 루프는 시작을 막는 것이 핵심입니다.'
+        : '공식은 한번 시작하면 스스로 가속합니다. 매일 퍼지와 스캐빈저로 Cl⁻를 낮추고 온도를 70°C로 내리면 재질 교체 없이 막을 수 있습니다.';
+    },
+    panels: [
+      { title: 'Cl⁻ 농도 (ppm)', xUnit: 'day', series: [{ key: 'x:ppm', label: 'Cl⁻' }, { key: 'x:ccrit', label: '임계', dash: true }] },
+      { title: '공식 깊이 (µm)', xUnit: 'day', series: [{ key: 'x:pit', label: '공식 깊이' }], limits: [{ y: 100, label: '한계 100 µm' }] },
+      { title: '공정 온도 (°C)', xUnit: 'day', series: [{ key: 'T', label: 'T' }] },
+      { title: '축적률 (%)', xUnit: 'day', series: [{ key: 'acc', label: '축적' }] }
+    ]
+  };
+
+  /* ======================= Stage 09 ======================= */
+  var S09 = {
+    id: '09',
+    title: '14일 여과 막힘(Blinding) 탈출 — 공정 단계 통합(Telescoping) 및 재슬러리 결정 재정렬',
+    short: '여과 막힘 · 공정 단계 연결(텔레스코핑)',
+    illusion: '벤치 부흐너 깔때기는 10 L 슬러리를 한 시간 남짓에 거릅니다. 플랜트는 긴 교반 대기 동안 결정이 부서져 미분이 늘고, 압밀성 케이크의 비저항이 수십 배 오르며 여과가 열흘 넘게 걸립니다.',
+    physics: 'Ruth 식: dV_f/dt = ΔP·A_f² / (μ(α·c·V_f + R_m·A_f)), α ∝ (100 µm/d)²·(ΔP/1 bar)^0.7. 대기 중 마모 d → d/(1+0.2·h), 재슬러리 1회당 d ×1.4.',
+    levers: [
+      { key: 'route', type: 'select', label: '공정 경로', options: [{ value: 'isolate', label: '단리 여과' }, { value: 'telescope', label: '단계 통합(Telescoping)' }] },
+      { key: 'seed', type: 'select', label: '결정화 방식', options: [{ value: 'none', label: '무시딩 급냉' }, { value: 'coarse', label: '조대 시드 2%' }] },
+      { key: 'reslurry', type: 'range', label: '재슬러리(온도 순환) 횟수', unit: '회', min: 0, max: 4, step: 1 },
+      { key: 'bar', type: 'range', label: '여과 차압', unit: 'bar', min: 0.5, max: 4, step: 0.5 }
+    ],
+    naive: { route: 'isolate', seed: 'none', reslurry: 0, bar: 2 },
+    rescue: { route: 'isolate', seed: 'coarse', reslurry: 2, bar: 2 },
+    targets: { hours: 24, purity: 99 },
+    build: function (lv, Vn) {
+      var p = P.baseParams(Vn);
+      p.cryst = true; p.csA = 40; p.csB = 0.035; p.ratio2 = 0.5; p.Sllps = 9; p.S1crit = 1.6; p.kn1 = 5e-5; p.kg = 2.8e-6;
+      p.filt = true; p.mu = 1e-3;
+      var V = 0.8 * Vn, c0 = P.csat(C2K(55), p.csA, p.csB), mTot = c0 * V;
+      var bench = isBench(Vn);
+      p.Af = bench ? 0.006 : 0.25 * Math.pow(Vn, 2 / 3);   // Buchner vs agitated Nutsche (area grows slower than volume)
+      p.cSolids = 250;
+      var y0 = []; y0[IX.H] = P.enthalpyAt(p, V, 60); y0[IX.V] = V; y0[IX.mS] = mTot;
+      var mSeed = lv.seed === 'coarse' ? 0.02 * mTot : 0, dSeed = 100e-6;
+      var dyn = { a1: areaCoef(12e-6, 1e-3 * mTot), a2: 0 };
+      var crystS = 2.5 * 3600, holdH = bench ? 0.25 : 24;
+      var info = { d: NaN, alpha: NaN, filtH: NaN };
+      this._info = info; this._lv = lv;
+      var dP = lv.bar * 1e5;
+      return {
+        params: p, y0: y0, dyn: dyn, tEnd: crystS + 14 * 86400 + 3600,
+        dtFn: function (t) { return t < crystS ? 60 : 1800; },
+        initState: function () { return { seeded: false, filt: false, tFilt0: 0 }; },
+        event: function (ctx) {
+          var st = ctx.state;
+          if (mSeed > 0 && !st.seeded && ctx.sensors.T <= C2K(52)) {
+            st.seeded = true; dyn.a1 = areaCoef(dSeed, mSeed);
+            return [{ i: IX.m1, v: mSeed, kind: 'seed', label: '조대 시드' }, { i: IX.mIn, v: mSeed }];
+          }
+          if (!st.filt && ctx.t >= crystS - 1e-6) {
+            st.filt = true; st.tFilt0 = ctx.t;
+            var m1 = pos(ctx.y[IX.m1]);
+            var d = mSeed > 0 ? dSeed * Math.pow(Math.max(m1, mSeed) / mSeed, 1 / 3) : 12e-6;
+            d = d / (1 + 0.2 * holdH) * Math.pow(1.4, lv.reslurry);
+            info.d = d;
+            info.alpha = 2e7 * Math.pow(100e-6 / d, 2) * Math.pow(lv.bar, 0.7);
+            info.Rm = 1e10 * (1 + 4 * Math.min(1, 10e-6 / d));
+          }
+          return null;
+        },
+        policy: function (ctx) {
+          var st = ctx.state;
+          var Tsp = C2K(Math.max(5, 60 - 55 * ctx.t / (2 * 3600)));
+          var filtering = st.filt && lv.route === 'isolate';
+          return { Tj: st.filt ? C2K(5) : jacket(ctx.sensors.T, Tsp, 6, C2K(-10), C2K(90)), F: 0, tmix: 0, filtering: filtering, dP: dP, alpha: info.alpha || 1, Rm: info.Rm || 1e10 };
+        },
+        done: function (ctx) {
+          var st = ctx.state;
+          if (!st.filt) return false;
+          if (lv.route === 'telescope') { info.filtH = 1.5; return true; }
+          if (ctx.y[IX.Vf] >= V) { info.filtH = (ctx.t - st.tFilt0) / 3600; return true; }
+          return false;
+        },
+        record: function (ctx) {
+          var r = crystRecord(p)(ctx);
+          r.filtPct = 100 * pos(ctx.y[IX.Vf]) / V;
+          return r;
+        }
+      };
+    },
+    evaluate: function (res) {
+      var t = this.targets, info = this._info, lv = this._lv;
+      var hours = info.filtH === info.filtH ? info.filtH : (res.tEnd - 2.5 * 3600) / 3600;
+      var finished = info.filtH === info.filtH;
+      var d = info.d * 1e6;
+      var purity = lv.route === 'telescope' ? 99.4 : Math.min(99.9, 99.9 - 6 / Math.max(d, 1));
+      return finish(res, [
+        check('여과(또는 이송) 시간', hours, 'h', '≤ ' + t.hours + ' h', finished && hours <= t.hours, 1),
+        check('최종 순도', purity, '%', '≥ ' + t.purity + ' %', purity >= t.purity, 2),
+        check('평균 입경', d, 'µm', '참고값', true, 0)
+      ]);
+    },
+    lesson: function (ev) {
+      return ev.win ? '입경을 키우거나(시드·재슬러리) 단리 여과 자체를 없애(텔레스코핑) 케이크 비저항 문제를 피했습니다.'
+        : '케이크 저항은 입경의 제곱에 반비례하고, 차압을 올려도 압밀 때문에 거의 도움이 안 됩니다. 조대 시드와 재슬러리 2회, 또는 텔레스코핑을 시도해 보세요.';
+    },
+    panels: [
+      { title: '온도 (°C)', xUnit: 'day', series: [{ key: 'T', label: '슬러리 T' }] },
+      phasePanel({ curves: ['cs1'], xRange: [0, 65] }),
+      { title: '여과액 회수 (%)', xUnit: 'day', series: [{ key: 'x:filtPct', label: '여과액' }] },
+      { title: '결정 수율 (%)', xUnit: 'day', series: [{ key: 'x:yield1', label: '수율' }] }
+    ]
+  };
+
+  /* ======================= Stage 10 ======================= */
+  var S10 = {
+    id: '10',
+    title: '열분해 민감 혼합물 분리 — 교차흐름 여과 및 박막 증발기(Wiped-Film) 체류시간 단축',
+    short: '열분해 · 박막 증발기',
+    illusion: '벤치 회전증발기는 30분 만에 용매를 날려 열 노출이 짧습니다. 플랜트 회분 증류솥은 A/V가 작아 같은 온도에서 3–4시간 가열되고, 남아 있는 촉매 잔사가 분해를 5배 가속해 순도가 떨어집니다.',
+    physics: '분해 k_d(T) (E_a 140 kJ/mol) × 촉매 잔사 계수(5, 교차흐름 여과 시 1) × 고온 체류 분율(증류솥 1, 박막 증발기 0.02). 증발 속도 ∝ A/V(증류솥) 또는 규모 무관(박막).',
+    levers: [
+      { key: 'method', type: 'select', label: '용매 제거 장치', options: [{ value: 'pot', label: '회분 증류솥' }, { value: 'wiped', label: '박막 증발기(Wiped-Film)' }] },
+      { key: 'crossflow', type: 'select', label: '교차흐름 여과(촉매 잔사 제거)', options: [{ value: 'off', label: '사용 안 함' }, { value: 'on', label: '사용' }] },
+      { key: 'evapT', type: 'range', label: '가열 온도', unit: '°C', min: 90, max: 160, step: 1 }
+    ],
+    naive: { method: 'pot', crossflow: 'off', evapT: 140 },
+    rescue: { method: 'wiped', crossflow: 'on', evapT: 140 },
+    targets: { purity: 98, solvent: 1, hours: 10 },
+    build: function (lv, Vn) {
+      var p = P.baseParams(Vn);
+      p.Tr = C2K(140); p.kd0 = 1.7e-6; p.Ead = 140000; p.strip = true;
+      var V = 0.8 * Vn;
+      var y0 = []; y0[IX.H] = P.enthalpyAt(p, V, lv.evapT); y0[IX.V] = V; y0[IX.s] = 0; y0[IX.nP] = 1000 * V; y0[IX.nFed] = 1000 * V; y0[IX.sol] = 0.6 * V;
+      var D = P.vesselDiameter(Vn), AV = P.wettedArea(D, V) / V;
+      var Db = P.vesselDiameter(0.01), AVb = P.wettedArea(Db, 0.008) / 0.008;
+      var tf = Math.exp(0.05 * (lv.evapT - 140));
+      var evapK = lv.method === 'wiped' ? 6e-3 * tf : 2.56e-3 * tf * (AV / AVb);
+      var hold = lv.method === 'wiped' ? 0.02 : 1, cat = lv.crossflow === 'on' ? 1 : 5;
+      var sol0 = 0.6 * V, info = { stripH: NaN };
+      this._info = info;
+      return {
+        params: p, y0: y0, tEnd: 10 * 3600, dt: 60,
+        policy: function (ctx) {
+          var stripping = ctx.y[IX.sol] > 0.01 * sol0;
+          return { Tj: C2K(lv.evapT), F: 0, tmix: 0, evapK: stripping ? evapK : 0, degFactor: stripping ? hold * cat : 0 };
+        },
+        done: function (ctx) { if (ctx.y[IX.sol] <= 0.01 * sol0) { info.stripH = ctx.t / 3600; return true; } return false; },
+        record: function (ctx) {
+          var y = ctx.y, tot = y[IX.nP] + y[IX.nB];
+          return { solPct: 100 * pos(y[IX.sol]) / sol0, purity: 100 * y[IX.nP] / tot, degr: 100 * y[IX.nB] / tot };
+        }
+      };
+    },
+    evaluate: function (res) {
+      var t = this.targets, y = res.y, info = this._info;
+      var pur = 100 * y[IX.nP] / (y[IX.nP] + y[IX.nB]);
+      var sol = lastExtra(res, 'solPct');
+      return finish(res, [
+        check('최종 순도', pur, '%', '≥ ' + t.purity + ' %', pur >= t.purity, 2),
+        check('잔류 용매', sol, '%', '≤ ' + t.solvent + ' %', sol <= t.solvent + 1e-9, 2),
+        check('용매 제거 시간', info.stripH === info.stripH ? info.stripH : res.tEnd / 3600, 'h', '≤ ' + t.hours + ' h', info.stripH === info.stripH, 2)
+      ]);
+    },
+    lesson: function (ev) {
+      return ev.win ? '고온 체류 시간과 분해 촉매를 동시에 줄였습니다. 열분해 손실은 (온도) × (시간) × (촉매)의 곱입니다.'
+        : '플랜트 증류솥은 가열 시간이 벤치의 몇 배입니다. 교차흐름 여과로 촉매 잔사를 빼고, 박막 증발기로 고온 체류를 초 단위로 줄여 보세요.';
+    },
+    panels: [
+      { title: '잔류 용매 (%)', series: [{ key: 'x:solPct', label: '용매' }], limits: [{ y: 1, label: '1%' }] },
+      { title: '순도 (%)', series: [{ key: 'x:purity', label: '순도' }], limits: [{ y: 98, label: '98%' }] },
+      { title: '분해 생성물 (%)', series: [{ key: 'x:degr', label: '분해물' }] },
+      { title: '온도 (°C)', series: [{ key: 'T', label: 'T' }] }
+    ]
+  };
+
+  /* ---------------- common evaluation wrapper ---------------- */
+  function finish(res, checks) {
+    var fin = true, i;
+    for (i = 0; i < res.y.length; i++) if (!isFinite(res.y[i])) fin = false;
+    if (res.status === 'relief') checks.unshift({ label: '비상 방출(파열판)', value: NaN, unit: '', target: '작동 없음', pass: false, text: '작동' });
+    if (res.status === 'solver_limit') checks.unshift({ label: '수치 해석', value: NaN, unit: '', target: '정상 종료', pass: false, text: '단계 한도 초과' });
+    var win = fin;
+    for (i = 0; i < checks.length; i++) if (!checks[i].pass) win = false;
+    return { win: win, checks: checks, status: res.status };
+  }
+
+  var LIST = [S01, S02, S03, S04, S05, S06, S07, S08, S09, S10];
+
+  // Run one mission at one scale. Returns {res, ev}.
+  function run(mission, levers, scaleKey, seed) {
+    var sc = scaleOf(scaleKey);
+    var lv = {};
+    var k;
+    for (k in mission.naive) lv[k] = mission.naive[k];
+    for (k in levers || {}) lv[k] = levers[k];
+    mission._Vn = sc.V;
+    var cfg = mission.build(lv, sc.V);
+    var res = P.simulate(cfg, { seed: seed === undefined ? 20261217 : seed });
+    var ev = mission.evaluate(res);
+    ev.lesson = mission.lesson(ev);
+    return { res: res, ev: ev, scale: sc, levers: lv, params: cfg.params };
+  }
+
+  return { LIST: LIST, SCALES: SCALES, scaleOf: scaleOf, run: run, fmt: fmt };
+});
+
+</script>
+<script>
+/*
+ * canvas_console.js — chart rendering + developer-console UI controller.
+ * Pure layout helpers (niceTicks, layoutLabels, boxesOverlap, drawPanel with any
+ * 2D-context-like object) are exported for Node tests; the UI wiring runs only
+ * in a browser. Browser: window.CanvasConsole. Node: module.exports.
+ */
+(function (root, factory) {
+  'use strict';
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.CanvasConsole = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var FONT_PX = 12;
+  var FONT = FONT_PX + 'px "Pretendard", "Malgun Gothic", "Noto Sans KR", "Apple SD Gothic Neo", system-ui, -apple-system, "Segoe UI", sans-serif';
+
+  /* ---------------- pure helpers ---------------- */
+  // Mission text marks subscripts as X_{ab} or X_ab and powers as ^0.7.
+  var SUBSUP = /([A-Za-zΔρφμαπ])_(?:\{([^}]+)\}|([A-Za-z0-9가-힣]+(?:,[IV]+)?))|\^(-?[0-9.]+)/g;
+  // Plain reading for aria-labels, canvas and inline summaries: k_{L}a -> kLa.
+  function plainText(str) {
+    return String(str).replace(SUBSUP, function (_, base, braced, bare, pow) { return pow !== undefined ? '^' + pow : base + (braced || bare); });
+  }
+  // DOM rendering with real <sub>/<sup>, text nodes only (no markup parsing).
+  function richText(el, str) {
+    var doc = el.ownerDocument, s = String(str), last = 0, m;
+    while (el.firstChild) el.removeChild(el.firstChild);
+    SUBSUP.lastIndex = 0;
+    while ((m = SUBSUP.exec(s))) {
+      el.appendChild(doc.createTextNode(s.slice(last, m.index) + (m[1] || '')));
+      var tag = doc.createElement(m[4] !== undefined ? 'sup' : 'sub');
+      tag.textContent = m[4] !== undefined ? m[4] : (m[2] || m[3]);
+      el.appendChild(tag);
+      last = SUBSUP.lastIndex;
+    }
+    el.appendChild(doc.createTextNode(s.slice(last)));
+    return el;
+  }
+
+  function niceStep(span, maxTicks) {
+    var raw = span / Math.max(1, maxTicks);
+    var mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+    var n = raw / mag;
+    var step = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
+    return step * mag;
+  }
+  function niceTicks(min, max, maxTicks) {
+    if (!(max > min)) { max = min + 1; }
+    var step = niceStep(max - min, maxTicks);
+    var lo = Math.ceil(min / step - 1e-9) * step, out = [];
+    for (var v = lo; v <= max + step * 1e-9 && out.length < 50; v += step) out.push(Math.abs(v) < step * 1e-9 ? 0 : v);
+    return { ticks: out, step: step };
+  }
+  function fmtTick(v, step) {
+    var d = step >= 1 ? 0 : Math.min(4, Math.ceil(-Math.log(step) / Math.LN10 - 1e-9));
+    var a = Math.abs(v);
+    if (a >= 1e5) return v.toExponential(1);
+    return v.toFixed(d);
+  }
+  // Resolve vertical overlaps of labels in one column. items: [{y (centre), h}]
+  // Returns new centre positions clamped to [top + h/2, bottom - h/2].
+  function layoutLabels(items, top, bottom, gap) {
+    gap = gap === undefined ? 2 : gap;
+    var idx = items.map(function (it, i) { return i; }).sort(function (a, b) { return items[a].y - items[b].y; });
+    var ys = items.map(function (it) { return it.y; });
+    var i, k, prev;
+    // push down
+    for (k = 0; k < idx.length; k++) {
+      i = idx[k];
+      var lo = top + items[i].h / 2;
+      if (k > 0) { prev = idx[k - 1]; lo = Math.max(lo, ys[prev] + items[prev].h / 2 + gap + items[i].h / 2); }
+      if (ys[i] < lo) ys[i] = lo;
+    }
+    // push up from bottom
+    for (k = idx.length - 1; k >= 0; k--) {
+      i = idx[k];
+      var hi = bottom - items[i].h / 2;
+      if (k < idx.length - 1) { var nx = idx[k + 1]; hi = Math.min(hi, ys[nx] - items[nx].h / 2 - gap - items[i].h / 2); }
+      if (ys[i] > hi) ys[i] = hi;
+    }
+    return ys;
+  }
+  function boxesOverlap(a, b) {
+    return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  }
+  function countOverlaps(boxes) {
+    var n = 0;
+    for (var i = 0; i < boxes.length; i++) for (var j = i + 1; j < boxes.length; j++) if (boxesOverlap(boxes[i], boxes[j])) n++;
+    return n;
+  }
+
+  /* --------------- series extraction --------------- */
+  function seriesValues(trace, key) {
+    if (key.indexOf('x:') === 0) {
+      var k = key.slice(2), ex = trace.extra, out = new Array(ex.length);
+      for (var i = 0; i < ex.length; i++) out[i] = ex[i] ? ex[i][k] : NaN;
+      return out;
+    }
+    return trace[key] || [];
+  }
+  function finiteRange(arrs, extra) {
+    var lo = Infinity, hi = -Infinity;
+    arrs.forEach(function (a) { for (var i = 0; i < a.length; i++) { var v = a[i]; if (v === v && isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } } });
+    (extra || []).forEach(function (v) { if (v < lo) lo = v; if (v > hi) hi = v; });
+    if (!(hi >= lo)) { lo = 0; hi = 1; }
+    if (hi - lo < 1e-9) { var c = Math.abs(hi) * 0.05 + 0.5; lo -= c; hi += c; }
+    var pad = (hi - lo) * 0.08;
+    return [lo - pad, hi + pad];
+  }
+
+  /*
+   * Draw one panel. ctx: CanvasRenderingContext2D-like (fillText, measureText,
+   * moveTo, lineTo, stroke, setLineDash, fillRect...). Returns label boxes.
+   */
+  function drawPanel(ctx, W, H, spec, trace, cursor, colors, phaseCurveFn) {
+    var boxes = [];
+    ctx.font = FONT;
+    ctx.textBaseline = 'middle';
+    ctx.clearRect(0, 0, W, H);
+    var isPhase = spec.type === 'phase';
+    var xUnit = spec.xUnit === 'day' ? 86400 : 3600;
+    var n = trace.t.length;
+    var upto = cursor === undefined || cursor === null ? n - 1 : Math.max(0, Math.min(n - 1, cursor));
+
+    var seriesDefs = isPhase ? [] : spec.series.slice();
+    var xs, ysList = [];
+    if (isPhase) {
+      xs = seriesValues(trace, 'x:Tc');
+      ysList.push(seriesValues(trace, 'x:c'));
+    } else {
+      xs = trace.t.map(function (t) { return t / xUnit; });
+      seriesDefs.forEach(function (s) { ysList.push(seriesValues(trace, s.key)); });
+    }
+    var curveData = [];
+    var xr;
+    if (isPhase) {
+      xr = spec.xRange.slice();
+      (spec.curves || []).forEach(function (cname, ci) {
+        var pts = [];
+        for (var k = 0; k <= 60; k++) { var Tc = xr[0] + (xr[1] - xr[0]) * k / 60; pts.push([Tc, phaseCurveFn(cname, Tc)]); }
+        curveData.push({ name: cname, pts: pts, ci: ci });
+      });
+    } else {
+      xr = [0, Math.max(xs[n - 1] || 1, 1e-6)];
+    }
+    var yExtra = (spec.limits || []).map(function (l) { return l.y; });
+    var yr;
+    if (isPhase) {
+      var all = [ysList[0]];
+      curveData.forEach(function (cd) { all.push(cd.pts.map(function (p) { return p[1]; })); });
+      yr = finiteRange(all);
+      yr[0] = Math.max(0, yr[0]);
+      // keep curves that rocket off (e.g. LLPS at high T) readable
+      var cmax = finiteRange([ysList[0]])[1] * 1.6;
+      if (yr[1] > cmax) yr[1] = cmax;
+    } else yr = finiteRange(ysList, yExtra);
+
+    // measure tick labels to size margins
+    var yt = niceTicks(yr[0], yr[1], Math.max(2, Math.floor((H - 40) / 30)));
+    var yLabW = 0;
+    yt.ticks.forEach(function (v) { yLabW = Math.max(yLabW, ctx.measureText(fmtTick(v, yt.step)).width); });
+    var legendW = 0;
+    var legendItems = [];
+    if (isPhase) {
+      legendItems = curveData.map(function (cd) { return { text: PHASE_NAMES[cd.name] || cd.name, color: colors.series[(cd.ci + 1) % colors.series.length], dash: cd.ci > 0 }; });
+      legendItems.unshift({ text: '궤적', color: colors.series[0] });
+    } else {
+      legendItems = seriesDefs.map(function (s, si) { return { text: s.label, color: colors.series[si % colors.series.length], dash: s.dash }; });
+    }
+    legendItems.forEach(function (it) { legendW = Math.max(legendW, ctx.measureText(it.text).width); });
+    var narrow = W < 330;
+    var L = Math.ceil(yLabW) + 10, R = narrow ? 8 : Math.ceil(legendW) + 19, T = 10, B = 26;
+    if (narrow) T = 10 + 16 * Math.ceil(legendItems.length / 2);
+    var pw = Math.max(20, W - L - R), ph = Math.max(20, H - T - B);
+    function X(v) { return L + (v - xr[0]) / (xr[1] - xr[0]) * pw; }
+    function Y(v) { return T + ph - (v - yr[0]) / (yr[1] - yr[0]) * ph; }
+
+    // grid + y ticks
+    ctx.strokeStyle = colors.grid; ctx.lineWidth = 1; ctx.setLineDash([]);
+    ctx.fillStyle = colors.muted; ctx.textAlign = 'right';
+    var lastYBox = null;
+    yt.ticks.forEach(function (v) {
+      var y = Math.round(Y(v)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
+      var s = fmtTick(v, yt.step), w = ctx.measureText(s).width;
+      var b = { x: L - 6 - w, y: y - FONT_PX / 2 - 1, w: w, h: FONT_PX + 2 };
+      if (lastYBox && boxesOverlap(b, lastYBox)) return;
+      ctx.fillText(s, L - 6, y); boxes.push(b); lastYBox = b;
+    });
+    // x ticks
+    var xt = niceTicks(xr[0], xr[1], Math.max(2, Math.floor(pw / 70)));
+    ctx.textAlign = 'center';
+    var lastXBox = null;
+    xt.ticks.forEach(function (v) {
+      var x = Math.round(X(v)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(x, T + ph); ctx.lineTo(x, T + ph + 4); ctx.stroke();
+      var s = fmtTick(v, xt.step), w = ctx.measureText(s).width;
+      var b = { x: x - w / 2, y: T + ph + 13 - FONT_PX / 2 - 1, w: w, h: FONT_PX + 2 };
+      if (b.x < 0 || b.x + b.w > W) return;
+      if (lastXBox && b.x < lastXBox.x + lastXBox.w + 6) return;
+      ctx.fillText(s, x, T + ph + 13); boxes.push(b); lastXBox = b;
+    });
+    // axis unit (bottom-right), skipped if it would collide with the last x tick label
+    var unit = isPhase ? spec.xLabel : (spec.xUnit === 'day' ? '일' : '시간 (h)');
+    var uw = ctx.measureText(unit).width;
+    var ub = { x: W - uw - 2, y: H - FONT_PX - 2, w: uw, h: FONT_PX + 2 };
+    var clash = false;
+    for (var bi = 0; bi < boxes.length; bi++) if (boxesOverlap(ub, boxes[bi])) clash = true;
+    if (!clash) { ctx.textAlign = 'left'; ctx.fillText(unit, ub.x, ub.y + ub.h / 2); boxes.push(ub); }
+
+    // limit lines
+    var limitLabels = [];
+    (spec.limits || []).forEach(function (l) {
+      if (l.y < yr[0] || l.y > yr[1]) return;
+      var y = Math.round(Y(l.y)) + 0.5;
+      ctx.strokeStyle = colors.limit; ctx.setLineDash([2, 3]);
+      ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
+      ctx.setLineDash([]);
+      limitLabels.push({ y: y - 8, h: FONT_PX + 2, text: l.label, w: ctx.measureText(l.label).width });
+    });
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+    // phase curves
+    curveData.forEach(function (cd) {
+      ctx.strokeStyle = colors.series[(cd.ci + 1) % colors.series.length]; ctx.lineWidth = 2;
+      ctx.setLineDash(cd.ci > 0 ? [6, 4] : []);
+      ctx.beginPath();
+      cd.pts.forEach(function (p, k) { var x = X(p[0]), y = Y(Math.min(p[1], yr[1] * 4)); if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+      ctx.stroke();
+    });
+    // series / trajectory
+    var ends = [];
+    ysList.forEach(function (ys, si) {
+      ctx.strokeStyle = colors.series[si % colors.series.length];
+      ctx.lineWidth = 2;
+      var dash = !isPhase && seriesDefs[si].dash;
+      ctx.setLineDash(dash ? [6, 4] : []);
+      ctx.beginPath();
+      var started = false, lastX = 0, lastY = 0;
+      var stride = Math.max(1, Math.floor((upto + 1) / (pw * 2)));
+      var idxs = [];
+      for (var i = 0; i < upto; i += stride) idxs.push(i);
+      idxs.push(upto);
+      idxs.forEach(function (j) {
+        var xv = xs[j], yv = ys[j];
+        if (!(yv === yv && isFinite(yv) && xv === xv && isFinite(xv))) return;
+        var span = yr[1] - yr[0];
+        var px = X(xv), py = Y(Math.max(yr[0] - span, Math.min(yr[1] + span, yv)));
+        if (started) ctx.lineTo(px, py); else { ctx.moveTo(px, py); started = true; }
+        lastX = px; lastY = py;
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (started) {
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.beginPath(); ctx.arc(lastX, lastY, 3, 0, Math.PI * 2); ctx.fill();
+        ends.push({ y: Math.max(T, Math.min(T + ph, lastY)), si: si });
+      }
+    });
+    ctx.restore();
+
+    // limit labels: left column inside the plot, overlap-resolved
+    if (limitLabels.length) {
+      var ly = layoutLabels(limitLabels, T, T + ph, 2);
+      ctx.textAlign = 'left'; ctx.fillStyle = colors.limitText;
+      limitLabels.forEach(function (lb, k) {
+        var b = { x: L + 4, y: ly[k] - lb.h / 2, w: lb.w, h: lb.h };
+        for (var q = 0; q < boxes.length; q++) if (boxesOverlap(b, boxes[q])) return;
+        ctx.fillStyle = colors.surfaceAlpha; ctx.fillRect(b.x - 2, b.y, b.w + 4, b.h);
+        ctx.fillStyle = colors.limitText; ctx.fillText(lb.text, b.x, ly[k]);
+        boxes.push(b);
+      });
+    }
+
+    // legend: right column, overlap-resolved (or a two-column strip on narrow panels)
+    ctx.textAlign = 'left';
+    if (!narrow) {
+      var items = legendItems.map(function (it, k) {
+        var e = null; for (var q = 0; q < ends.length; q++) if (ends[q].si === k) e = ends[q];
+        return { y: e ? e.y : T + 10 + k * 16, h: FONT_PX + 4 };
+      });
+      var ys2 = layoutLabels(items, T, T + ph, 2);
+      legendItems.forEach(function (it, k) {
+        var x = L + pw + 8;
+        ctx.fillStyle = it.color; ctx.fillRect(x, ys2[k] - 1, 4, 3);
+        ctx.fillStyle = colors.text; ctx.fillText(it.text, x + 7, ys2[k]);
+        boxes.push({ x: x, y: ys2[k] - items[k].h / 2, w: ctx.measureText(it.text).width + 7, h: items[k].h });
+      });
+    } else {
+      var colW = (W - 8) / 2;
+      legendItems.forEach(function (it, k) {
+        var x = 4 + (k % 2) * colW, y = 9 + Math.floor(k / 2) * 16;
+        var txt = it.text, tw = ctx.measureText(txt).width;
+        while (tw > colW - 14 && txt.length > 2) { txt = txt.slice(0, -2) + '…'; tw = ctx.measureText(txt).width; }
+        ctx.fillStyle = it.color; ctx.fillRect(x, y - 1, 8, 3);
+        ctx.fillStyle = colors.text; ctx.fillText(txt, x + 11, y);
+        boxes.push({ x: x, y: y - 8, w: tw + 11, h: 16 });
+      });
+    }
+    // frame
+    ctx.strokeStyle = colors.axis; ctx.lineWidth = 1; ctx.setLineDash([]);
+    ctx.strokeRect(L + 0.5, T + 0.5, pw, ph);
+    return boxes;
+  }
+  var PHASE_NAMES = { cs1: '포화 곡선 I', cs2: '포화 곡선 II', cl: '유상 분리 경계' };
+
+  /* ================= Browser UI controller ================= */
+  function startApp(win) {
+    var doc = win.document, PH = win.PhysicsODE, MS = win.Missions10;
+    var $ = function (sel) { return doc.querySelector(sel); };
+    var state = { mi: 0, levers: {}, scale: 'plant2', run: null, cursor: 0, playing: false, raf: 0, visible: true, progress: {} };
+    win.__ui = state; win.__labelBoxes = []; win.__rafActive = false; win.__rafFrames = 0;
+
+    try { state.progress = JSON.parse(win.localStorage.getItem('ttpc-progress') || '{}'); } catch (e) { state.progress = {}; }
+    function saveProgress() { try { win.localStorage.setItem('ttpc-progress', JSON.stringify(state.progress)); } catch (e) { /* storage off */ } }
+
+    // theme
+    var themeBtn = $('#themeToggle');
+    function setTheme(t) {
+      doc.documentElement.setAttribute('data-theme', t);
+      themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
+      themeBtn.textContent = t === 'dark' ? '☀ 라이트' : '☾ 다크';
+      try { win.localStorage.setItem('ttpc-theme', t); } catch (e) { /* ignore */ }
+      drawAll();
+    }
+    var saved = null;
+    try { saved = win.localStorage.getItem('ttpc-theme'); } catch (e) { saved = null; }
+    var prefersDark = win.matchMedia && win.matchMedia('(prefers-color-scheme: dark)').matches;
+    doc.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', function () { setTheme(doc.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); });
+    themeBtn.textContent = doc.documentElement.getAttribute('data-theme') === 'dark' ? '☀ 라이트' : '☾ 다크';
+
+    function colors() {
+      var cs = win.getComputedStyle(doc.documentElement);
+      var g = function (n) { return cs.getPropertyValue(n).trim(); };
+      return {
+        text: g('--text'), muted: g('--muted'), grid: g('--grid'), axis: g('--axis'), limit: g('--limit'), limitText: g('--limit-text'),
+        surfaceAlpha: g('--surface-alpha'),
+        series: [g('--s1'), g('--s2'), g('--s3'), g('--s4')]
+      };
+    }
+
+    // mission list
+    var list = $('#missionList');
+    MS.LIST.forEach(function (m, i) {
+      var li = doc.createElement('li');
+      var b = doc.createElement('button');
+      b.type = 'button'; b.className = 'mission-btn'; b.dataset.index = String(i);
+      b.innerHTML = '<span class="mnum">' + m.id + '</span><span class="mname"></span><span class="mbadge" aria-hidden="true"></span>';
+      richText(b.querySelector('.mname'), m.short);
+      b.addEventListener('click', function () { selectMission(i, true); });
+      li.appendChild(b); list.appendChild(li);
+    });
+    function refreshBadges() {
+      var btns = list.querySelectorAll('.mission-btn');
+      Array.prototype.forEach.call(btns, function (b, i) {
+        var id = MS.LIST[i].id, p = state.progress[id];
+        var badge = b.querySelector('.mbadge');
+        badge.textContent = p === 'win' ? '성공' : p === 'fail' ? '실패' : '';
+        badge.className = 'mbadge ' + (p || '');
+        b.setAttribute('aria-current', i === state.mi ? 'true' : 'false');
+        b.setAttribute('aria-label', '미션 ' + id + ': ' + plainText(MS.LIST[i].short) + (p === 'win' ? ' (성공)' : p === 'fail' ? ' (실패)' : ''));
+      });
+      $('#progressText').textContent = Object.keys(state.progress).filter(function (k) { return state.progress[k] === 'win'; }).length + ' / 10 해결';
+    }
+
+    // scale select
+    var scaleSel = $('#scaleSelect');
+    MS.SCALES.forEach(function (s) { var o = doc.createElement('option'); o.value = s.key; o.textContent = s.label; scaleSel.appendChild(o); });
+    scaleSel.value = state.scale;
+    scaleSel.addEventListener('change', function () { state.scale = scaleSel.value; });
+
+    function leverId(k) { return 'lv-' + k; }
+    function renderLevers(m) {
+      var box = $('#leverBox');
+      box.innerHTML = '';
+      m.levers.forEach(function (lv) {
+        var wrap = doc.createElement('div'); wrap.className = 'lever';
+        var label = doc.createElement('label'); label.setAttribute('for', leverId(lv.key)); richText(label, lv.label);
+        wrap.appendChild(label);
+        var input;
+        if (lv.type === 'select') {
+          input = doc.createElement('select');
+          lv.options.forEach(function (o) { var op = doc.createElement('option'); op.value = o.value; op.textContent = o.label; input.appendChild(op); });
+          input.value = String(state.levers[lv.key]);
+          input.addEventListener('change', function () { state.levers[lv.key] = input.value; });
+          wrap.appendChild(input);
+        } else {
+          var row = doc.createElement('div'); row.className = 'range-row';
+          input = doc.createElement('input'); input.type = 'range';
+          input.min = lv.min; input.max = lv.max; input.step = lv.step; input.value = state.levers[lv.key];
+          var out = doc.createElement('output'); out.setAttribute('for', leverId(lv.key)); out.id = leverId(lv.key) + '-out';
+          var show = function () { out.textContent = input.value + ' ' + lv.unit; input.setAttribute('aria-valuetext', input.value + ' ' + lv.unit); };
+          input.addEventListener('input', function () { state.levers[lv.key] = Number(input.value); show(); });
+          show();
+          row.appendChild(input); row.appendChild(out); wrap.appendChild(row);
+        }
+        input.id = leverId(lv.key);
+        box.appendChild(wrap);
+      });
+    }
+
+    // panels
+    var panelWrap = $('#panels');
+    var panelEls = [];
+    function buildPanels(m) {
+      panelWrap.innerHTML = '';
+      panelEls = m.panels.map(function (spec, i) {
+        var fig = doc.createElement('figure'); fig.className = 'panel';
+        var cap = doc.createElement('figcaption'); richText(cap, spec.title); cap.id = 'cap-' + i;
+        var cv = doc.createElement('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-labelledby', 'cap-' + i + ' desc-' + i);
+        var desc = doc.createElement('p'); desc.className = 'sr-only'; desc.id = 'desc-' + i;
+        fig.appendChild(cap); fig.appendChild(cv); fig.appendChild(desc);
+        panelWrap.appendChild(fig);
+        return { fig: fig, cv: cv, desc: desc, spec: spec };
+      });
+    }
+    function phaseFn(m) {
+      return function (name, Tc) {
+        var p = state.run ? state.run.params : null;
+        if (!p) return NaN;
+        var cs1 = PH.csat(Tc + PH.K0, p.csA, p.csB);
+        return name === 'cs1' ? cs1 : name === 'cs2' ? cs1 * p.ratio2 : name === 'cl' ? cs1 * p.Sllps : NaN;
+      };
+    }
+    function drawAll() {
+      if (!state.run) { panelEls.forEach(function (pe) { var c = pe.cv.getContext('2d'); sizeCanvas(pe.cv); c.clearRect(0, 0, pe.cv.width, pe.cv.height); }); return; }
+      var col = colors(), m = MS.LIST[state.mi], allBoxes = [];
+      panelEls.forEach(function (pe, i) {
+        var dims = sizeCanvas(pe.cv), c = pe.cv.getContext('2d');
+        c.setTransform(dims.dpr, 0, 0, dims.dpr, 0, 0);
+        var b = drawPanel(c, dims.w, dims.h, pe.spec, state.run.res.trace, state.cursor, col, phaseFn(m));
+        allBoxes.push({ panel: i, boxes: b, w: dims.w, h: dims.h });
+      });
+      win.__labelBoxes = allBoxes;
+      updateGauges();
+    }
+    function sizeCanvas(cv) {
+      var dpr = Math.min(2, win.devicePixelRatio || 1);
+      var w = Math.max(200, Math.floor(cv.clientWidth || cv.parentNode.clientWidth || 300));
+      var h = Math.round(Math.max(170, Math.min(260, w * 0.56)));
+      if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px'; }
+      return { w: w, h: h, dpr: dpr };
+    }
+
+    // gauges
+    function gaugeVal(key) {
+      var tr = state.run.res.trace, i = state.cursor;
+      if (key.indexOf('x:') === 0) { var e = tr.extra[i]; return e ? e[key.slice(2)] : NaN; }
+      return tr[key] ? tr[key][i] : NaN;
+    }
+    function updateGauges() {
+      var g = $('#gauges');
+      if (!state.run) return;
+      var tr = state.run.res.trace, i = state.cursor;
+      var m = MS.LIST[state.mi];
+      var t = tr.t[i] || 0;
+      var day = m.panels[0].xUnit === 'day';
+      var items = [
+        ['경과', day ? (t / 86400).toFixed(1) + ' 일' : (t / 3600).toFixed(2) + ' h'],
+        ['온도', MS.fmt(tr.T[i], 1) + ' °C'],
+        ['재킷', MS.fmt(tr.Tj[i], 1) + ' °C'],
+        ['축적률', MS.fmt(tr.acc[i], 1) + ' %'],
+        ['발열 밀도', MS.fmt(tr.qv[i], 0) + ' W/L'],
+        ['담쾰러 수 Da', MS.fmt(tr.Da[i], 3)]
+      ];
+      var ex = tr.extra[i];
+      if (ex && ex.S !== undefined) items.push(['과포화도 S', MS.fmt(ex.S, 3)]);
+      else if (ex && ex.ppm !== undefined) items.push(['Cl⁻', MS.fmt(ex.ppm, 0) + ' ppm']);
+      else if (ex && ex.gsat !== undefined) items.push(['g/C*', MS.fmt(ex.gsat, 1) + ' %']);
+      else if (ex && ex.purity !== undefined) items.push(['순도', MS.fmt(ex.purity, 2) + ' %']);
+      else if (ex && ex.mtsr !== undefined) items.push(['최악 도달 온도 MTSR', MS.fmt(ex.mtsr, 1) + ' °C']);
+      g.innerHTML = '';
+      items.forEach(function (it) {
+        var d = doc.createElement('div'); d.className = 'gauge';
+        var a = doc.createElement('span'); a.className = 'gl'; richText(a, it[0]);
+        var b = doc.createElement('span'); b.className = 'gv'; b.textContent = it[1];
+        d.appendChild(a); d.appendChild(b); g.appendChild(d);
+      });
+      var prog = $('#playProgress');
+      prog.value = tr.t.length > 1 ? Math.round(1000 * i / (tr.t.length - 1)) : 1000;
+      panelEls.forEach(function (pe) { pe.desc.textContent = pe.spec.title + ' 그래프. 현재 시점 ' + (t / 3600).toFixed(2) + '시간.'; });
+    }
+
+    // playback with IntersectionObserver + visibility pause
+    var reduceMotion = win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var lastTs = 0, PLAY_MS = 6000;
+    function frame(ts) {
+      state.raf = 0;
+      if (!state.playing || !state.visible || doc.hidden) { win.__rafActive = false; return; }
+      win.__rafFrames++;
+      var n = state.run.res.trace.t.length;
+      if (!lastTs) lastTs = ts;
+      var adv = Math.max(1, Math.round((ts - lastTs) / PLAY_MS * n));
+      if (ts - lastTs >= 16) { state.cursor = Math.min(n - 1, state.cursor + adv); lastTs = ts; drawAll(); }
+      if (state.cursor >= n - 1) { stopPlay(); finishRun(); return; }
+      state.raf = win.requestAnimationFrame(frame);
+      win.__rafActive = true;
+    }
+    function startLoop() { if (!state.raf && state.playing && state.visible && !doc.hidden) { lastTs = 0; state.raf = win.requestAnimationFrame(frame); win.__rafActive = true; } }
+    function stopLoop() { if (state.raf) { win.cancelAnimationFrame(state.raf); state.raf = 0; } win.__rafActive = false; }
+    function stopPlay() { state.playing = false; stopLoop(); $('#playBtn').textContent = '▶ 재생'; $('#playBtn').setAttribute('aria-pressed', 'false'); }
+    if ('IntersectionObserver' in win) {
+      var io = new win.IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { state.visible = e.isIntersecting; if (state.visible) startLoop(); else stopLoop(); });
+      }, { threshold: 0 });
+      io.observe($('#gaugeSection'));
+    }
+    doc.addEventListener('visibilitychange', function () { if (doc.hidden) stopLoop(); else startLoop(); });
+
+    $('#playBtn').addEventListener('click', function () {
+      if (!state.run) return;
+      if (state.playing) { stopPlay(); return; }
+      if (state.cursor >= state.run.res.trace.t.length - 1) state.cursor = 0;
+      state.playing = true; $('#playBtn').textContent = '❚❚ 일시정지'; $('#playBtn').setAttribute('aria-pressed', 'true');
+      startLoop();
+    });
+    $('#playProgress').addEventListener('input', function (e) {
+      if (!state.run) return;
+      stopPlay();
+      state.cursor = Math.round(Number(e.target.value) / 1000 * (state.run.res.trace.t.length - 1));
+      drawAll();
+    });
+
+    function runSim() {
+      var m = MS.LIST[state.mi];
+      var seed = Number($('#seedInput').value) >>> 0;
+      var bench = state.scale === 'bench' ? null : MS.run(m, state.levers, 'bench', seed);
+      var r = MS.run(m, state.levers, state.scale, seed);
+      state.run = { res: r.res, ev: r.ev, bench: bench, params: r.params, scale: r.scale, levers: r.levers, seed: seed, hash: PH.hashResult(r.res) };
+      $('#pmCard').hidden = true;
+      $('#runStatus').textContent = '시뮬레이션 완료: ' + r.res.trace.t.length + '개 시점, RK45 ' + r.res.steps + ' 단계. 재생 중…';
+      if (reduceMotion) { state.cursor = r.res.trace.t.length - 1; drawAll(); finishRun(); return; }
+      state.cursor = 0; state.playing = true;
+      $('#playBtn').textContent = '❚❚ 일시정지'; $('#playBtn').setAttribute('aria-pressed', 'true');
+      drawAll(); startLoop();
+    }
+    function finishRun() {
+      var r = state.run, m = MS.LIST[state.mi];
+      state.cursor = r.res.trace.t.length - 1; drawAll();
+      if (r.scale.V >= 0.5) state.progress[m.id] = r.ev.win ? 'win' : (state.progress[m.id] === 'win' ? 'win' : 'fail');
+      saveProgress(); refreshBadges();
+      renderPostmortem();
+      $('#runStatus').textContent = r.ev.win ? '목표 달성 — 사후분석 카드를 확인하세요.' : '목표 미달 — 사후분석 카드를 확인하세요.';
+    }
+    function renderPostmortem() {
+      var r = state.run, card = $('#pmCard');
+      card.hidden = false;
+      var v = $('#pmVerdict');
+      v.textContent = (r.ev.win ? '구조 성공' : '구조 실패') + ' · ' + r.scale.label;
+      v.className = 'verdict ' + (r.ev.win ? 'ok' : 'bad');
+      var tb = $('#pmTable tbody'); tb.innerHTML = '';
+      r.ev.checks.forEach(function (c) {
+        var tr = doc.createElement('tr');
+        var ref = c.target === '참고값';
+        [c.label, c.text, ref ? '참고값' : c.target, ref ? '참고' : c.pass ? '통과' : '미달'].forEach(function (txt, k) {
+          var td = doc.createElement(k === 0 ? 'th' : 'td'); if (k === 0) td.scope = 'row';
+          richText(td, txt); if (k === 3) td.className = ref ? 'ref' : c.pass ? 'ok' : 'bad'; tr.appendChild(td);
+        });
+        tb.appendChild(tr);
+      });
+      var cmp = $('#pmCompare');
+      if (r.bench) {
+        var bw = r.bench.ev.win;
+        cmp.textContent = '같은 레버로 벤치 10 L에서 돌리면: ' + (bw ? '목표 달성' : '목표 미달') + ' (' + r.bench.ev.checks.filter(function (c) { return c.target !== '참고값'; }).map(function (c) { return plainText(c.label) + ' ' + c.text; }).join(', ') + ').' +
+          (bw && !r.ev.win ? ' 벤치 성공이 플랜트 성공을 보장하지 않는다는 것이 이 미션의 착시입니다.' : '');
+      } else cmp.textContent = '벤치 규모로 실행했습니다. 플랜트 규모(0.5 m³ 이상)에서 성공해야 미션이 해결됩니다.';
+      richText($('#pmLesson'), r.ev.lesson);
+      var b = r.res.balance;
+      var clean = [b.mass, b.energy, b.cryst].every(function (x) { return Math.abs(x) < 1e-6; });
+      $('#pmAuditSummary').textContent = clean
+        ? '물질·에너지 수지 오차 없음 · 같은 시드와 레버로 다시 돌리면 같은 결과가 나옵니다.'
+        : '물질·에너지 수지 오차가 허용치를 넘었습니다. 검증 정보를 확인하세요.';
+      $('#pmAudit').textContent = '수치 감사 — 물질수지 잔차 ' + b.mass.toExponential(1) + ', 에너지수지 잔차 ' + b.energy.toExponential(1) +
+        ', 결정 물질수지 ' + b.cryst.toExponential(1) + ' · 시드 ' + r.seed + ' · 결과 해시 ' + r.hash + ' (같은 시드와 레버는 같은 해시).';
+      card.focus({ preventScroll: true });
+    }
+
+    function selectMission(i, focus) {
+      stopPlay();
+      state.mi = i; state.run = null;
+      var m = MS.LIST[i];
+      state.levers = {}; Object.keys(m.naive).forEach(function (k) { state.levers[k] = m.naive[k]; });
+      richText($('#mTitle'), 'STAGE ' + m.id + ' — ' + m.title);
+      richText($('#mIllusion'), m.illusion);
+      richText($('#mPhysics'), m.physics);
+      renderLevers(m); buildPanels(m);
+      $('#gauges').innerHTML = '<p class="hint">레버를 정한 뒤 실행하면 게이지가 움직입니다.</p>';
+      $('#pmCard').hidden = true;
+      $('#runStatus').textContent = '벤치 처방이 레버에 올라가 있습니다. 규모를 고르고 실행하세요.';
+      refreshBadges();
+      try { win.history.replaceState(null, '', '#stage-' + m.id); } catch (e) { /* file:// may refuse */ }
+      if (focus) $('#mTitle').focus();
+    }
+    $('#runBtn').addEventListener('click', runSim);
+    $('#naiveBtn').addEventListener('click', function () { var m = MS.LIST[state.mi]; Object.keys(m.naive).forEach(function (k) { state.levers[k] = m.naive[k]; }); renderLevers(m); });
+    $('#hintBtn').addEventListener('click', function () { var m = MS.LIST[state.mi]; Object.keys(m.rescue).forEach(function (k) { state.levers[k] = m.rescue[k]; }); renderLevers(m); $('#runStatus').textContent = '모범 구조 처방을 레버에 올렸습니다.'; });
+    $('#resetBtn').addEventListener('click', function () { state.progress = {}; saveProgress(); refreshBadges(); });
+
+    var resizeT = 0;
+    win.addEventListener('resize', function () { clearTimeout(resizeT); resizeT = setTimeout(drawAll, 80); });
+
+    var hash = (win.location.hash || '').match(/stage-(\d\d)/);
+    var start = 0;
+    if (hash) MS.LIST.forEach(function (m, i) { if (m.id === hash[1]) start = i; });
+    selectMission(start, false);
+    win.__appReady = true;
+  }
+
+  var api = {
+    plainText: plainText, richText: richText,
+    niceTicks: niceTicks, fmtTick: fmtTick, layoutLabels: layoutLabels, boxesOverlap: boxesOverlap,
+    countOverlaps: countOverlaps, drawPanel: drawPanel, seriesValues: seriesValues, FONT_PX: FONT_PX, startApp: startApp
+  };
+  if (typeof window !== 'undefined' && window.document) {
+    if (window.document.readyState === 'loading') window.document.addEventListener('DOMContentLoaded', function () { startApp(window); });
+    else startApp(window);
+  }
+  return api;
+});
+
+</script>
+<script>
+/* Public Blog Embed Theme Sync Bridge (same-origin verified) */
+(function () {
+  window.addEventListener('message', function (event) {
+    if (event.origin !== window.location.origin) return;
+    var data = event.data;
+    if (!data || typeof data !== 'object' || data.type !== 'jhjoon-blog-theme') return;
+    if (data.theme !== 'dark' && data.theme !== 'light') return;
+    var btn = document.getElementById('themeToggle');
+    if (btn && document.documentElement.getAttribute('data-theme') !== data.theme) btn.click();
+  });
+  try {
+    if (window.parent && window.parent !== window && window.location.origin && window.location.origin !== 'null') {
+      window.parent.postMessage({ type: 'jhjoon-toy-ready' }, window.location.origin);
+    }
+  } catch (_) {}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; frame-src 'self'; connect-src 'none'; font-src 'self' data:; base-uri 'self'; form-action 'none'">
+  <title>GitHub 스타와 README는 절반만 믿는다: 격리 Linux VM에서 점검해 본 급상승 오픈소스 3종 (Freefall · Grad · GPUI Kit 1.0) · JHJoon</title>
+  <meta name="description" content="해커 뉴스와 GitHub에서 급상승한 오픈소스 3종(Freefall, Grad, GPUI Kit 1.0)을 격리 클라우드 Linux VM에서 코딩 에이전트로 설치·실행해 README 주장과 실제 실행 로그, 미확인 경계를 항목별로 대조한 도입 검토자 시점 점검 기록입니다.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#FAF9F6">
+  <link rel="canonical" href="https://jhjoondev.github.io/posts/2026-12-16-cloud-vm-open-source-audit-freefall-grad-gpui-kit/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="JHJoon — Playable Tech Notes" href="../../rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="JHJoon">
+  <meta property="og:title" content="GitHub 스타와 README는 절반만 믿는다: 격리 Linux VM에서 점검해 본 급상승 오픈소스 3종 (Freefall · Grad · GPUI Kit 1.0) · JHJoon">
+  <meta property="og:description" content="해커 뉴스와 GitHub에서 급상승한 오픈소스 3종(Freefall, Grad, GPUI Kit 1.0)을 격리 클라우드 Linux VM에서 코딩 에이전트로 설치·실행해 README 주장과 실제 실행 로그, 미확인 경계를 항목별로 대조한 도입 검토자 시점 점검 기록입니다.">
+  <meta property="og:url" content="https://jhjoondev.github.io/posts/2026-12-16-cloud-vm-open-source-audit-freefall-grad-gpui-kit/">
+  <meta property="og:image" content="https://jhjoondev.github.io/assets/og/2026-12-16-cloud-vm-open-source-audit-freefall-grad-gpui-kit.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GitHub 스타와 README는 절반만 믿는다: 격리 Linux VM에서 점검해 본 급상승 오픈소스 3종 (Freefall · Grad · GPUI Kit 1.0) · JHJoon">
+  <meta name="twitter:description" content="해커 뉴스와 GitHub에서 급상승한 오픈소스 3종(Freefall, Grad, GPUI Kit 1.0)을 격리 클라우드 Linux VM에서 코딩 에이전트로 설치·실행해 README 주장과 실제 실행 로그, 미확인 경계를 항목별로 대조한 도입 검토자 시점 점검 기록입니다.">
+  <meta name="twitter:image" content="https://jhjoondev.github.io/assets/og/2026-12-16-cloud-vm-open-source-audit-freefall-grad-gpui-kit.png">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <script defer src="../../assets/theme_toggle.js"></script>
+  <script defer src="../../assets/vm_audit_matrix.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "GitHub 스타와 README는 절반만 믿는다: 격리 Linux VM에서 점검해 본 급상승 오픈소스 3종 (Freefall · Grad · GPUI Kit 1.0)",
+  "alternativeHeadline": "격리 Ubuntu 가상머신에서 코딩 에이전트로 설치·테스트를 돌려 README 주장과 실행 로그, 미확인 경계를 대조한 도입 검토 기록",
+  "description": "해커 뉴스와 GitHub에서 급상승한 오픈소스 3종(Freefall, Grad, GPUI Kit 1.0)을 격리 클라우드 Linux VM에서 코딩 에이전트로 설치·실행해 README 주장과 실제 실행 로그, 미확인 경계를 항목별로 대조한 도입 검토자 시점 점검 기록입니다.",
+  "image": [
+    "https://jhjoondev.github.io/assets/og/2026-12-16-cloud-vm-open-source-audit-freefall-grad-gpui-kit.png"
+  ],
+  "datePublished": "2026-12-16T10:45:00+09:00",
+  "dateModified": "2026-12-16T10:45:00+09:00",
+  "inLanguage": "ko-KR",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://jhjoondev.github.io/posts/2026-12-16-cloud-vm-open-source-audit-freefall-grad-gpui-kit/"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "JHJoon",
+    "url": "https://github.com/JHJoonDev"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "JHJoon",
+    "url": "https://jhjoondev.github.io/"
+  },
+  "keywords": "OpenSource, CloudVM, Python, FieldAudit, Reproducibility"
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="../../index.html">
+        <span class="brand-name">JHJoon</span>
+        <span class="brand-sub">Pharma QA → Chemoinformatics &amp; AI Agent Builder · Playable Tech Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a class="nav-link" href="../../index.html">글 목록</a>
+        <a class="nav-link" href="../../arcade/index.html">장난감 오락실</a>
+        <a class="nav-link" href="../../museum/index.html">분자 박물관</a>
+        <a class="nav-link" href="../../rss.xml">RSS</a>
+        <a class="nav-link" href="https://github.com/JHJoonDev" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        
+        <button type="button" class="theme-btn" id="themeToggle" aria-label="라이트 다크 테마 전환" aria-pressed="false">다크 모드</button>
+      </nav>
+    </div>
+  </header>
+  <main id="mainContent" class="post-shell">
+    <article>
+      <header class="article-narrow post-header">
+        <p class="post-meta-line">
+          Agent Engineering<span class="post-meta-sep" aria-hidden="true">·</span><time datetime="2026-12-16">2026-12-16</time><span class="post-meta-sep" aria-hidden="true">·</span>읽기 약 8분
+        </p>
+        <h1 class="post-title">GitHub 스타와 README는 절반만 믿는다: 격리 Linux VM에서 점검해 본 급상승 오픈소스 3종 (Freefall · Grad · GPUI Kit 1.0)</h1>
+        <p class="post-subtitle">격리 Ubuntu 가상머신에서 코딩 에이전트로 설치·테스트를 돌려 README 주장과 실행 로그, 미확인 경계를 대조한 도입 검토 기록</p>
+        <div class="post-utility-bar">
+          <div class="post-byline">
+            <span>JHJoon</span>
+            <span class="post-byline-role">Pharma QA → Chemoinformatics &amp; AI Agent Builder</span>
+          </div>
+          <div class="post-utility-actions">
+            <a class="post-utility-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjhjoondev.github.io%2Fposts%2F2026-12-16-cloud-vm-open-source-audit-freefall-grad-gpui-kit%2F" target="_blank" rel="noopener noreferrer">LinkedIn 공유 ↗</a>
+            <button type="button" class="post-utility-btn btn-copy-link" data-copy-url="https://jhjoondev.github.io/posts/2026-12-16-cloud-vm-open-source-audit-freefall-grad-gpui-kit/" data-default-label="링크 복사">링크 복사</button>
+          </div>
+        </div>
+      </header>
+      
+    <section class="stage-breakout audit-matrix-section" id="vmAuditMatrix" aria-label="클라우드 VM 급상승 오픈소스 3종 실측 대조표">
+      <div class="audit-head">
+        <h2 class="audit-title">오픈소스 3종 실측 대조표</h2>
+        <p class="audit-summary-line">Ubuntu Linux VM · API 키 없음 · 비특권 샌드박스 · 2026-12-14 20:52 UTC 스냅샷 · 미확인(Unchecked) 경계 분리</p>
+      </div>
+
+      <div class="audit-controls">
+        <div class="audit-tablist" role="tablist" aria-label="검증 관점 탭">
+          <button type="button" class="audit-tab" id="tab-overview" role="tab" aria-selected="true" aria-controls="panel-overview" data-audit-tab="overview">종합 요약</button>
+          <button type="button" class="audit-tab" id="tab-metrics" role="tab" aria-selected="false" aria-controls="panel-metrics" data-audit-tab="metrics" tabindex="-1">빌드 · 콜드스타트</button>
+          <button type="button" class="audit-tab" id="tab-lockin" role="tab" aria-selected="false" aria-controls="panel-lockin" data-audit-tab="lockin" tabindex="-1">클라우드 락인 · 재현성</button>
+          <button type="button" class="audit-tab" id="tab-triage" role="tab" aria-selected="false" aria-controls="panel-triage" data-audit-tab="triage" tabindex="-1">환경 제약 vs 코드 결함</button>
+        </div>
+
+        <div class="audit-repo-bar" role="group" aria-label="저장소 필터">
+          <button type="button" class="audit-repo-filter" data-repo-filter="all" aria-pressed="true">전체 3종</button>
+          <button type="button" class="audit-repo-filter" data-repo-filter="freefall" aria-pressed="false">Freefall</button>
+          <button type="button" class="audit-repo-filter" data-repo-filter="grad" aria-pressed="false">Grad</button>
+          <button type="button" class="audit-repo-filter" data-repo-filter="gpui" aria-pressed="false">GPUI Kit 1.0</button>
+        </div>
+      </div>
+
+      <div id="auditLiveStatus" class="sr-only" role="status" aria-live="polite"></div>
+
+      <!-- Panel 1: Overview -->
+      <div class="audit-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-audit-panel="overview">
+        <div class="audit-table-wrap">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th scope="col">검증 항목</th>
+                <th scope="col" data-repo-col="freefall"><span class="col-repo-title">① Freefall</span><span class="col-repo-sub">Python · ★ 4,327 · 2f7aa07b</span></th>
+                <th scope="col" data-repo-col="grad"><span class="col-repo-title">② Grad</span><span class="col-repo-sub">Rust+Py · ★ 951 · 2682776e</span></th>
+                <th scope="col" data-repo-col="gpui"><span class="col-repo-title">③ GPUI Kit 1.0</span><span class="col-repo-sub">Rust · ★ 22,944 · 7bba4af8</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">실증 판정</th>
+                <td data-repo-col="freefall"><span class="status-inline is-warn"><span class="status-dot" aria-hidden="true"></span>절반만 사실 · 과장 있음</span></td>
+                <td data-repo-col="grad"><span class="status-inline is-warn"><span class="status-dot" aria-hidden="true"></span>절반만 사실 · 과장 있음</span></td>
+                <td data-repo-col="gpui"><span class="status-inline is-danger"><span class="status-dot" aria-hidden="true"></span>설치·실행 깨짐 (VM)</span></td>
+              </tr>
+              <tr>
+                <th scope="row">설치 · 콜드 스타트</th>
+                <td data-repo-col="freefall"><span class="cell-metric">uv 4.3초 · 0.12~0.13초</span><span class="cell-note">42개 패키지(64MB) 고정 · RSS 23.5MB</span></td>
+                <td data-repo-col="grad"><span class="cell-metric">릴리스 181초 · 6ms</span><span class="cell-note">22.6MB 바이너리 · RSS 11MB</span></td>
+                <td data-repo-col="gpui"><span class="cell-metric">119초 / 325초 중단</span><span class="cell-note">단일 target 7.4GB · 링크 미완료</span></td>
+              </tr>
+              <tr>
+                <th scope="row">테스트 스위트</th>
+                <td data-repo-col="freefall"><span class="cell-metric">887 / 921 통과</span><span class="cell-note">실패 0 · 건너뜀 34 · 97.5초</span></td>
+                <td data-repo-col="grad"><span class="cell-metric">411 / 411 통과</span><span class="cell-note">실패 0 · 무시 1 · 365초</span></td>
+                <td data-repo-col="gpui"><span class="cell-metric">실행 불가 (링크 실패)</span><span class="cell-note">표시 테스트 4,761개 · 미실행</span></td>
+              </tr>
+              <tr>
+                <th scope="row">README 핵심 주장</th>
+                <td data-repo-col="freefall">"#1 open-source alternative to OpenAI Skydive" 음성·화면 컴퓨터 사용 에이전트</td>
+                <td data-repo-col="grad">소형 모델이 Astra·Fable보다 낫고 100~1000배 저렴한 사후 학습(Post-training) 스택</td>
+                <td data-repo-col="gpui">75개+ 컴포넌트 · 초당 120프레임(120 FPS) · 20만 줄 편집기 성능의 Rust 데스크톱 UI 1.0</td>
+              </tr>
+              <tr>
+                <th scope="row">격리 VM 실측 결론</th>
+                <td data-repo-col="freefall">테스트·의존성 고정은 성실하나 1위 벤치마크 <strong>0건</strong>. 무키 <code>make demo</code>가 macOS <code>Quartz</code> 강제 호출로 종료코드 2 중단(<code>--capture-backend mss</code>도 동일).</td>
+                <td data-repo-col="grad"><code>6ms·11MB</code> Rust CLI 완성도(Show HN 92점)는 우수하나 100~1000배 재현 근거 <strong>0건</strong>. 기본 설정이 <code>api.gradiated.com</code> 로그인 요구.</td>
+                <td data-repo-col="gpui">최소 Rust 버전(MSRV) 누락으로 Rust 1.97.0 <code>trim_prefix(E0658)</code> 실패. Rust 1.100.1로 571개 크레이트 빌드 후 <code class="nowrap-code">-lxkbcommon</code> 누락 중단.</td>
+              </tr>
+              <tr>
+                <th scope="row">미확인 (Unchecked)</th>
+                <td data-repo-col="freefall"><span class="status-inline is-neutral"><span class="status-dot" aria-hidden="true"></span>경계 분리</span><span class="cell-note">macOS 네이티브 앱 UI 이슈(#17 <code>~/.freefall 0755</code>, #18 Cmd+V), 유료 API 키 입력 후 실주행</span></td>
+                <td data-repo-col="grad"><span class="status-inline is-neutral"><span class="status-dot" aria-hidden="true"></span>경계 분리</span><span class="cell-note">Docker 데몬 연결 후 로컬 스택 구동, <code>torch</code> 차단으로 인한 실제 학습 속도·일반화 성능</span></td>
+                <td data-repo-col="gpui"><span class="status-inline is-neutral"><span class="status-dot" aria-hidden="true"></span>경계 분리</span><span class="cell-note">개발 헤더 설치 후 75개+ 컴포넌트 · 120 FPS · 20만 줄 편집기 실제 측정치</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="audit-mobile-list" aria-label="모바일 요약 목록">
+          <section class="mobile-repo-block" data-repo-section="freefall" data-repo-col="freefall">
+            <div class="mobile-repo-head"><span class="col-repo-title">① Freefall</span><span class="status-inline is-warn"><span class="status-dot" aria-hidden="true"></span>절반만 사실 · 과장 있음</span></div>
+            <dl class="mobile-repo-dl">
+              <div class="mobile-repo-row"><dt>설치 · 테스트</dt><dd><code>uv</code> 4.3초(64MB) · <strong>887/921 통과</strong>(97.5초) · 콜드 스타트 0.12~0.13초(RSS 23.5MB)</dd></div>
+              <div class="mobile-repo-row"><dt>격리 VM 실측</dt><dd>1위 벤치마크 0건, 무키 <code>make demo</code>가 macOS <code>Quartz</code> 호출로 종료코드 2 중단</dd></div>
+              <div class="mobile-repo-row"><dt>미확인 (Unchecked)</dt><dd>macOS 앱 이슈(#17, #18) 및 유료 API 키 연결 후 실제 주행</dd></div>
+            </dl>
+          </section>
+          <section class="mobile-repo-block" data-repo-section="grad" data-repo-col="grad">
+            <div class="mobile-repo-head"><span class="col-repo-title">② Grad</span><span class="status-inline is-warn"><span class="status-dot" aria-hidden="true"></span>절반만 사실 · 과장 있음</span></div>
+            <dl class="mobile-repo-dl">
+              <div class="mobile-repo-row"><dt>빌드 · 테스트</dt><dd>릴리스 181초(22.6MB) · <code>--help</code> <strong>6ms·11MB RSS</strong> · Rust <strong>411/411 통과</strong></dd></div>
+              <div class="mobile-repo-row"><dt>격리 VM 실측</dt><dd>100~1000배 절감 재현 근거 0건 · 기본 엔드포인트 <code>api.gradiated.com</code> 로그인 요구</dd></div>
+              <div class="mobile-repo-row"><dt>미확인 (Unchecked)</dt><dd>Docker 로컬 풀스택 기동 및 GPU 분산 학습 속도·일반화 성능</dd></div>
+            </dl>
+          </section>
+          <section class="mobile-repo-block" data-repo-section="gpui" data-repo-col="gpui">
+            <div class="mobile-repo-head"><span class="col-repo-title">③ GPUI Kit 1.0</span><span class="status-inline is-danger"><span class="status-dot" aria-hidden="true"></span>설치·실행 깨짐 (VM)</span></div>
+            <dl class="mobile-repo-dl">
+              <div class="mobile-repo-row"><dt>빌드 실측</dt><dd>MSRV 미기재로 119초 <code>E0658</code> 실패 → Rust 1.100.1로 571개 컴파일 후 325초 <code class="nowrap-code">-lxkbcommon</code> 실패(7.4GB)</dd></div>
+              <div class="mobile-repo-row"><dt>미확인 (Unchecked)</dt><dd>75개+ 컴포넌트 · 120 FPS · 20만 줄 편집기 성능 실제 측정치</dd></div>
+            </dl>
+          </section>
+        </div>
+      </div>
+
+      <!-- Panel 2: Build, Cold-Start & Memory Metrics -->
+      <div class="audit-panel hidden" id="panel-metrics" role="tabpanel" aria-labelledby="tab-metrics" data-audit-panel="metrics" hidden>
+        <div class="audit-table-wrap">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th scope="col">실측 지표</th>
+                <th scope="col" data-repo-col="freefall"><span class="col-repo-title">① Freefall</span><span class="col-repo-sub">Python · 2f7aa07b</span></th>
+                <th scope="col" data-repo-col="grad"><span class="col-repo-title">② Grad</span><span class="col-repo-sub">Rust+Py · 2682776e</span></th>
+                <th scope="col" data-repo-col="gpui"><span class="col-repo-title">③ GPUI Kit 1.0</span><span class="col-repo-sub">Rust · 7bba4af8</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">설치 · 빌드 시간</th>
+                <td data-repo-col="freefall"><span class="cell-metric">uv 4.3초</span><span class="cell-note">42개 패키지 버전 완전 고정</span></td>
+                <td data-repo-col="grad"><span class="cell-metric">cargo build --release 181초</span><span class="cell-note">오류 없이 릴리스 컴파일 완료</span></td>
+                <td data-repo-col="gpui"><span class="cell-metric">1차 119초 / 2차 325초 중단</span><span class="cell-note">Rust 1.97.0 <code>E0658</code> → Rust 1.100.1 <code class="nowrap-code">-lxkbcommon</code></span></td>
+              </tr>
+              <tr>
+                <th scope="row">산출물 · 디스크 용량</th>
+                <td data-repo-col="freefall"><span class="cell-metric">64 MB</span><span class="cell-note">가상환경 패키지 총합</span></td>
+                <td data-repo-col="grad"><span class="cell-metric">22.6 MB</span><span class="cell-note">단일 Rust 릴리스 바이너리</span></td>
+                <td data-repo-col="gpui"><span class="cell-metric">7.4 GB (target)</span><span class="cell-note"><code>gpui-base</code> 단일 테스트 빌드 기준</span></td>
+              </tr>
+              <tr>
+                <th scope="row">콜드 스타트 · RSS</th>
+                <td data-repo-col="freefall"><span class="cell-metric">0.12~0.13초 · 23.5 MB</span><span class="cell-note"><code>--help</code> 기준</span></td>
+                <td data-repo-col="grad"><span class="cell-metric">0.006초(6ms) · 11 MB</span><span class="cell-note">인자 누락 시 6ms 종료코드 2 반환</span></td>
+                <td data-repo-col="gpui"><span class="cell-metric">측정 불가</span><span class="cell-note">링크 중단으로 실행 바이너리 미생성</span></td>
+              </tr>
+              <tr>
+                <th scope="row">단위 테스트 결과</th>
+                <td data-repo-col="freefall">
+                  <span class="cell-metric">887 / 921 (96.3%)</span>
+                  <div class="inline-bar-track" aria-hidden="true"><div class="inline-bar-fill" style="width: 96.3%;"></div></div>
+                  <span class="cell-note">실패 0 · 건너뜀 34 · 97.5초</span>
+                </td>
+                <td data-repo-col="grad">
+                  <span class="cell-metric">411 / 411 (100%)</span>
+                  <div class="inline-bar-track" aria-hidden="true"><div class="inline-bar-fill" style="width: 100%;"></div></div>
+                  <span class="cell-note">실패 0 · 무시 1 · 365초</span>
+                </td>
+                <td data-repo-col="gpui">
+                  <span class="cell-metric">미완료 (0 실행)</span>
+                  <div class="inline-bar-track" aria-hidden="true"></div>
+                  <span class="cell-note">표시 테스트 4,761개 · 571개 크레이트 후 링크 실패</span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">코드 · 의존 규모</th>
+                <td data-repo-col="freefall">Python 18,913줄 · 테스트 14,357줄 · Swift/TS/JS ~24,580줄</td>
+                <td data-repo-col="grad">총 ~39.8만 줄 (Rust 8.5만 · Py 12.6만 · TS 15.5만 · Go 3.2만)</td>
+                <td data-repo-col="gpui">Rust ~54만 줄 · <code>Cargo.lock</code> 1,216개 패키지</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="audit-mobile-list" aria-label="모바일 실측 지표 목록">
+          <section class="mobile-repo-block" data-repo-section="freefall" data-repo-col="freefall">
+            <div class="mobile-repo-head"><span class="col-repo-title">① Freefall 실측 지표</span><span class="status-inline is-ok"><span class="status-dot" aria-hidden="true"></span>설치·테스트 통과</span></div>
+            <dl class="mobile-repo-dl">
+              <div class="mobile-repo-row"><dt>설치 · 용량</dt><dd><code>uv</code> 4.3초 · 42개 패키지 · 64MB</dd></div>
+              <div class="mobile-repo-row"><dt>콜드 스타트 · RSS</dt><dd>0.12~0.13초 · 23.5MB</dd></div>
+              <div class="mobile-repo-row"><dt>테스트</dt><dd>887/921 통과(96.3%, 실패 0, 건너뜀 34, 97.5초)</dd></div>
+            </dl>
+          </section>
+          <section class="mobile-repo-block" data-repo-section="grad" data-repo-col="grad">
+            <div class="mobile-repo-head"><span class="col-repo-title">② Grad 실측 지표</span><span class="status-inline is-ok"><span class="status-dot" aria-hidden="true"></span>릴리스·테스트 통과</span></div>
+            <dl class="mobile-repo-dl">
+              <div class="mobile-repo-row"><dt>빌드 · 산출물</dt><dd>181초 · 22.6MB 바이너리</dd></div>
+              <div class="mobile-repo-row"><dt>콜드 스타트 · RSS</dt><dd>6ms · 11MB</dd></div>
+              <div class="mobile-repo-row"><dt>테스트</dt><dd>Rust 411/411 통과(실패 0, 무시 1, 365초)</dd></div>
+            </dl>
+          </section>
+          <section class="mobile-repo-block" data-repo-section="gpui" data-repo-col="gpui">
+            <div class="mobile-repo-head"><span class="col-repo-title">③ GPUI Kit 1.0 실측 지표</span><span class="status-inline is-danger"><span class="status-dot" aria-hidden="true"></span>링크 중단</span></div>
+            <dl class="mobile-repo-dl">
+              <div class="mobile-repo-row"><dt>1차 · 2차 빌드</dt><dd>119초 <code>E0658</code> 실패 → 325초 571개 컴파일 후 <code class="nowrap-code">-lxkbcommon</code> 실패</dd></div>
+              <div class="mobile-repo-row"><dt>디스크 · 규모</dt><dd>단일 target 7.4GB · Rust ~54만 줄 · Cargo.lock 1,216개</dd></div>
+            </dl>
+          </section>
+        </div>
+      </div>
+
+      <!-- Panel 3: Hidden Cloud Lock-in & Reproducibility -->
+      <div class="audit-panel hidden" id="panel-lockin" role="tabpanel" aria-labelledby="tab-lockin" data-audit-panel="lockin" hidden>
+        <div class="audit-table-wrap">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th scope="col">락인 · 재현성 축</th>
+                <th scope="col" data-repo-col="freefall"><span class="col-repo-title">① Freefall</span><span class="col-repo-sub">유료 키 기본 · 근거 0건</span></th>
+                <th scope="col" data-repo-col="grad"><span class="col-repo-title">② Grad</span><span class="col-repo-sub">Open-Core 퍼널 · 근거 0건</span></th>
+                <th scope="col" data-repo-col="gpui"><span class="col-repo-title">③ GPUI Kit 1.0</span><span class="col-repo-sub">포크 사슬 · 전제 누락</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">대표 수치 재현 스크립트</th>
+                <td data-repo-col="freefall">"#1 대안" 비교 데이터 <strong>0건</strong><span class="cell-note">단 <code>fake:demo</code> 목업은 README에 투명 명시</span></td>
+                <td data-repo-col="grad">"100~1000배 절감" 재현 표·스크립트 <strong>0건</strong><span class="cell-note">HN 스레드에서 최소 트레이스 500~1,000개 언급</span></td>
+                <td data-repo-col="gpui">120 FPS · 20만 줄 성능 VM 내 <strong>미측정</strong><span class="cell-note">링크 단계 중단으로 실행 불가</span></td>
+              </tr>
+              <tr>
+                <th scope="row">기본 서버 · API 키 요구</th>
+                <td data-repo-col="freefall"><code>OpenRouter</code> + <code>OpenAI</code> 유료 키 기본 전제<span class="cell-note"><code>Ollama</code>/<code>vLLM</code> 전환 시 수동 연결 필요</span></td>
+                <td data-repo-col="grad">자사 클라우드 <code>api.gradiated.com</code> 기본 지정<span class="cell-note">퀵스타트가 <code>grad login</code> + API 키 요구</span></td>
+                <td data-repo-col="gpui">Apache-2.0 (외부 계정 요구 여부는 빌드 중단으로 미확인)<span class="cell-note"><code>gpui-fast 0.1.23</code> + <code>gpui-macros 0.3.0</code> 포크 의존</span></td>
+              </tr>
+              <tr>
+                <th scope="row">로컬 자가 호스팅 비용</th>
+                <td data-repo-col="freefall">로컬 데모 <code>make demo</code>가 리눅스에서 <code>Quartz</code> 의존성으로 종료코드 2 중단</td>
+                <td data-repo-col="grad"><code>grad local up</code>에 Docker + <code>Postgres</code> · <code>S3</code> · <code>Valkey</code> 풀스택 요구</td>
+                <td data-repo-col="gpui">최신 Rust(1.100+) + <code>libxkbcommon-dev</code> 시스템 헤더 + 수 GB 디스크 필요</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="audit-mobile-list" aria-label="모바일 락인 및 재현성 목록">
+          <section class="mobile-repo-block" data-repo-section="freefall" data-repo-col="freefall">
+            <div class="mobile-repo-head"><span class="col-repo-title">① Freefall</span><span class="status-inline is-warn"><span class="status-dot" aria-hidden="true"></span>유료 키 기본 · 근거 0건</span></div>
+            <dl class="mobile-repo-dl">
+              <div class="mobile-repo-row"><dt>벤치마크 근거</dt><dd>"#1 대안" 비교 데이터 0건(<code>fake:demo</code> 목업은 명시)</dd></div>
+              <div class="mobile-repo-row"><dt>API · 로컬 전환</dt><dd>OpenRouter·OpenAI 기본 설정 · Ollama/vLLM 수동 연결</dd></div>
+            </dl>
+          </section>
+          <section class="mobile-repo-block" data-repo-section="grad" data-repo-col="grad">
+            <div class="mobile-repo-head"><span class="col-repo-title">② Grad</span><span class="status-inline is-warn"><span class="status-dot" aria-hidden="true"></span>Open-Core 퍼널 · 근거 0건</span></div>
+            <dl class="mobile-repo-dl">
+              <div class="mobile-repo-row"><dt>벤치마크 근거</dt><dd>"100~1000배 절감" 재현 표·스크립트 0건</dd></div>
+              <div class="mobile-repo-row"><dt>클라우드 · 로컬</dt><dd><code>api.gradiated.com</code> 기본 연결 · 로컬은 Docker+Postgres·S3·Valkey 필요</dd></div>
+            </dl>
+          </section>
+          <section class="mobile-repo-block" data-repo-section="gpui" data-repo-col="gpui">
+            <div class="mobile-repo-head"><span class="col-repo-title">③ GPUI Kit 1.0</span><span class="status-inline is-danger"><span class="status-dot" aria-hidden="true"></span>포크 사슬 · 전제 누락</span></div>
+            <dl class="mobile-repo-dl">
+              <div class="mobile-repo-row"><dt>의존 · 전제</dt><dd><code>gpui-fast 0.1.23</code> + <code>gpui-macros 0.3.0</code> · MSRV 및 <code>libxkbcommon-dev</code> 안내 부재</dd></div>
+            </dl>
+          </section>
+        </div>
+      </div>
+
+      <!-- Panel 4: Environment Constraint vs Code Defect Triage -->
+      <div class="audit-panel hidden" id="panel-triage" role="tabpanel" aria-labelledby="tab-triage" data-audit-panel="triage" hidden>
+        <div class="audit-table-wrap">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th scope="col">원인 분류</th>
+                <th scope="col" data-repo-col="freefall"><span class="col-repo-title">① Freefall</span><span class="col-repo-sub">코드·문서 결함 우세</span></th>
+                <th scope="col" data-repo-col="grad"><span class="col-repo-title">② Grad</span><span class="col-repo-sub">근거 공백 + 환경 제약</span></th>
+                <th scope="col" data-repo-col="gpui"><span class="col-repo-title">③ GPUI Kit 1.0</span><span class="col-repo-sub">릴리스 안내 누락 + 헤더 제약</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">확인된 코드 · 패키징 결함</th>
+                <td data-repo-col="freefall"><code>--capture-backend mss</code> 지정에도 macOS <code>Quartz</code> 강제 호출, 잘못된 provider에 Raw <code>ValueError</code> 노출, README와 <code>clients/linux</code> 불일치.</td>
+                <td data-repo-col="grad">"100~1000배 저렴" 핵심 주장의 재현 벤치마크 <strong>0건</strong>, 퀵스타트가 자사 클라우드 로그인을 기본 전제로 둠.</td>
+                <td data-repo-col="gpui">1.0 릴리스에 <code>rust-version</code>(MSRV)과 리눅스 개발 헤더 전제조건 누락 → Rust 1.97.0 119초 만에 <code>E0658</code> 실패.</td>
+              </tr>
+              <tr>
+                <th scope="row">호스트 · 샌드박스 제약</th>
+                <td data-repo-col="freefall">무키 Ubuntu VM이라 유료 OpenRouter/OpenAI 실주행 및 macOS GUI 테스트 불가.</td>
+                <td data-repo-col="grad">VM 내 Docker 데몬 미연결 및 <code>torch</code> 휠 다운로드 차단으로 로컬 트레이너 실행 불가.</td>
+                <td data-repo-col="gpui">비특권 VM이라 <code>sudo apt install libxkbcommon-dev</code> 불가 → 571개 컴파일 후 325초 링크 중단.</td>
+              </tr>
+              <tr>
+                <th scope="row">미확인 (단정 금지)</th>
+                <td data-repo-col="freefall">macOS 앱 이슈(#17, #18) 및 유료 API 키 연결 시 에이전트 정확도.</td>
+                <td data-repo-col="grad">Docker 풀스택(Postgres·S3·Valkey) 기동 후 실제 GPU 사후 학습 속도와 일반화 성능.</td>
+                <td data-repo-col="gpui">개발 헤더 설치 후 컴파일 완료 시 75개+ 컴포넌트 렌더링 품질과 120 FPS 성능.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="audit-mobile-list" aria-label="모바일 원인 분류 목록">
+          <section class="mobile-repo-block" data-repo-section="freefall" data-repo-col="freefall">
+            <div class="mobile-repo-head"><span class="col-repo-title">① Freefall</span><span class="status-inline is-warn"><span class="status-dot" aria-hidden="true"></span>코드·문서 결함 우세</span></div>
+            <dl class="mobile-repo-dl">
+              <div class="mobile-repo-row"><dt>코드 · 문서 결함</dt><dd><code>mss</code> 우회에도 <code>Quartz</code> 강제 호출, Raw <code>ValueError</code>, README↔<code>clients/linux</code> 불일치</dd></div>
+              <div class="mobile-repo-row"><dt>샌드박스 제약 · 미확인</dt><dd>무키 Ubuntu VM 제약으로 macOS 이슈(#17, #18) 및 유료 주행 미확인</dd></div>
+            </dl>
+          </section>
+          <section class="mobile-repo-block" data-repo-section="grad" data-repo-col="grad">
+            <div class="mobile-repo-head"><span class="col-repo-title">② Grad</span><span class="status-inline is-warn"><span class="status-dot" aria-hidden="true"></span>근거 공백 + 환경 제약</span></div>
+            <dl class="mobile-repo-dl">
+              <div class="mobile-repo-row"><dt>문서 · 설계 한계</dt><dd>100~1000배 벤치마크 0건, 자사 클라우드 기본 전제</dd></div>
+              <div class="mobile-repo-row"><dt>샌드박스 제약 · 미확인</dt><dd>Docker·torch 차단으로 실제 GPU 사후 학습 및 일반화 성능 미확인</dd></div>
+            </dl>
+          </section>
+          <section class="mobile-repo-block" data-repo-section="gpui" data-repo-col="gpui">
+            <div class="mobile-repo-head"><span class="col-repo-title">③ GPUI Kit 1.0</span><span class="status-inline is-danger"><span class="status-dot" aria-hidden="true"></span>안내 누락 + 헤더 제약</span></div>
+            <dl class="mobile-repo-dl">
+              <div class="mobile-repo-row"><dt>릴리스 결함</dt><dd><code>rust-version</code>(MSRV) 및 리눅스 헤더 안내 누락으로 119초 <code>E0658</code> 실패</dd></div>
+              <div class="mobile-repo-row"><dt>샌드박스 제약 · 미확인</dt><dd>비특권 VM <code>libxkbcommon-dev</code> 부재로 325초 중단, 120 FPS·컴포넌트 미확인</dd></div>
+            </dl>
+          </section>
+        </div>
+      </div>
+
+      <p class="audit-footnote">실측 기준: 격리 Ubuntu Linux VM 비특권 실행 로그(2026-12-15 검증 커밋 <code>2f7aa07b</code> · <code>2682776e</code> · <code>7bba4af8</code>). 검증 종료 후 임시 디렉터리는 전량 삭제했습니다.</p>
+    </section>
+      <div class="article-narrow prose">
+        <p>요즘 AI와 개발 도구 생태계는 하루가 멀다 하고 별 수천 개짜리 저장소가 쏟아집니다. 해커 뉴스(HN) 프런트 페이지나 GitHub 급상승 목록을 열면 &quot;기존 도구를 대체하는 1위 오픈소스&quot;, &quot;비용 100배 절감&quot;, &quot;초당 120 프레임 렌더링&quot; 같은 문구가 첫 화면을 채웁니다.</p>
+
+<p>하지만 제약 데이터 도구를 AI 에이전트와 함께 만들고 새 도구 도입을 검토하는 입장에서 README 문구만 보고 도구를 들여오면 낭패를 보기 쉽습니다. 실제로 돌려 보기 전에는 그 저장소가 깔끔한 오픈소스인지, 유료 클라우드 로그인으로 유도하는 껍데기인지, 아니면 특정 운영체제(OS)에서만 돌아가는 미완성 릴리스인지 알 수 없기 때문입니다.</p>
+
+<p>그래서 이번에는 <strong>해커 뉴스(<code>2026-12-14 20:52 UTC</code> 스냅샷)와 GitHub 검색에서 급상승한 순수 소프트웨어·AI 오픈소스 3종</strong>을 골라, <strong>격리 클라우드 Ubuntu Linux 가상머신(VM)</strong> 위에서 API 키와 관리자 권한 없이 코딩 에이전트로 설치·빌드·테스트를 돌리고 README 주장과 실행 로그를 대조했습니다(검증 종료 후 임시 작업 폴더는 전량 삭제했습니다).</p>
+
+<p>이 글에서는 추측이나 과장 없이 <strong>실제 터미널에서 관측된 시간·메모리·종료 코드·오류 메시지</strong>만 기록합니다. 또한 샌드박스 환경 제약 때문에 검증하지 못한 영역은 <strong><code>미확인(Unchecked)</code> 경계</strong>로 끝까지 분리해 두었습니다. 위 인터랙티브 매트릭스에서 4가지 관점 탭을 전환하며 세 저장소의 주장과 실측을 바로 대조해 보실 수 있습니다.</p>
+
+<h2>1. Freefall (<code>2f7aa07b</code>): 테스트는 성실하지만 리눅스 첫 실행이 막힌 음성·화면 에이전트</h2>
+
+<p><code>Freefall</code>은 Python 기반(MIT 라이선스) 음성·화면 컴퓨터 사용 에이전트로, <code>2026-12-15 00:03 UTC</code>에 저장소가 생성된 뒤 하루 만에 별 <code>4,327개</code>를 모았습니다(검증 커밋 <code>2f7aa07b</code>, <code>12/15 16:53 UTC</code>). 코드 규모는 Python 본체 <code>18,913줄</code>, 테스트 <code>14,357줄</code>, Swift·TypeScript·JavaScript 약 <code>24,580줄</code>로 반짝 데모용 저장소라기에는 꽤 단단한 뼈대를 갖췄습니다.</p>
+
+<p>터미널에서 확인한 기본기도 좋았습니다. 패키지 관리자 <code>uv</code>로 의존성을 설치하는 데 <strong><code>4.3초</code></strong>밖에 걸리지 않았고, 42개 패키지(<code>64MB</code>)의 버전이 완전히 고정되어 있었습니다. <code>--help</code> 콜드 스타트도 <code>0.12~0.13초</code>(상주 메모리 사용량, RSS <code>23.5MB</code>)로 가벼웠습니다. 무엇보다 테스트 스위트 <strong><code>921개</code> 중 <code>887개</code>가 통과(실패 <code>0</code>, 건너뜀 <code>34</code>, 소요 시간 <code>97.5초</code>)</strong>했고, 시연용 <code>fake:demo</code> 역시 README에 스크립트 모델임을 밝혀 두어 숨긴 목업(Mockup)은 아니었습니다.</p>
+
+<p>문제는 README 첫머리의 홍보 문구와 실제 리눅스 실행 경로 사이에서 벌어졌습니다.</p>
+
+<ul><li><strong>근거 없는 1위 주장</strong>: README는 <code>&quot;#1 open-source alternative to OpenAI Skydive&quot;</code>라고 소개하지만, 이 주장을 뒷받침할 벤치마크나 비교 데이터는 저장소 안에 <code>0건</code>이었습니다.</li><li><strong>리눅스 무키 데모 즉시 중단</strong>: 키 없이 <code>make demo</code>를 실행하자 종료 코드 <code>2</code>와 함께 <code>capture unavailable: No module named &#x27;Quartz&#x27;</code> 오류가 떨어졌습니다. 크로스플랫폼 화면 캡처 옵션(<code>--capture-backend mss</code>)으로 우회해 보았지만, 화면 선택 단계가 macOS 전용 <code>Quartz</code> 모듈을 강제로 호출해 똑같이 실패했습니다.</li><li><strong>유료 API 키 전제와 거친 오류 처리</strong>: 기본 설정은 <code>OpenRouter</code>와 <code>OpenAI</code> 유료 키를 전제로 잡혀 있어 <code>Ollama</code>나 <code>vLLM</code> 같은 로컬 모델로 바꾸려면 수동 연결이 필요합니다. 잘못된 provider 이름을 넣었을 때도 안내 문구 대신 가공되지 않은 <code>ValueError</code> 트레이스백이 그대로 출력되었습니다.</li><li><strong>문서와 코드의 엇박자</strong>: README에는 리눅스 지원이 아직이라고 적혀 있었지만, 실제 저장소 안에는 <code>clients/linux</code>(X11/Wayland) 코드가 이미 들어 있었습니다.</li></ul>
+
+<blockquote><p><strong>미확인(Unchecked) 경계</strong>: macOS 네이티브 앱의 UI 이슈(<code>#17 ~/.freefall 0755</code> 권한 문제, <code>#18 Cmd+V 키 붙여넣기</code>)와 유료 API 키를 넣은 뒤의 실제 에이전트 주행 품질은 Linux 무키 VM 환경에서 확인하지 못했습니다.</p></blockquote>
+
+<p><strong>엔지니어링 요약</strong>: 테스트 스위트(<code>887/921</code>)와 의존성 고정은 분명 성실합니다. 다만 하루 만에 쏟아진 관심에 비해 크로스플랫폼 문서 정합성과 리눅스 첫 실행 경험이 따라오지 못해 <strong><code>절반만 사실 · 과장 있음(Overhyped)</code></strong>으로 판정했습니다.</p>
+
+<h2>2. Grad (<code>2682776e</code>): 6ms Rust CLI 완성도와 대비되는 오픈코어 퍼널과 벤치마크 공백</h2>
+
+<p><code>Grad</code>는 사후 학습(Post-training, 사전 학습된 모델을 특정 목적에 맞게 추가 미세조정하는 과정) 스택을 표방하는 MIT 라이선스 프로젝트로, Show HN <code>92점</code>과 별 <code>951개</code>를 기록했습니다(검증 커밋 <code>2682776e</code>, <code>2026-12-15</code>). Rust 약 <code>8.5만 줄</code>, Python 약 <code>12.6만 줄</code>, TypeScript 약 <code>15.5만 줄</code>, Go 약 <code>3.2만 줄</code>에 이르는 방대한 멀티 언어 코드베이스입니다.</p>
+
+<p>명령줄 인터페이스(CLI) 자체의 완성도는 세 프로젝트 가운데 가장 인상적이었습니다.</p>
+
+<ul><li><code>cargo build --release</code> 빌드가 <code>181초</code> 만에 깔끔하게 끝나 <code>22.6MB</code> 바이너리가 떨어졌습니다.</li><li><code>--help</code> 실행 시간은 <strong><code>0.006초(6ms)</code></strong>, 상주 메모리(RSS)는 <strong><code>11MB</code></strong>에 불과했습니다.</li><li>필수 인자를 빠뜨리고 실행하면 <code>6ms</code> 만에 <code>missing --name</code> 안내와 함께 종료 코드 <code>2</code>로 깔끔하게 실패했습니다.</li><li>Rust 테스트 <strong><code>411개</code> 전원 통과(실패 <code>0</code>, 무시 <code>1</code>, <code>365초</code>)</strong>라는 탄탄한 회귀 안전망을 확인했습니다.</li></ul>
+
+<p>그러나 &quot;도입을 결정할 근거&quot;를 들여다보면 이야기가 달라집니다.</p>
+
+<ul><li><strong>핵심 비용·성능 주장 재현 근거 <code>0건</code></strong>: README는 <code>&quot;소형 모델이 Astra·Fable보다 낫고 100~1000배 싸다&quot;</code>고 강조하지만, 저장소 안에 이 숫자를 검증하거나 다시 돌려 볼 벤치마크 스크립트와 결과 표는 <code>0건</code>이었습니다. 해커 뉴스 스레드에서도 작성자가 라우터 구동을 위해 최소 트레이스 <code>500~1,000개</code>를 언급했고, 다른 이용자들이 일반화 성능의 난점을 짚은 대목이 실제 저장소 실측과 맞물렸습니다.</li><li><strong>자사 클라우드 로그인 유도(Open-Core 퍼널)</strong>: 별도 설정이 없으면 CLI의 기본 서버 주소가 자사 클라우드(<code>api.gradiated.com</code>)로 잡혀 있고, 퀵스타트가 <code>grad login</code>과 API 키를 요구합니다. 작성자 스스로 수익 모델을 자사 추론 호스팅으로 밝힌 구조가 CLI 기본값에 그대로 반영되어 있었습니다.</li><li><strong>무거운 로컬 자가 호스팅 조건</strong>: 클라우드를 쓰지 않고 로컬로 띄우려면(<code>grad local up</code>) 별도 Docker 환경 위에 <code>Postgres</code>, <code>S3</code>, <code>Valkey</code> 풀스택을 모두 갖춰야 한다는 점을 <code>doctor</code> 명령 출력으로 확인했습니다.</li></ul>
+
+<blockquote><p><strong>미확인(Unchecked) 경계</strong>: Docker 데몬을 연결한 로컬 풀스택 구동과, <code>torch</code> 휠 다운로드 차단으로 실행하지 못한 실제 GPU·분산 학습 속도 및 일반화 성능은 검증 범위 바깥의 미확인 영역입니다.</p></blockquote>
+
+<p><strong>엔지니어링 요약</strong>: <code>6ms·11MB</code> Rust CLI와 <code>411개</code> 테스트 통과라는 구현 완성도는 높게 평가합니다. 다만 핵심 홍보 수치의 재현 근거가 비어 있고 기본 동선이 자사 클라우드 로그인에 묶여 있어 <strong><code>절반만 사실 · 과장 있음(Overhyped)</code></strong>으로 분류했습니다.</p>
+
+<h2>3. GPUI Kit 1.0 (<code>7bba4af8</code>): 54만 줄 1.0 릴리스가 깨끗한 리눅스 VM에서 두 번 멈춘 이유</h2>
+
+<p><code>GPUI Kit 1.0</code>은 Apache-2.0 라이선스의 Rust 데스크톱 UI 프레임워크로, 별 <code>22,944개</code>와 해커 뉴스 <code>144점</code>을 모은 대형 릴리스입니다(검증 커밋 <code>7bba4af8</code>, <code>2026-12-15</code>). Rust 코드 약 <code>54만 줄</code>, 표시된 테스트 <code>4,761개</code>, <code>Cargo.lock</code> 패키지 <code>1,216개</code>라는 규모만 봐도 가벼운 사이드 프로젝트가 아닙니다.</p>
+
+<p>하지만 이름에 <code>1.0</code>을 달고 나온 프로젝트치고는 깨끗한 리눅스 환경에서의 첫 빌드 안내가 치명적으로 빠져 있었습니다.</p>
+
+<ol><li><strong>1차 중단 (<code>119초</code>, 필요한 Rust 버전 안내 누락)</strong>: <code>Cargo.toml</code>과 README 첫 화면 어디에도 필요한 최소 Rust 버전 안내가 없었습니다. VM에 기본 설치된 환경에서 빌드를 시작하자 <code>119초</code> 만에 최신 버전 전용 문법 오류로 멈췄습니다.</li><li><strong>2차 중단 (<code>325초</code>, 리눅스 필수 패키지 안내 누락)</strong>: 에이전트가 최신 Rust를 임시 경로에 격리 설치해 다시 빌드를 시도했지만, <code>325초</code> 시점에 리눅스 시스템 개발 라이브러리가 없다는 링크 오류로 또 한 번 멈췄습니다. 비특권 환경에서 관리자 권한으로 미리 깔아야 하는 패키지 목록이 문서 첫 화면에 빠져 있었기 때문입니다.</li><li><strong>디스크 비용</strong>: 단일 모듈 테스트 빌드만 시도했는데도 빌드 결과 폴더(<code>target</code>)가 <strong><code>7.4GB</code></strong>까지 불어났습니다.</li></ol>
+
+<blockquote><p><strong>에이전트 실행 로그 기준 참고</strong>: 1차 중단은 <code>Rust 1.97.0</code>에서 <code>gpui-macros 0.3.0</code> 관련 <code>E0658</code> 오류, 2차 중단은 <code>571개</code> 크레이트 컴파일 뒤 <code>-lxkbcommon</code> 라이브러리 누락으로 기록되었습니다.</p></blockquote>
+
+<blockquote><p><strong>미확인(Unchecked) 경계</strong>: 시스템 개발 헤더 링크 단계에서 빌드가 완료되지 않았으므로, README가 내세운 <code>75개+ 컴포넌트 · 초당 120 프레임(120 FPS) · 20만 줄 편집기 성능</code>의 실제 측정치는 확인하지 못했습니다.</p></blockquote>
+
+<p><strong>엔지니어링 요약</strong>: <code>GPUI Kit 1.0</code>이 안고 있는 문제는 코드 자체가 거짓이라는 뜻이 아닙니다. 그러나 <code>1.0</code>이라는 안정화 버전을 붙였다면 최소 Rust 버전(<code>rust-version</code>)과 리눅스 필수 개발 패키지 목록을 README 첫 화면과 매니페스트에 명시해 두어야 합니다. 깨끗한 비특권 리눅스 VM에서 두 번 연속 멈췄다는 실측 사실을 근거로 <strong><code>설치·실행 깨짐(Broken in VM)</code></strong>으로 기록했습니다.</p>
+
+<h2>4. 도입을 검토할 때 제가 쓰는 &#x27;오픈소스 10분 샌드박스 점검 체크리스트 4단계&#x27;</h2>
+
+<p>세 저장소를 연달아 점검하고 나니, 별 숫자와 관계없이 도입 검토 단계에서 10분만 투자해 걸러낼 수 있는 패턴이 분명해졌습니다. 저는 이제 새로운 AI 도구나 프레임워크 도입을 검토할 때 아래 4단계 체크리스트를 먼저 확인합니다.</p>
+
+<figure class="protocol-figure" aria-label="오픈소스 도입 전 10분 샌드박스 실증 프로토콜 4단계">
+  <ol class="protocol-ledger">
+    <li class="protocol-row">
+      <span class="protocol-step-num">01 · 2분</span>
+      <div class="protocol-step-body">
+        <strong class="protocol-step-title">무키 · 비특권 첫 실행</strong>
+        <p class="protocol-step-desc">API 키와 <code>sudo</code> 없이 <code>--help</code> 콜드 스타트, 상주 메모리(RSS), 기본 클라우드 엔드포인트와 오류 메시지 품질을 확인합니다.</p>
+      </div>
+    </li>
+    <li class="protocol-row">
+      <span class="protocol-step-num">02 · 2분</span>
+      <div class="protocol-step-body">
+        <strong class="protocol-step-title">전제조건 · 용량 대조</strong>
+        <p class="protocol-step-desc">최소 Rust 버전(MSRV), OS 개발용 헤더 요구사항, 의존성 잠금 파일과 <code>target</code> 디스크 비용을 먼저 읽습니다.</p>
+      </div>
+    </li>
+    <li class="protocol-row">
+      <span class="protocol-step-num">03 · 4분</span>
+      <div class="protocol-step-body">
+        <strong class="protocol-step-title">벤치마크 · 인프라 탐색</strong>
+        <p class="protocol-step-desc">대표 홍보 숫자 옆에 재현 스크립트(<code>bench</code>·<code>eval</code>)가 있는지 찾고, 로컬 자가 호스팅에 붙는 숨은 인프라 비용을 따집니다.</p>
+      </div>
+    </li>
+    <li class="protocol-row">
+      <span class="protocol-step-num">04 · 2분</span>
+      <div class="protocol-step-body">
+        <strong class="protocol-step-title">결함 · 미확인 경계 분리</strong>
+        <p class="protocol-step-desc">코드 결함과 샌드박스 환경 제약을 구분하고, 확인하지 못한 영역은 <strong>미확인(Unchecked)</strong>으로 분리해 개념 검증(PoC) 범위를 정합니다.</p>
+      </div>
+    </li>
+  </ol>
+  <figcaption class="protocol-note">원칙: 실측 수치와 미확인(Unchecked) 경계를 분리해 기록해야 팀의 도입 판단이 흔들리지 않습니다. (총 10분 기준)</figcaption>
+</figure>
+
+<ol><li><strong>API 키와 관리자 권한 없이 <code>--help</code>와 데모부터 실행한다</strong>: 클라우드 로그인이나 <code>sudo apt</code>를 치기 전에 비특권 샌드박스에서 설치 시간, 콜드 스타트, 메모리 사용량(RSS), 오류 메시지 품질을 확인합니다. <code>Grad</code>처럼 <code>6ms</code> 만에 <code>missing --name</code> 안내를 내놓는 도구와, <code>Freefall</code>처럼 리눅스에서 <code>Quartz</code> 모듈이 없다며 종료 코드 <code>2</code>로 멈추거나 잘못된 provider 입력에 Raw <code>ValueError</code> 트레이스백을 뱉는 도구는 이 2분 안에 갈립니다.</li><li><strong>매니페스트의 버전 고정과 빌드 전제조건을 먼저 읽는다</strong>: Python의 <code>uv</code> 잠금 파일이나 Rust의 <code>Cargo.toml</code>(<code>rust-version</code>)에 최소 컴파일러 버전과 OS 시스템 라이브러리 요구사항이 적혀 있는지 봅니다. <code>GPUI Kit 1.0</code>처럼 <code>7.4GB</code>를 쌓은 뒤에야 필수 리눅스 패키지 누락을 알게 되는 시간 낭비를 막을 수 있습니다.</li><li><strong>README의 대표 숫자 옆에 재현 스크립트가 있는지 검색한다</strong>: <code>&quot;#1 대안&quot;</code>, <code>&quot;100~1000배 절감&quot;</code>, <code>&quot;120 FPS&quot;</code> 같은 문구를 만나면 저장소 안에서 <code>bench</code>, <code>eval</code>, <code>datasets</code> 폴더부터 찾습니다. 재현 근거가 <code>0건</code>이라면 그 수치는 성능 보증이 아니라 마케팅 가설로 분류하고, 로컬 자가 호스팅에 <code>Docker + Postgres·S3·Valkey</code> 같은 숨은 인프라 비용이 붙는지 함께 따집니다.</li><li><strong>코드 결함과 환경 제약, 그리고 <code>미확인(Unchecked)</code> 경계를 표로 분리해 남긴다</strong>: 검증 환경에서 못 돌려 본 기능(GPU 학습 속도, macOS 전용 UI, 링크 실패로 못 측정한 FPS)을 &quot;안 된다&quot;고 적으면 동료의 판단을 흐립니다. 관측된 사실과 확인하지 못한 경계를 정확히 나누어 적어 두어야 다음 단계 개념 검증(PoC)에 얼마만큼의 시간과 권한을 투입할지 깔끔하게 결정할 수 있습니다.</li></ol>
+
+<p>GitHub 별 개수는 &quot;관심이 몰렸다&quot;는 신호일 뿐, 내 리눅스 서버와 팀 워크플로에서 당장 매끄럽게 돌아간다는 보증서가 아닙니다. 10분짜리 격리 가상머신 실측 한 번이 며칠짜리 기술 부채를 줄여 줍니다.</p>
+        <footer class="post-end-meta">
+          <ul class="tag-row" aria-label="글 태그"><li class="tag-text">#OpenSource</li><li class="tag-text">#CloudVM</li><li class="tag-text">#Python</li><li class="tag-text">#FieldAudit</li><li class="tag-text">#Reproducibility</li></ul>
+          <div class="post-bottom-share">
+          <span class="post-bottom-share-label">실증 데이터가 유용했다면 동료나 LinkedIn에 공유해 주세요.</span>
+          <div class="post-utility-actions">
+            <a class="post-utility-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjhjoondev.github.io%2Fposts%2F2026-12-16-cloud-vm-open-source-audit-freefall-grad-gpui-kit%2F" target="_blank" rel="noopener noreferrer">LinkedIn 공유 ↗</a>
+            <button type="button" class="post-utility-btn btn-copy-link" data-copy-url="https://jhjoondev.github.io/posts/2026-12-16-cloud-vm-open-source-audit-freefall-grad-gpui-kit/" data-default-label="링크 복사">링크 복사</button>
+          </div>
+        </div>
+        </footer>
+        <aside class="author-card" aria-label="저자 소개">
+          <span class="author-name">JHJoon · Pharma QA → Chemoinformatics &amp; AI Agent Builder</span>
+          <p class="author-bio">제약 분석·품질보증(QA) 실무 4년 뒤 소프트웨어·AI로 영역을 넓혔습니다. 집의 32GB 데스크탑 홈서버(RTX 2060 6GB)에서 로컬 AI 에이전트 팀과 함께 제약 데이터·화학정보학 도구와 직접 만져 볼 수 있는 웹 장난감을 만들고 검증 게이트로 확인하며 기록합니다.</p>
+        </aside>
+        <p class="back-home-link"><a href="../../index.html">← 전체 글 목록으로 돌아가기</a></p>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© 2026 JHJoon · Zero-CDN Static Playable Tech Blog</span>
+      <div class="footer-links">
+        <a href="../../arcade/index.html">장난감 오락실</a>
+        <a href="../../museum/index.html">분자 박물관</a>
+        <a href="../../rss.xml">RSS</a>
+        <a href="https://github.com/JHJoonDev" target="_blank" rel="noopener noreferrer">GitHub</a>
+        
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

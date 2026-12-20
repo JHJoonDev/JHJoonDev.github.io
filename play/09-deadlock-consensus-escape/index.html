@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>데드락·합의 탈출</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<meta name="claude:search" content="분산 락, 펜싱 토큰, 데드락, 재시도 폭주, 스플릿 브레인, 고아 락, 서킷 브레이커, 시계 역행, 독성 메시지, 배압 장애를 다루는 10단계 한국어 시스템 엔지니어링 퍼즐 게임입니다. 플레이어는 설정 스위치와 슬라이더를 조정해 시드 고정 이산 사건 시뮬레이션을 돌리고, 캔버스 위로 오가는 메시지 패킷을 보며 데이터 손상 없이 사고를 진압합니다. 흑백 개발자 콘솔 화면에 강조색 하나를 쓰며 라이트와 다크 테마를 지원합니다.">
+<style>
+:root {
+color-scheme: light;
+--bg: #f4f4f2;
+--panel: #ffffff;
+--panel-2: #ebebe8;
+--ink: #161616;
+--muted: #52524f;
+--line: #c9c9c4;
+--accent: #00695c;
+--accent-ink: #ffffff;
+--danger: #b3261e;
+--warn: #8a5300;
+--canvas: #fbfbfa;
+--pk: #3d3d3a;
+--focus: #00695c;
+--mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+--sans: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+:root[data-theme="dark"] {
+color-scheme: dark;
+--bg: #0f1110;
+--panel: #171a19;
+--panel-2: #212524;
+--ink: #ececea;
+--muted: #a9aca9;
+--line: #3a3f3d;
+--accent: #5fd3bd;
+--accent-ink: #06231e;
+--danger: #ff8a80;
+--warn: #ffc069;
+--canvas: #121514;
+--pk: #c8cbc8;
+--focus: #5fd3bd;
+}
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme="light"]) {
+color-scheme: dark;
+--bg: #0f1110;
+--panel: #171a19;
+--panel-2: #212524;
+--ink: #ececea;
+--muted: #a9aca9;
+--line: #3a3f3d;
+--accent: #5fd3bd;
+--accent-ink: #06231e;
+--danger: #ff8a80;
+--warn: #ffc069;
+--canvas: #121514;
+--pk: #c8cbc8;
+--focus: #5fd3bd;
+}
+}
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); overflow-x: clip; }
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+code, .mono { font-family: var(--mono); }
+button, select, input, .chip, .stage-btn {
+min-height: 44px;
+min-width: 44px;
+font: inherit;
+}
+button, .chip {
+border: 1px solid var(--line);
+background: var(--panel);
+color: var(--ink);
+border-radius: 8px;
+padding: 0 14px;
+cursor: pointer;
+}
+button:hover { border-color: var(--ink); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+select, input[type="number"] {
+border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); padding: 0 10px; font-size: 16px;
+}
+input[type="range"] { width: 100%; accent-color: var(--accent); background: transparent; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.top {
+display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+padding: 14px clamp(12px, 3vw, 28px); border-bottom: 1px solid var(--line); background: var(--panel);
+}
+.top h1 { font-size: clamp(20px, 2.4vw, 28px); font-family: var(--mono); letter-spacing: -0.02em; }
+.top p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.top .grow { flex: 1 1 260px; }
+.shell {
+display: grid;
+grid-template-columns: 250px minmax(0, 1fr) 340px;
+gap: 16px;
+max-width: 1600px;
+margin: 0 auto;
+padding: 16px clamp(12px, 2vw, 24px) 40px;
+}
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.stages { display: flex; flex-direction: column; gap: 6px; }
+.stage-btn {
+display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 8px; text-align: left;
+padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer;
+}
+.stage-btn .no { font-family: var(--mono); font-weight: 700; color: var(--muted); }
+.stage-btn .nm { font-size: 14px; line-height: 1.3; }
+.stage-btn .ok { font-family: var(--mono); font-size: 13px; color: var(--accent); font-weight: 700; }
+.stage-btn[aria-current="true"] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); background: var(--panel-2); }
+.mission h2 { font-size: clamp(18px, 1.8vw, 24px); }
+.mission .brief { margin: 8px 0 0; color: var(--ink); max-width: 72ch; }
+.tag { display: inline-block; font-family: var(--mono); font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.stagecard { margin-top: 12px; padding: 0; overflow: hidden; }
+.canvas-wrap { position: relative; background: var(--canvas); }
+canvas#topo { display: block; width: 100%; }
+.playbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
+.playbar .time { font-family: var(--mono); font-size: 14px; color: var(--muted); min-width: 120px; }
+.playbar .scrub { flex: 1 1 200px; display: flex; align-items: center; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0 12px 12px; font-size: 13px; color: var(--muted); font-family: var(--mono); }
+.controls h3, .results h3 { font-size: 15px; font-family: var(--mono); margin-bottom: 8px; }
+.knob { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.knob:last-of-type { border-bottom: 0; }
+.knob label, .knob .lbl { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.knob .val { font-family: var(--mono); color: var(--muted); }
+.knob select { width: 100%; margin-top: 6px; }
+.toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+.toggle .state { font-family: var(--mono); font-size: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.row > * { flex: 1 1 auto; }
+.seed { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; align-items: end; }
+.seed label { font-size: 14px; display: grid; gap: 4px; }
+.hint { margin-top: 10px; font-size: 14px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; }
+.verdict { font-family: var(--mono); font-weight: 700; font-size: 18px; margin: 4px 0 8px; }
+.verdict.win { color: var(--accent); }
+.verdict.lose { color: var(--danger); }
+.checks { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.checks li { display: grid; grid-template-columns: 22px 1fr auto; gap: 6px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+.checks .v { font-family: var(--mono); color: var(--muted); }
+.checks .y { color: var(--accent); font-weight: 700; }
+.checks .n { color: var(--danger); font-weight: 700; }
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; margin-top: 10px; font-family: var(--mono); font-size: 13px; }
+.metrics div { display: flex; justify-content: space-between; gap: 6px; border-bottom: 1px solid var(--panel-2); }
+.metrics span:first-child { color: var(--muted); overflow-wrap: anywhere; }
+.log { margin-top: 12px; max-height: 260px; overflow: auto; font-family: var(--mono); font-size: 13px; background: var(--panel-2); border-radius: 8px; padding: 8px; }
+.log div { padding: 2px 0; overflow-wrap: anywhere; }
+.log .c { color: var(--danger); font-weight: 700; }
+.log .a { color: var(--accent); }
+.lesson { margin-top: 10px; font-size: 14px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 1279px) {
+.shell { grid-template-columns: minmax(0, 1fr) 320px; }
+.side { grid-column: 1 / -1; }
+.stages { flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+.stage-btn { flex: 0 0 auto; scroll-snap-align: start; grid-template-columns: auto auto auto; }
+.stage-btn .nm { white-space: nowrap; }
+}
+@media (max-width: 760px) {
+.shell { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px 12px 32px; }
+.metrics { grid-template-columns: minmax(0, 1fr); }
+.playbar .time { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+* { scroll-behavior: auto !important; transition: none !important; }
+}
+.embed-open {
+display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+border: 1px solid var(--line); border-radius: 8px; color: var(--accent); background: var(--panel);
+font-weight: 700; text-decoration: none;
+}
+[hidden] { display: none !important; }
+.embed-open:hover { border-color: var(--ink); }
+.viewsw { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+.embed .knob button:disabled, .embed .knob select:disabled, .embed .knob input:disabled { cursor: default; opacity: 1; }
+.embed .knob select:disabled { color: var(--ink); }
+.embed .knob input[type="range"]:disabled { filter: saturate(0.6); }
+body, .panel, .knob, .card, .metrics, .lesson, button, p, h1, h2, h3 {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="grow">
+    <h1>09 · 데드락·합의 탈출</h1>
+    <p>분산 리스 락 · 스플릿 브레인 · 재시도 폭주 사고 구조 시뮬레이터</p>
+  </div>
+  <a class="embed-open" id="embedOpen" href="index.html" target="_blank" rel="noopener" hidden>전체 실험실 열기 ↗</a>
+  <button id="themeBtn" type="button" aria-label="라이트/다크 테마 전환">테마: 자동</button>
+</header>
+
+<main class="shell">
+  <nav class="side panel" aria-label="스테이지 목록">
+    <h3 class="sr">스테이지</h3>
+    <div class="stages" id="stages"></div>
+  </nav>
+
+  <section class="work" aria-labelledby="stageTitle">
+    <div class="mission panel">
+      <span class="tag" id="stageTag">STAGE 01</span>
+      <h2 id="stageTitle">스테이지</h2>
+      <p class="brief" id="stageBrief"></p>
+    </div>
+    <div class="panel stagecard">
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="topo" role="img" aria-label="클러스터 토폴로지와 메시지 흐름"></canvas>
+      </div>
+      <div class="playbar">
+        <button id="playBtn" type="button" class="primary">▶ 재생</button>
+        <button id="restartBtn" type="button" aria-label="처음부터">⟲</button>
+        <select id="speedSel" aria-label="재생 속도">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+          <option value="4">4×</option>
+        </select>
+        <div class="scrub"><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="시뮬레이션 시각"></div>
+        <span class="time" id="timeLbl">t=0ms</span>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span>● 메시지</span><span style="color:var(--accent)">● 원장 쓰기</span><span style="color:var(--danger)">✕ 유실/거부</span><span>◌ 점선 = GC 정지</span><span>CORRUPT = 데이터 손상</span>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side-r">
+    <div class="panel controls">
+      <h3 id="knobsTitle">구성 (설정을 바꿔 사고를 진압하세요)</h3>
+      <div class="viewsw" id="viewSw" role="group" aria-label="보기 구성" hidden>
+        <button type="button" data-view="incident" aria-pressed="true">사고 구성</button>
+        <button type="button" data-view="rescue" aria-pressed="false">모범 구성</button>
+      </div>
+      <div id="knobs"></div>
+      <div class="seed" id="seedRow">
+        <label for="seedIn">시드 (xoshiro128**)<input id="seedIn" type="number" min="1" max="4294967295" value="1" inputmode="numeric"></label>
+        <button id="seedBtn" type="button">무작위</button>
+      </div>
+      <div class="row" id="actionRow">
+        <button id="runBtn" type="button" class="primary">▶ 시뮬레이션 실행</button>
+        <button id="resetBtn" type="button">사고 구성으로</button>
+        <button id="hintBtn" type="button" aria-expanded="false" aria-controls="hint">힌트</button>
+      </div>
+      <p class="hint" id="hint" hidden></p>
+    </div>
+    <div class="panel results" style="margin-top:16px" aria-live="polite">
+      <h3>결과</h3>
+      <div class="verdict" id="verdict">실행 대기</div>
+      <ul class="checks" id="checks"></ul>
+      <div class="metrics" id="metrics"></div>
+      <p class="lesson" id="lesson" hidden></p>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h3 style="font-size:15px;font-family:var(--mono)">이벤트 로그</h3>
+      <div class="log" id="log" aria-live="off"></div>
+    </div>
+  </aside>
+</main>
+
+<script>
+(function (root, factory) {
+var api = factory();
+if (typeof module === 'object' && module.exports) module.exports = api;
+else root.SimEngine = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+'use strict';
+function rotl(x, k) { return ((x << k) | (x >>> (32 - k))) >>> 0; }
+function splitmix32(seed) {
+var a = seed >>> 0;
+return function () {
+a = (a + 0x9e3779b9) | 0;
+var t = a ^ (a >>> 16);
+t = Math.imul(t, 0x21f0aaad);
+t = t ^ (t >>> 15);
+t = Math.imul(t, 0x735a2d97);
+return (t ^ (t >>> 15)) >>> 0;
+};
+}
+function Rng(seed) {
+var sm = splitmix32(seed);
+this.s = new Uint32Array([sm(), sm(), sm(), sm()]);
+if ((this.s[0] | this.s[1] | this.s[2] | this.s[3]) === 0) this.s[0] = 1;
+}
+Rng.prototype.u32 = function () {
+var s = this.s;
+var r = Math.imul(rotl(Math.imul(s[1], 5) >>> 0, 7), 9) >>> 0;
+var t = (s[1] << 9) >>> 0;
+s[2] ^= s[0]; s[3] ^= s[1]; s[1] ^= s[2]; s[0] ^= s[3];
+s[2] ^= t; s[3] = rotl(s[3], 11);
+return r;
+};
+Rng.prototype.next = function () { return this.u32() / 4294967296; };
+Rng.prototype.range = function (a, b) { return a + (b - a) * this.next(); };
+Rng.prototype.int = function (a, b) { return a + Math.floor(this.next() * (b - a + 1)); };
+Rng.prototype.pick = function (arr) { return arr[Math.floor(this.next() * arr.length)]; };
+Rng.prototype.shuffle = function (arr) {
+for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(this.next() * (i + 1)); var x = arr[i]; arr[i] = arr[j]; arr[j] = x; }
+return arr;
+};
+function EventHeap() { this.a = []; }
+function less(x, y) { return x.t < y.t || (x.t === y.t && x.s < y.s); }
+EventHeap.prototype.push = function (e) {
+var a = this.a; a.push(e); var i = a.length - 1;
+while (i > 0) { var p = (i - 1) >> 1; if (less(a[p], a[i])) break; var tmp = a[p]; a[p] = a[i]; a[i] = tmp; i = p; }
+};
+EventHeap.prototype.pop = function () {
+var a = this.a, top = a[0], last = a.pop();
+if (a.length) {
+a[0] = last; var i = 0, n = a.length;
+for (;;) {
+var l = 2 * i + 1, r = l + 1, m = i;
+if (l < n && less(a[l], a[m])) m = l;
+if (r < n && less(a[r], a[m])) m = r;
+if (m === i) break;
+var tmp = a[m]; a[m] = a[i]; a[i] = tmp; i = m;
+}
+}
+return top;
+};
+var NODE_IDS = ['C1', 'C2', 'L', 'W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'];
+var NODE_INDEX = {};
+NODE_IDS.forEach(function (id, i) { NODE_INDEX[id] = i; });
+var KINDS = ['req', 'ack', 'nack', 'grant', 'busy', 'write', 'hb', 'vote', 'app', 'abort', 'msg', 'err', 'rel'];
+var KIND_INDEX = {};
+KINDS.forEach(function (k, i) { KIND_INDEX[k] = i; });
+function Sim(seed, opt) {
+opt = opt || {};
+this.seed = seed >>> 0;
+this.rng = new Rng(this.seed);
+this.t = 0;
+this.heap = new EventHeap();
+this.seq = 0;
+this.events = 0;
+this.maxEvents = opt.maxEvents || 300000;
+this.horizon = opt.horizon || 20000;
+this.hang = false;
+this.record = opt.record !== false;
+this.maxPk = opt.maxPackets || 6000;
+this.hash = 2166136261 >>> 0;
+this.lat = { base: 20, jitter: 30 };
+this.cut = null;
+this.nodes = {};
+var self = this;
+NODE_IDS.forEach(function (id) {
+self.nodes[id] = {
+id: id, up: true, pausedUntil: 0, skew: 0, drift: 1,
+mono0: Math.floor(self.rng.next() * 1e6)
+};
+});
+this.trace = { pk: [], mk: [], sr: {}, pkOverflow: 0 };
+this.corruptions = [];
+this.counters = {};
+}
+Sim.prototype.schedule = function (t, fn) {
+if (!(t >= this.t)) t = this.t; // also neutralises NaN times
+this.heap.push({ t: t, s: this.seq++, fn: fn });
+};
+Sim.prototype.after = function (dt, fn) { this.schedule(this.t + dt, fn); };
+Sim.prototype.onNode = function (id, dt, fn) {
+var n = this.nodes[id], self = this;
+var fire = function () {
+if (!n.up) return;
+if (n.pausedUntil > self.t) { self.schedule(n.pausedUntil, fire); return; }
+fn();
+};
+this.after(dt, fire);
+};
+Sim.prototype.every = function (id, dt, fn) {
+var self = this;
+var loop = function () { if (fn() !== false) self.onNode(id, dt, loop); };
+this.onNode(id, dt, loop);
+};
+Sim.prototype.latency = function () { return this.lat.base + this.rng.next() * this.lat.jitter; };
+Sim.prototype.reachable = function (a, b) { return !(this.cut && this.cut(a, b)); };
+Sim.prototype.wall = function (id) { return this.t + this.nodes[id].skew; };
+Sim.prototype.mono = function (id) { var n = this.nodes[id]; return n.mono0 + this.t * n.drift; };
+Sim.prototype.pause = function (id, ms, why) {
+var n = this.nodes[id];
+n.pausedUntil = Math.max(n.pausedUntil, this.t + ms);
+this.mark('pause', id + ' ' + (why || 'GC') + ' ' + Math.round(ms) + 'ms', [id], ms);
+};
+Sim.prototype.crash = function (id, why) {
+this.nodes[id].up = false;
+this.mark('crash', id + ' ' + (why || 'crash'), [id]);
+};
+Sim.prototype.restart = function (id) {
+this.nodes[id].up = true;
+this.mark('restart', id + ' restart', [id]);
+};
+Sim.prototype.send = function (a, b, kind, label, onRecv) {
+var t0 = this.t, d = this.latency();
+var ok = this.reachable(a, b) && this.nodes[b].up;
+if (this.record) {
+if (this.trace.pk.length < this.maxPk) {
+this.trace.pk.push([NODE_INDEX[a], NODE_INDEX[b], t0, t0 + d, KIND_INDEX[kind] | 0, label || kind, ok ? 0 : 1]);
+} else this.trace.pkOverflow++;
+}
+if (ok && onRecv) this.onNode(b, d, onRecv);
+else if (!ok) this.count('dropped');
+return ok;
+};
+Sim.prototype.mark = function (type, text, nodes, dur) {
+if (!this.record) return;
+this.trace.mk.push({ t: this.t, type: type, text: text, nodes: nodes || [], dur: dur || 0 });
+};
+Sim.prototype.series = function (name, v) {
+if (!this.record) return;
+var s = this.trace.sr[name] || (this.trace.sr[name] = []);
+var last = s[s.length - 1];
+if (last && this.t - last[0] < 40) { last[1] = Math.max(last[1], v); return; }
+s.push([this.t, v]);
+};
+Sim.prototype.count = function (name, n) { this.counters[name] = (this.counters[name] || 0) + (n === undefined ? 1 : n); };
+Sim.prototype.corrupt = function (kind, detail, nodes) {
+this.corruptions.push({ t: this.t, kind: kind, detail: detail });
+this.mark('corrupt', kind + ': ' + detail, nodes || []);
+};
+Sim.prototype.run = function () {
+var heap = this.heap;
+while (heap.a.length) {
+var e = heap.pop();
+if (e.t > this.horizon) { this.t = this.horizon; break; }
+this.t = e.t;
+this.hash = Math.imul(this.hash ^ ((e.t * 64) | 0), 16777619) >>> 0;
+if (++this.events > this.maxEvents) { this.hang = true; break; }
+e.fn();
+}
+return this;
+};
+function retryDelay(policy, attempt, rng) {
+var d = policy.mode === 'exp' ? Math.min(policy.cap || 30000, policy.base * Math.pow(2, attempt)) : policy.base;
+if (policy.jitter === 'full') d = rng.next() * d;
+return d;
+}
+function TokenBucket(sim, cap, perSec, initial) {
+this.sim = sim; this.cap = cap; this.rate = perSec; this.tokens = initial === undefined ? cap : initial; this.last = sim.t;
+}
+TokenBucket.prototype.refill = function () {
+var now = this.sim.t;
+this.tokens = Math.min(this.cap, this.tokens + (now - this.last) * this.rate / 1000);
+this.last = now;
+};
+TokenBucket.prototype.setRate = function (r) { this.refill(); this.rate = r; };
+TokenBucket.prototype.drain = function () { this.refill(); this.tokens = 0; };
+TokenBucket.prototype.take = function () { this.refill(); if (this.tokens >= 1) { this.tokens -= 1; return true; } return false; };
+TokenBucket.prototype.eta = function () { this.refill(); if (this.tokens >= 1) return 0; return this.rate > 0 ? (1 - this.tokens) * 1000 / this.rate : Infinity; };
+function CircuitBreaker(sim, o) {
+this.sim = sim; this.threshold = o.threshold; this.cooldown = o.cooldown; this.halfOpen = !!o.halfOpen;
+this.state = 'closed'; this.fails = 0; this.openedAt = 0; this.probe = false; this.opens = 0;
+}
+CircuitBreaker.prototype.allow = function () {
+if (this.state === 'closed') return true;
+if (this.state === 'open') {
+if (this.halfOpen && this.sim.t - this.openedAt >= this.cooldown) {
+this.state = 'half'; this.probe = false; this.sim.mark('breaker', 'breaker HALF-OPEN', ['C1']);
+} else return false;
+}
+if (!this.probe) { this.probe = true; return true; }
+return false;
+};
+CircuitBreaker.prototype.success = function () {
+if (this.state === 'half') { this.state = 'closed'; this.sim.mark('breaker', 'breaker CLOSED', ['C1']); }
+this.fails = 0;
+};
+CircuitBreaker.prototype.failure = function () {
+if (this.state === 'half') { this.state = 'open'; this.openedAt = this.sim.t; this.sim.mark('breaker', 'probe failed: OPEN', ['C1']); return; }
+if (this.state === 'closed' && ++this.fails >= this.threshold) {
+this.state = 'open'; this.openedAt = this.sim.t; this.opens++; this.sim.mark('breaker', 'breaker OPEN', ['C1']);
+}
+};
+function tarjanSCC(graph) {
+var index = 0, stack = [], on = {}, idx = {}, low = {}, out = [];
+function strong(v) {
+idx[v] = low[v] = index++; stack.push(v); on[v] = true;
+(graph[v] || []).forEach(function (w) {
+if (idx[w] === undefined) { strong(w); low[v] = Math.min(low[v], low[w]); }
+else if (on[w]) low[v] = Math.min(low[v], idx[w]);
+});
+if (low[v] === idx[v]) {
+var comp = [], w;
+do { w = stack.pop(); on[w] = false; comp.push(w); } while (w !== v);
+out.push(comp);
+}
+}
+Object.keys(graph).sort().forEach(function (v) { if (idx[v] === undefined) strong(v); });
+return out;
+}
+function LeaseTable(sim) { this.sim = sim; this.m = {}; this.ep = {}; }
+LeaseTable.prototype.holder = function (key) {
+var l = this.m[key];
+return l && this.sim.t < l.exp ? l : null;
+};
+LeaseTable.prototype.acquire = function (key, who, ttl) {
+var cur = this.holder(key);
+if (cur && cur.who !== who) return null;
+if (this.m[key] && !cur) this.sim.mark('expire', key + ' lease expired (' + this.m[key].who + ')', [this.m[key].who]);
+var e = (this.ep[key] || 0) + 1; this.ep[key] = e;
+var l = { who: who, epoch: e, exp: this.sim.t + ttl, ttl: ttl, at: this.sim.t, expWall: this.sim.wall('C1') + ttl };
+this.m[key] = l;
+return l;
+};
+LeaseTable.prototype.force = function (key, who, ttl) {
+var e = (this.ep[key] || 0) + 1; this.ep[key] = e;
+var l = { who: who, epoch: e, exp: this.sim.t + ttl, ttl: ttl, at: this.sim.t, expWall: this.sim.wall('C1') + ttl };
+this.m[key] = l; return l;
+};
+LeaseTable.prototype.release = function (key, who, epoch) {
+var l = this.m[key];
+if (l && l.who === who && l.epoch === epoch) delete this.m[key];
+};
+LeaseTable.prototype.latest = function (key) { return this.ep[key] || 0; };
+function Ledger(sim, o) {
+o = o || {};
+this.sim = sim; this.fencing = !!o.fencing; this.idem = !!o.idem;
+this.kv = {}; this.maxTok = {}; this.seen = {}; this.applied = 0; this.fenced = 0; this.deduped = 0;
+}
+Ledger.prototype.fence = function (key, tok) { if (tok > (this.maxTok[key] || 0)) this.maxTok[key] = tok; };
+Ledger.prototype.read = function (key) { var c = this.kv[key]; return c ? { val: c.val, ver: c.ver } : { val: 0, ver: 0 }; };
+Ledger.prototype.write = function (w) {
+var sim = this.sim, key = w.key;
+var hasTok = typeof w.tok === 'number';
+var maxT = this.maxTok[key] || 0;
+if (hasTok && this.fencing && w.tok < maxT) {
+this.fenced++; sim.count('fenced');
+sim.mark('fenced', key + ' fenced e' + w.tok + '<e' + maxT + ' (' + w.by + ')', [w.by, 'L']);
+return 'fenced';
+}
+if (w.rid !== undefined && this.seen[w.rid]) {
+if (this.idem) { this.deduped++; sim.count('deduped'); return 'dup'; }
+sim.corrupt('duplicate-apply', String(w.rid) + ' applied twice', [w.by, 'L']);
+}
+if (w.rid !== undefined) this.seen[w.rid] = 1;
+if (hasTok && w.tok < maxT) sim.corrupt('stale-overwrite', key + ' e' + w.tok + ' overwrote e' + maxT + ' (' + w.by + ')', [w.by, 'L']);
+var cur = this.kv[key];
+if (typeof w.readVer === 'number' && cur && cur.ver !== w.readVer) sim.corrupt('lost-update', key + ' read v' + w.readVer + ' but v' + cur.ver + ' (' + w.by + ')', [w.by, 'L']);
+if (hasTok && w.tok > maxT) this.maxTok[key] = w.tok;
+this.kv[key] = { val: w.val, ver: (cur ? cur.ver : 0) + 1, by: w.by };
+this.applied++;
+return 'ok';
+};
+function Quorum(sim, o) {
+this.sim = sim; this.q = o.q; this.voters = o.voters; this.coords = o.coords;
+this.electionTimeout = o.electionTimeout || 600; this.hbEvery = o.hb || 150;
+this.commitTimeout = o.commitTimeout || 400;
+this.st = {}; this.logLen = {}; this.commitLog = {}; this.commits = 0; this.onCommit = o.onCommit || null;
+var self = this;
+this.vterm = {};
+this.voters.forEach(function (v) { self.logLen[v] = 0; self.vterm[v] = 1; });
+this.coords.forEach(function (c, i) { self.st[c] = { leader: i === 0, term: 1, lastHb: 0 }; });
+this.maxTerm = 1; this.svc = o.svc || 0; this.busy = {}; this.peakWait = 0; this.clientTimeout = o.clientTimeout || 900;
+}
+Quorum.prototype.start = function () {
+var self = this, sim = this.sim;
+this.coords.forEach(function (c) {
+sim.every(c, self.hbEvery, function () {
+var s = self.st[c];
+if (s.leader) {
+self.voters.forEach(function (v) {
+if (v === c) return;
+var term = s.term, len = self.logLen[c];
+sim.send(c, v, 'hb', 'hb t' + term, function () {
+if (term > self.vterm[v]) self.vterm[v] = term;
+var o = self.st[v];
+if (o) {
+if (term >= o.term) {
+if (o.leader && term > o.term) { o.leader = false; sim.mark('stepdown', v + ' steps down (t' + o.term + '<t' + term + ')', [v]); }
+if (!o.leader) { o.term = term; o.lastHb = sim.t; self.logLen[v] = Math.max(self.logLen[v], len); }
+}
+}
+});
+});
+} else if (sim.t - s.lastHb > self.electionTimeout) {
+var reach = self.voters.filter(function (v) { return v === c || sim.reachable(c, v); });
+reach.forEach(function (v) { if (v !== c) sim.send(c, v, 'vote', 'vote?'); });
+if (reach.length >= self.q) {
+s.leader = true; s.term = ++self.maxTerm; s.lastHb = sim.t;
+var m = 0; reach.forEach(function (v) { m = Math.max(m, self.logLen[v]); self.vterm[v] = Math.max(self.vterm[v], s.term); });
+self.logLen[c] = m;
+sim.mark('elect', c + ' leader t' + s.term + ' (' + reach.length + '/' + self.voters.length + ')', [c]);
+} else { s.lastHb = sim.t - self.electionTimeout + 300; }
+}
+});
+});
+};
+Quorum.prototype.leaderReachableFrom = function (from) {
+var best = null, self = this;
+this.coords.forEach(function (c) {
+var s = self.st[c];
+if (s.leader && self.sim.reachable(from, c) && (!best || s.term > self.st[best].term)) best = c;
+});
+if (best) return best;
+var any = null;
+this.coords.forEach(function (c) { if (!any && self.sim.reachable(from, c)) any = c; });
+return any;
+};
+Quorum.prototype.submit = function (from, entry, cb) {
+var self = this, sim = this.sim, c = this.leaderReachableFrom(from);
+var fin = false;
+var finish = function (ok, idx, co) { if (fin) return; fin = true; cb(ok, idx, co); };
+if (!c) { sim.onNode(from, 50, function () { finish(false); }); return; }
+sim.onNode(from, this.clientTimeout || 900, function () { finish(false); });
+var replied = false;
+var reply = function (ok, idx) { if (replied) return; replied = true; sim.send(c, from, ok ? 'ack' : 'nack', ok ? 'commit #' + idx : 'no quorum', function () { finish(ok, idx, c); }); };
+sim.send(from, c, 'req', entry.label || 'write', function () {
+if (self.svc) {
+var st = Math.max(sim.t, self.busy[c] || 0); self.busy[c] = st + self.svc;
+self.peakWait = Math.max(self.peakWait, st - sim.t);
+sim.onNode(c, st + self.svc - sim.t, handle);
+} else handle();
+});
+function handle() {
+var s = self.st[c];
+if (!s.leader) { reply(false); return; }
+var idx = ++self.logLen[c], acks = 1, done = false, term = s.term;
+var tryCommit = function () {
+if (done || acks < self.q) return;
+done = true;
+var prev = self.commitLog[idx];
+if (prev !== undefined && prev !== entry.id) sim.corrupt('split-brain', 'index #' + idx + ' committed twice (' + prev + ' vs ' + entry.id + ')', [c]);
+self.commitLog[idx] = entry.id; self.commits++;
+sim.count('commits');
+if (self.onCommit) self.onCommit(entry, idx, c);
+reply(true, idx);
+};
+tryCommit();
+self.voters.forEach(function (v) {
+if (v === c || done) return;
+sim.send(c, v, 'app', '#' + idx + ' t' + term, function () {
+if (term < self.vterm[v]) {
+sim.send(v, c, 'nack', 'stale t' + term, function () {
+if (s.leader && s.term < self.vterm[v]) { s.leader = false; s.term = self.vterm[v]; sim.mark('stepdown', c + ' steps down (stale term)', [c]); }
+});
+return;
+}
+self.vterm[v] = Math.max(self.vterm[v], term);
+self.logLen[v] = Math.max(self.logLen[v], idx);
+sim.send(v, c, 'ack', 'ok #' + idx, function () { acks++; tryCommit(); });
+});
+});
+sim.onNode(c, self.commitTimeout, function () { if (!done) { done = true; reply(false); } });
+}
+};
+function finiteDeep(v) {
+if (typeof v === 'number') return isFinite(v);
+if (v && typeof v === 'object') { for (var k in v) if (!finiteDeep(v[k])) return false; }
+return true;
+}
+function runIncident(stage, cfg, seed, opt) {
+opt = opt || {};
+var sim = new Sim(seed, { horizon: stage.horizon, record: opt.record !== false, maxEvents: stage.maxEvents });
+var api = { Rng: Rng, Ledger: Ledger, LeaseTable: LeaseTable, TokenBucket: TokenBucket, CircuitBreaker: CircuitBreaker, Quorum: Quorum, retryDelay: retryDelay, tarjanSCC: tarjanSCC };
+var ctx = stage.setup(sim, cfg, api);
+sim.run();
+var metrics = ctx.collect();
+var checks = stage.checks(metrics, cfg);
+var finite = finiteDeep(metrics);
+var corrupted = sim.corruptions.length > 0;
+var allOk = checks.every(function (c) { return c.ok; });
+return {
+stage: stage.id, seed: seed >>> 0, cfg: cfg, metrics: metrics, checks: checks,
+corrupted: corrupted, corruptions: sim.corruptions, hang: sim.hang, finite: finite,
+win: !corrupted && !sim.hang && finite && allOk,
+events: sim.events, endT: sim.t, hash: sim.hash, trace: sim.trace, counters: sim.counters
+};
+}
+return {
+Rng: Rng, Sim: Sim, EventHeap: EventHeap, NODE_IDS: NODE_IDS, NODE_INDEX: NODE_INDEX, KINDS: KINDS,
+retryDelay: retryDelay, TokenBucket: TokenBucket, CircuitBreaker: CircuitBreaker, tarjanSCC: tarjanSCC,
+LeaseTable: LeaseTable, Ledger: Ledger, Quorum: Quorum, runIncident: runIncident, finiteDeep: finiteDeep
+};
+});
+</script>
+<script>
+(function (root, factory) {
+var api = factory();
+if (typeof module === 'object' && module.exports) module.exports = api;
+else root.Incidents = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+'use strict';
+var WORKERS = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'];
+function chk(label, ok, value, target) { return { label: label, ok: !!ok, value: value, target: target }; }
+function r0(x) { return Math.round(x); }
+function pct(x) { return Math.round(x * 1000) / 10; }
+function makePartition(sim, clients, minorityClientCount, startRange, durRange) {
+var minorityCoord = sim.rng.next() < 0.5 ? 'C1' : 'C2';
+var minorityWitness = sim.rng.pick(['W6', 'W7', 'W8']);
+var cs = sim.rng.shuffle(clients.slice());
+var minority = [minorityCoord, minorityWitness].concat(cs.slice(0, minorityClientCount));
+var side = {}; minority.forEach(function (n) { side[n] = 1; });
+var start = sim.rng.range(startRange[0], startRange[1]);
+var end = start + sim.rng.range(durRange[0], durRange[1]);
+sim.after(start, function () {
+sim.cut = function (a, b) { return a !== 'L' && b !== 'L' && !!side[a] !== !!side[b]; };
+sim.mark('partition', 'PARTITION {' + minority.join(',') + '} | {rest}', minority, end - start);
+});
+sim.after(end, function () { sim.cut = null; sim.mark('heal', 'partition healed', []); });
+return { start: start, end: end, minority: minority, side: side };
+}
+var STAGES = [
+{
+id: 1, code: '01', short: '좀비 워커 펜싱',
+title: '좀비 워커의 만료된 리스(Stale Lease) 덮어쓰기 — 단조 증가 펜싱 토큰(Fencing Token) 활성화',
+brief: 'W1이 K0 리스를 받은 직후 GC로 1.8~2.6초 멈춥니다. TTL이 지나 W2가 새 epoch로 기록한 뒤, 깨어난 W1이 옛 epoch로 그 값을 덮어씁니다. 같은 시각 W5는 리스를 쥔 채 죽습니다.',
+hint: '원장(L)이 이미 본 epoch보다 낮은 토큰을 거부하게 하세요. TTL만 늘리면 죽은 W5의 리스가 너무 오래 묶입니다.',
+lesson: '리스는 시간이 지나면 끝나지만, 멈췄던 프로세스는 그걸 모릅니다. 저장소가 펜싱 토큰으로 최종 판정해야 안전합니다.',
+knobs: [
+{ id: 'fencing', type: 'toggle', label: '펜싱 토큰 검사 (원장)' },
+{ id: 'ttl', type: 'range', label: '리스 TTL', min: 500, max: 5000, step: 100, unit: 'ms' }
+],
+naive: { fencing: false, ttl: 1000 },
+reference: { fencing: true, ttl: 1000 },
+horizon: 9000,
+setup: function (sim, cfg, E) {
+var L = new E.Ledger(sim, { fencing: cfg.fencing });
+var leases = new E.LeaseTable(sim);
+var ttl = cfg.ttl, pauseLen = sim.rng.range(1800, 2600), crashAt = sim.rng.range(2600, 3400);
+var keyOf = { W1: 'K0', W2: 'K0', W3: 'K1', W4: 'K1', W5: 'K3', W6: 'K3', W7: 'K2', W8: 'K2' };
+var commits = 0, zombie = false, crashed = false, orphanAt = -1, recovered = -1;
+function cycle(w) {
+var key = keyOf[w];
+sim.send(w, 'C1', 'req', 'acq ' + key, function () {
+var g = leases.acquire(key, w, ttl);
+if (g && orphanAt >= 0 && recovered < 0 && key === 'K3' && w !== 'W5') recovered = sim.t - orphanAt;
+sim.send('C1', w, g ? 'grant' : 'busy', g ? key + ' e' + g.epoch : key + ' busy', function () {
+if (!g) { sim.onNode(w, 60 + sim.rng.next() * 60, function () { cycle(w); }); return; }
+if (w === 'W1' && !zombie) { zombie = true; sim.pause('W1', pauseLen, 'GC pause'); }
+if (w === 'W5' && !crashed && sim.t >= crashAt) { crashed = true; orphanAt = sim.t; sim.crash('W5', 'crash holding K3'); return; }
+sim.onNode(w, 60 + sim.rng.next() * 60, function () {
+sim.send(w, 'L', 'write', key + ' e' + g.epoch, function () {
+var r = L.write({ key: key, val: w, tok: g.epoch, by: w });
+if (r === 'ok') commits++;
+sim.send('L', w, r === 'ok' ? 'ack' : 'nack', r === 'ok' ? 'ok e' + g.epoch : 'fenced', function () {
+sim.send(w, 'C1', 'rel', 'rel ' + key, function () { leases.release(key, w, g.epoch); });
+sim.onNode(w, 150 + sim.rng.next() * 250, function () { cycle(w); });
+});
+});
+});
+});
+});
+}
+sim.onNode('W1', 50, function () { cycle('W1'); });
+WORKERS.slice(1).forEach(function (w, i) { sim.onNode(w, 150 + i * 23, function () { cycle(w); }); });
+return {
+collect: function () {
+var rec = recovered >= 0 ? recovered : (orphanAt >= 0 ? sim.horizon - orphanAt : 0);
+return { commits: commits, fenced: L.fenced, recoveryMs: r0(rec), pauseMs: r0(pauseLen) };
+}
+};
+},
+checks: function (m) {
+return [
+chk('W5 고아 리스 회수 ≤ 2500ms', m.recoveryMs <= 2500, m.recoveryMs + 'ms', '≤ 2500ms'),
+chk('커밋 ≥ 40건', m.commits >= 40, m.commits + '건', '≥ 40건')
+];
+}
+},
+{
+id: 2, code: '02', short: '순환 대기 데드락',
+title: '4노드 순환 대기 데드락(Wait-For Cycle) — 최소 비용 피해자 선별 강제 선점(Preemption)',
+brief: 'W1→W2→W3→W4→W1 이체 트랜잭션이 각자 첫 계좌 락을 쥔 채 다음 락을 기다립니다. 감시자가 700ms 타임아웃 뒤 락을 강제로 빼앗으면 두 트랜잭션이 같은 잔액을 읽고 써서 갱신이 사라집니다.',
+hint: 'Tarjan SCC로 대기 그래프의 사이클을 찾고, 되돌리는 비용이 가장 작은 트랜잭션 하나만 선점하세요. 락 강탈은 끄세요.',
+lesson: '데드락은 기다리면 풀리지 않습니다. 사이클을 찾아 가장 싼 희생자 하나를 되돌리는 것이 데이터를 지키는 해법입니다.',
+knobs: [
+{ id: 'detect', type: 'toggle', label: 'Tarjan SCC 데드락 감지' },
+{ id: 'policy', type: 'select', label: '피해자 선택', options: [['random', '무작위'], ['youngest', '가장 늦게 시작'], ['mincost', '최소 비용']] },
+{ id: 'interval', type: 'range', label: '감지 주기', min: 100, max: 3000, step: 100, unit: 'ms' },
+{ id: 'steal', type: 'toggle', label: '타임아웃 락 강탈(steal)' }
+],
+naive: { detect: false, policy: 'random', interval: 1000, steal: true },
+reference: { detect: true, policy: 'mincost', interval: 300, steal: false },
+horizon: 9000,
+setup: function (sim, cfg, E) {
+var L = new E.Ledger(sim, {});
+var A = ['RA', 'RB', 'RC', 'RD'], T = ['W1', 'W2', 'W3', 'W4'];
+A.forEach(function (k) { L.kv[k] = { val: 1000, ver: 1, by: 'init' }; });
+var holder = {}, waiters = {}, G = {}, cost = {}, startAt = {}, amount = {}, doneAt = {};
+var wasted = 0, committed = 0, steals = 0, detections = 0, victimsN = 0;
+T.forEach(function (w) { cost[w] = sim.rng.int(10, 99); amount[w] = sim.rng.int(10, 200); });
+function request(w, key, cb) {
+sim.send(w, 'C1', 'req', 'lock ' + key, function () {
+if (!holder[key]) { holder[key] = w; sim.send('C1', w, 'grant', key, cb); }
+else { (waiters[key] = waiters[key] || []).push({ w: w, since: sim.t, cb: cb }); sim.send('C1', w, 'busy', key + ' wait'); }
+});
+}
+function releaseKey(key, w) {
+if (holder[key] !== w) return;
+delete holder[key];
+var q = waiters[key];
+if (q && q.length) { var nx = q.shift(); holder[key] = nx.w; sim.send('C1', nx.w, 'grant', key, nx.cb); }
+}
+function txn(w, i) {
+var gen = G[w] = (G[w] || 0) + 1, k1 = A[i], k2 = A[(i + 1) % 4];
+startAt[w] = sim.t;
+request(w, k1, function () {
+if (G[w] !== gen) return;
+sim.onNode(w, 100 + sim.rng.next() * 20, function () {
+if (G[w] !== gen) return;
+request(w, k2, function () { if (G[w] === gen) execute(w, gen, i, k1, k2); });
+});
+});
+}
+function execute(w, gen, i, k1, k2) {
+var amt = amount[w], r1 = L.read(k1), r2 = L.read(k2);
+sim.send(w, 'L', 'req', 'read ' + k1 + ',' + k2);
+sim.onNode(w, 300 + sim.rng.next() * 200, function () {
+if (G[w] !== gen) return;
+sim.send(w, 'L', 'write', k1 + ' -' + amt, function () { L.write({ key: k1, val: r1.val - amt, readVer: r1.ver, by: w }); });
+sim.send(w, 'L', 'write', k2 + ' +' + amt, function () {
+L.write({ key: k2, val: r2.val + amt, readVer: r2.ver, by: w });
+sim.send('L', w, 'ack', 'commit', function () {
+committed++; doneAt[w] = sim.t;
+sim.send(w, 'C1', 'rel', 'unlock', function () { releaseKey(k1, w); releaseKey(k2, w); });
+});
+});
+});
+}
+function abort(v) {
+wasted += cost[v]; victimsN++; G[v]++;
+Object.keys(waiters).forEach(function (k) { waiters[k] = waiters[k].filter(function (x) { return x.w !== v; }); });
+Object.keys(holder).forEach(function (k) { if (holder[k] === v) releaseKey(k, v); });
+sim.mark('preempt', 'preempt ' + v + ' (cost ' + cost[v] + ')', [v]);
+sim.send('C1', v, 'abort', 'abort ' + v, function () {
+sim.onNode(v, 200 + sim.rng.next() * 200, function () { txn(v, T.indexOf(v)); });
+});
+}
+if (cfg.detect) {
+sim.every('C1', cfg.interval, function () {
+var g = {};
+Object.keys(waiters).forEach(function (k) {
+waiters[k].forEach(function (x) { if (holder[k]) (g[x.w] = g[x.w] || []).push(holder[k]); });
+});
+E.tarjanSCC(g).forEach(function (comp) {
+if (comp.length < 2) return;
+detections++;
+comp.sort();
+sim.mark('scc', 'SCC cycle {' + comp.join('→') + '}', comp);
+var v;
+if (cfg.policy === 'mincost') v = comp.slice().sort(function (a, b) { return cost[a] - cost[b] || (a < b ? -1 : 1); })[0];
+else if (cfg.policy === 'youngest') v = comp.slice().sort(function (a, b) { return startAt[b] - startAt[a] || (a < b ? -1 : 1); })[0];
+else v = sim.rng.pick(comp);
+abort(v);
+});
+return committed < 4 || sim.t < 7000;
+});
+}
+if (cfg.steal) {
+sim.every('C1', 50, function () {
+Object.keys(waiters).forEach(function (k) {
+var q = waiters[k];
+for (var j = 0; j < q.length; j++) {
+if (sim.t - q[j].since > 700) {
+var x = q.splice(j, 1)[0]; j--;
+var prev = holder[k]; holder[k] = x.w; steals++;
+sim.mark('steal', x.w + ' steals ' + k + ' from ' + prev, [x.w, prev]);
+sim.send('C1', x.w, 'grant', k + ' (stolen)', x.cb);
+}
+}
+});
+return sim.t < 7000;
+});
+}
+T.forEach(function (w, i) { sim.onNode(w, 50 + sim.rng.next() * 20, function () { txn(w, i); }); });
+['W5', 'W6', 'W7', 'W8'].forEach(function (w, i) {
+var key = 'R' + (5 + i), n = 0;
+var loop = function () {
+if (n++ >= 4) return;
+request(w, key, function () {
+var r = L.read(key);
+sim.onNode(w, 150, function () {
+sim.send(w, 'L', 'write', key, function () { L.write({ key: key, val: r.val + 1, readVer: r.ver, by: w }); });
+sim.send(w, 'C1', 'rel', 'unlock ' + key, function () { releaseKey(key, w); });
+sim.onNode(w, 400 + sim.rng.next() * 300, loop);
+});
+});
+};
+sim.onNode(w, 300 + i * 70, loop);
+});
+return {
+collect: function () {
+var sum = 0; A.forEach(function (k) { sum += L.read(k).val; });
+var minCost = Math.min.apply(null, T.map(function (w) { return cost[w]; }));
+var fin = committed >= 4 ? Math.max.apply(null, T.map(function (w) { return doneAt[w] || 0; })) : sim.horizon;
+return { committed: committed, wasted: wasted, minCost: minCost, steals: steals, detections: detections, victims: victimsN, balanceSum: sum, finishMs: r0(fin) };
+}
+};
+},
+checks: function (m) {
+return [
+chk('사이클 트랜잭션 4건 6초 내 커밋', m.committed >= 4 && m.finishMs <= 6000, m.committed + '건 / ' + m.finishMs + 'ms', '4건 ≤ 6000ms'),
+chk('되돌린 비용 ≤ 최소 비용', m.wasted <= m.minCost, String(m.wasted), '≤ ' + m.minCost),
+chk('잔액 합계 보존 = 4000', m.balanceSum === 4000, String(m.balanceSum), '4000')
+];
+}
+},
+{
+id: 3, code: '03', short: '재시도 폭주',
+title: '동기화된 재시도 폭주(Thundering Herd) — 지수 백오프 + Full Jitter로 처리량 95% 복구',
+brief: '배치가 240개 요청을 동시에 쏘는 순간 원장 API가 0.8~1.2초 내려가 있습니다. 고정 간격 재시도는 파도처럼 한꺼번에 몰려 큐 지연이 타임아웃(400ms)을 넘기고, 타임아웃 뒤 재전송이 같은 작업을 두 번 반영합니다.',
+hint: '재시도 간격을 지수로 늘리고 0~상한 사이에서 무작위로 흩뿌리세요(Full Jitter). 중복 반영은 멱등 키로 막습니다.',
+lesson: '재시도는 부하를 늘립니다. 간격을 흩뿌려야 회복 중인 서버가 다시 쓰러지지 않고, 멱등 키가 있어야 재전송이 안전합니다.',
+knobs: [
+{ id: 'backoff', type: 'select', label: '재시도 간격', options: [['fixed', '고정 250ms'], ['exp', '지수 백오프 100ms×2ⁿ']] },
+{ id: 'jitter', type: 'toggle', label: 'Full Jitter' },
+{ id: 'idem', type: 'toggle', label: '멱등 키(Idempotency-Key)' }
+],
+naive: { backoff: 'fixed', jitter: false, idem: false },
+reference: { backoff: 'exp', jitter: true, idem: true },
+horizon: 24000,
+setup: function (sim, cfg, E) {
+var L = new E.Ledger(sim, { idem: cfg.idem });
+var N = 240, svc = 4, timeout = 400, maxAtt = 8;
+var downUntil = sim.rng.range(800, 1200);
+var policy = { mode: cfg.backoff, base: cfg.backoff === 'exp' ? 100 : 250, cap: 5000, jitter: cfg.jitter ? 'full' : 'none' };
+var q = [], busy = false, peakWait = 0, completed = 0, gaveUp = 0, attempts = 0, lastDone = 0;
+sim.mark('crash', 'ledger API down until ' + r0(downUntil) + 'ms', ['L']);
+sim.after(downUntil, function () { sim.mark('restart', 'ledger API back', ['L']); });
+function serve() {
+if (busy || !q.length) return;
+busy = true;
+var r = q.shift(), wait = sim.t - r.arr;
+if (wait > peakWait) peakWait = wait;
+sim.series('queue', q.length);
+sim.after(svc, function () {
+busy = false;
+L.write({ key: 'acct' + r.c, val: 1, rid: 'op' + r.c, by: r.w });
+sim.send('L', r.w, 'ack', 'ok op' + r.c, r.onOk);
+serve();
+});
+}
+function client(c) {
+var w = WORKERS[c % 8], st = { done: false, cur: 0, att: 0 };
+function ok() { if (st.done) return; st.done = true; completed++; lastDone = sim.t; }
+function fail(a) {
+if (st.done || a !== st.cur) return;
+st.cur = -1;
+if (st.att >= maxAtt) { gaveUp++; return; }
+sim.onNode(w, E.retryDelay(policy, st.att - 1, sim.rng), attempt);
+}
+function attempt() {
+if (st.done) return;
+var a = ++st.att; st.cur = a; attempts++;
+sim.send(w, 'L', 'req', 'op' + c + ' #' + a, function () {
+if (sim.t < downUntil) { sim.send('L', w, 'err', '503', function () { fail(a); }); return; }
+q.push({ c: c, w: w, arr: sim.t, onOk: ok }); serve();
+});
+sim.onNode(w, timeout, function () { fail(a); });
+}
+sim.onNode(w, sim.rng.range(0, 40), attempt);
+}
+for (var c = 0; c < N; c++) client(c);
+return {
+collect: function () {
+return { completed: completed, goodput: completed / N, goodputPct: pct(completed / N), peakWaitMs: r0(peakWait), attempts: attempts, gaveUp: gaveUp, deduped: L.deduped, lastDoneMs: r0(lastDone) };
+}
+};
+},
+checks: function (m) {
+return [
+chk('처리 완료율 ≥ 95%', m.goodput >= 0.95, m.goodputPct + '%', '≥ 95%'),
+chk('최대 큐 대기 ≤ 400ms(타임아웃)', m.peakWaitMs <= 400, m.peakWaitMs + 'ms', '≤ 400ms')
+];
+}
+},
+{
+id: 4, code: '04', short: '스플릿 브레인',
+title: '네트워크 파티션 스플릿 브레인 — 과반 정족수(Quorum >= N/2 + 1) 쓰기 게이트 방어',
+brief: '투표자 5대(C1, C2, W6, W7, W8)가 2:3으로 끊깁니다. 리더 단독 커밋이면 양쪽 코디네이터가 모두 리더가 되어 같은 로그 인덱스에 서로 다른 값을 커밋합니다.',
+hint: '쓰기와 리더 선출 모두 과반(5대 중 3대)의 확인을 받게 하세요. 4 이상이면 과반 쪽도 멈춥니다.',
+lesson: '두 과반은 반드시 한 노드 이상 겹칩니다. 그래서 N/2+1 정족수는 파티션의 양쪽이 동시에 커밋하는 일을 수학적으로 막습니다.',
+knobs: [
+{ id: 'gate', type: 'select', label: '쓰기 게이트', options: [['leader', '리더 단독 커밋'], ['quorum', '정족수 확인']] },
+{ id: 'quorum', type: 'range', label: '정족수 (투표자 5)', min: 1, max: 5, step: 1, unit: '' }
+],
+naive: { gate: 'leader', quorum: 3 },
+reference: { gate: 'quorum', quorum: 3 },
+horizon: 12000,
+setup: function (sim, cfg, E) {
+var q = cfg.gate === 'leader' ? 1 : cfg.quorum;
+var Q = new E.Quorum(sim, { q: q, voters: ['C1', 'C2', 'W6', 'W7', 'W8'], coords: ['C1', 'C2'] });
+var clients = ['W1', 'W2', 'W3', 'W4', 'W5'];
+var P = makePartition(sim, clients, 2, [1000, 1500], [3000, 4000]);
+Q.start();
+var per = 10, total = clients.length * per, committed = 0, inPart = 0;
+clients.forEach(function (w, ci) {
+var j = 0;
+var write = function () {
+if (j >= per) return;
+var id = w + '#' + j;
+Q.submit(w, { id: id, label: 'set ' + id }, function (ok) {
+if (ok) {
+committed++; j++;
+if (sim.t >= P.start && sim.t <= P.end) inPart++;
+sim.onNode(w, 150 + sim.rng.next() * 100, write);
+} else sim.onNode(w, 300, write);
+});
+};
+sim.onNode(w, 60 + ci * 37, write);
+});
+return {
+collect: function () {
+return { quorum: q, committed: committed, total: total, completion: committed / total, completionPct: pct(committed / total), commitsDuringPartition: inPart, minority: P.minority.join(',') };
+}
+};
+},
+checks: function (m) {
+return [
+chk('파티션 중 과반 쪽 커밋 ≥ 1', m.commitsDuringPartition >= 1, m.commitsDuringPartition + '건', '≥ 1'),
+chk('쓰기 완료율 ≥ 95%', m.completion >= 0.95, m.completionPct + '%', '≥ 95%')
+];
+}
+},
+{
+id: 5, code: '05', short: '고아 락 스윕',
+title: '고아 락(Orphan Lock) 누적 고갈 — 하트비트 감시 및 안전 스윕(--sweep) 임계 튜닝',
+brief: '락 슬롯 4개를 워커 8대가 나눠 씁니다. 홀더 4대가 락을 쥔 채 죽고, 살아 있는 홀더 2대는 1.0~1.4초 GC로 하트비트를 놓칩니다. 스윕 임계가 너무 짧으면 살아 있는 홀더의 락까지 빼앗습니다.',
+hint: '임계값은 최장 정지 시간 + 하트비트 주기 + 네트워크 지연보다 길어야 하고, 슬롯이 바닥나기 전에 고아를 회수할 만큼 짧아야 합니다.',
+lesson: '하트비트가 끊긴 것과 프로세스가 죽은 것은 다릅니다. 스윕 임계는 최악의 정지 시간을 넘겨야 안전합니다.',
+knobs: [
+{ id: 'sweep', type: 'toggle', label: '--sweep 고아 락 회수' },
+{ id: 'threshold', type: 'range', label: '스윕 임계 (하트비트 끊김)', min: 300, max: 6000, step: 100, unit: 'ms' },
+{ id: 'hb', type: 'range', label: '하트비트 주기', min: 100, max: 1000, step: 50, unit: 'ms' }
+],
+naive: { sweep: true, threshold: 300, hb: 200 },
+reference: { sweep: true, threshold: 1800, hb: 200 },
+horizon: 15000,
+setup: function (sim, cfg, E) {
+var L = new E.Ledger(sim, {});
+var slots = ['R1', 'R2', 'R3', 'R4'], holder = {}, epoch = {}, lastHb = {}, writesLeft = {}, gen = {};
+var jobs = 0, swept = 0, falseSweeps = 0, orphanSince = {}, maxOrphan = 0;
+function tryAcquire(w) {
+sim.send(w, 'C1', 'req', 'lock?', function () {
+var free = null;
+for (var i = 0; i < slots.length; i++) if (!holder[slots[i]]) { free = slots[i]; break; }
+if (!free) { sim.send('C1', w, 'busy', 'none free', function () { sim.onNode(w, 50 + sim.rng.next() * 30, function () { tryAcquire(w); }); }); return; }
+if (orphanSince[free] !== undefined) { maxOrphan = Math.max(maxOrphan, sim.t - orphanSince[free]); delete orphanSince[free]; }
+var e = (epoch[free] || 0) + 1; epoch[free] = e; holder[free] = w; lastHb[free] = sim.t;
+sim.send('C1', w, 'grant', free + ' e' + e, function () { work(w, free, e); });
+});
+}
+function work(w, slot, e) {
+writesLeft[w] = 3; var g = gen[w] = (gen[w] || 0) + 1;
+sim.every(w, cfg.hb, function () {
+if (gen[w] !== g || writesLeft[w] <= 0) return false;
+sim.send(w, 'C1', 'hb', 'hb ' + slot, function () { if (holder[slot] === w && epoch[slot] === e) lastHb[slot] = sim.t; });
+});
+var step = function () {
+sim.send(w, 'L', 'write', slot + ' e' + e, function () { L.write({ key: slot, val: w, tok: e, by: w }); });
+writesLeft[w]--;
+if (writesLeft[w] > 0) sim.onNode(w, 120 + sim.rng.next() * 80, step);
+else {
+jobs++;
+sim.send(w, 'C1', 'rel', 'unlock ' + slot, function () { if (holder[slot] === w && epoch[slot] === e) delete holder[slot]; });
+sim.onNode(w, 30 + sim.rng.next() * 40, function () { tryAcquire(w); });
+}
+};
+sim.onNode(w, 120 + sim.rng.next() * 80, step);
+}
+if (cfg.sweep) {
+sim.every('C1', 100, function () {
+slots.forEach(function (s) {
+var w = holder[s];
+if (w && sim.t - lastHb[s] > cfg.threshold) {
+swept++; if (sim.nodes[w].up) falseSweeps++;
+if (orphanSince[s] !== undefined) { maxOrphan = Math.max(maxOrphan, sim.t - orphanSince[s]); delete orphanSince[s]; }
+delete holder[s];
+sim.mark('sweep', '--sweep ' + s + ' from ' + w + (sim.nodes[w].up ? ' (alive!)' : ' (dead)'), [w]);
+}
+});
+});
+}
+function holders(pred) {
+return slots.map(function (s) { return holder[s]; }).filter(function (w) { return w && sim.nodes[w].up && sim.nodes[w].pausedUntil <= sim.t && pred(w); });
+}
+var crashTimes = [0, 1, 2, 3].map(function (k) { return 1500 + k * 1400 + sim.rng.range(0, 900); });
+crashTimes.forEach(function (t) {
+var tryCrash = function () {
+var c = holders(function () { return true; });
+if (!c.length) { sim.after(100, tryCrash); return; }
+var victim = sim.rng.pick(c);
+slots.forEach(function (s) { if (holder[s] === victim) orphanSince[s] = sim.t; });
+sim.crash(victim, 'crash holding lock');
+};
+sim.after(t, tryCrash);
+});
+[sim.rng.range(1000, 3500), sim.rng.range(5000, 8000)].forEach(function (t) {
+var tryPause = function () {
+var c = holders(function (w) { return writesLeft[w] >= 1; });
+if (!c.length) { sim.after(50, tryPause); return; }
+sim.pause(sim.rng.pick(c), sim.rng.range(1000, 1400), 'GC pause');
+};
+sim.after(t, tryPause);
+});
+WORKERS.forEach(function (w, i) { sim.onNode(w, 20 + i * 15, function () { tryAcquire(w); }); });
+return {
+collect: function () {
+Object.keys(orphanSince).forEach(function (s) { maxOrphan = Math.max(maxOrphan, sim.t - orphanSince[s]); });
+return { jobs: jobs, swept: swept, falseSweeps: falseSweeps, maxOrphanMs: r0(maxOrphan) };
+}
+};
+},
+checks: function (m) {
+return [
+chk('고아 락 회수 ≤ 2500ms', m.maxOrphanMs <= 2500, m.maxOrphanMs + 'ms', '≤ 2500ms'),
+chk('완료 작업 ≥ 60건', m.jobs >= 60, m.jobs + '건', '≥ 60건')
+];
+}
+},
+{
+id: 6, code: '06', short: '쿼터 연쇄 장애',
+title: '주력 풀 쿼터 고갈 연쇄 장애 — 서킷 브레이커(Half-Open)와 백업 풀 우회 라우팅',
+brief: '주력 모델 풀(C1)의 토큰 버킷 쿼터가 갑자기 바닥나 요청이 매달립니다. 타임아웃 뒤 백업 풀(C2)로 재시도하면, 매달려 있던 주력 요청이 쿼터 회복 후 늦게 끝나 같은 작업 결과를 한 번 더 커밋합니다.',
+hint: '실패가 쌓이면 브레이커를 열어 주력 풀을 그만 두드리고, Half-Open 탐침으로 회복을 확인해 트래픽을 되돌리세요. 매달린 리스는 --sweep으로 회수해 늦은 결과를 막습니다.',
+lesson: '느린 실패는 빠른 실패보다 위험합니다. 브레이커는 부하를 끊고, 리스 회수와 펜싱은 늦게 도착한 결과를 무효로 만듭니다.',
+knobs: [
+{ id: 'breaker', type: 'toggle', label: '서킷 브레이커' },
+{ id: 'threshold', type: 'range', label: '브레이커 실패 임계', min: 1, max: 10, step: 1, unit: '회' },
+{ id: 'halfOpen', type: 'toggle', label: 'Half-Open 탐침 복귀' },
+{ id: 'sweep', type: 'toggle', label: '--sweep 매달린 리스 회수' }
+],
+naive: { breaker: false, threshold: 3, halfOpen: false, sweep: false },
+reference: { breaker: true, threshold: 3, halfOpen: true, sweep: true },
+horizon: 13000,
+setup: function (sim, cfg, E) {
+var L = new E.Ledger(sim, { fencing: cfg.sweep });
+var J = 240, timeout = 1000;
+var exhaustAt = sim.rng.range(1500, 2500), recoverAt = exhaustAt + sim.rng.range(2500, 3500);
+var br = cfg.breaker ? new E.CircuitBreaker(sim, { threshold: cfg.threshold, cooldown: 1200, halfOpen: cfg.halfOpen }) : null;
+function Pool(id, bucket, smin, smax) {
+var waitq = [], p = { id: id, bucket: bucket, waiting: 0 };
+function process(req) { sim.after(smin + sim.rng.next() * (smax - smin), req.done); }
+p.arrive = function (req) { if (bucket.take()) process(req); else { waitq.push(req); sim.series(id + 'wait', waitq.length); } };
+sim.every(id, 20, function () { while (waitq.length && bucket.take()) process(waitq.shift()); p.waiting = waitq.length; });
+return p;
+}
+var prim = Pool('C1', new E.TokenBucket(sim, 20, 40), 150, 250);
+var back = Pool('C2', new E.TokenBucket(sim, 30, 18), 200, 300);
+sim.after(exhaustAt, function () { prim.bucket.drain(); prim.bucket.setRate(0); sim.mark('quota', 'primary quota exhausted', ['C1']); });
+sim.after(recoverAt, function () { prim.bucket.setRate(40); sim.mark('quota', 'primary quota refilled', ['C1']); });
+var next = 0, epoch = [], state = [], committed = 0, primHits = 0, lateDropped = 0, timeouts = 0;
+for (var j = 0; j < J; j++) { epoch[j] = 1; state[j] = { done: false, att: 0, tried: false }; }
+function worker(w) {
+var take = function () { if (next >= J) return; run(next++); };
+function run(j) {
+var st = state[j], a = ++st.att, e = epoch[j], pool;
+if (br) pool = st.tried ? 'C2' : (br.allow() ? 'C1' : 'C2');
+else pool = st.tried ? 'C2' : 'C1';
+if (pool === 'C1' && sim.t >= exhaustAt && sim.t < recoverAt) primHits++;
+var P = pool === 'C1' ? prim : back;
+sim.send(w, pool, 'req', 'job' + j + ' e' + e, function () {
+P.arrive({ done: function () { sim.send(pool, w, 'ack', 'job' + j, function () { result(j, a, e, pool); }); } });
+});
+sim.onNode(w, timeout, function () {
+if (st.done || st.att !== a) return;
+timeouts++;
+if (pool === 'C1' && br) br.failure();
+st.tried = true;
+if (cfg.sweep) {
+epoch[j]++;
+sim.send(w, 'L', 'write', 'fence job' + j + ' e' + epoch[j], function () { L.fence('job' + j, epoch[j]); });
+sim.mark('sweep', '--sweep job' + j + ' lease e' + e + '→e' + epoch[j], [w]);
+}
+run(j);
+});
+}
+function result(j, a, e, pool) {
+var st = state[j], current = st.att === a && !st.done;
+if (cfg.sweep && e !== epoch[j]) { lateDropped++; return; }
+if (pool === 'C1' && br && current) br.success();
+sim.send(w, 'L', 'write', 'job' + j + ' e' + e, function () {
+var r = L.write({ key: 'job' + j, val: pool, tok: e, rid: 'job' + j, by: w });
+if (r === 'ok' && !state[j].counted) { state[j].counted = true; committed++; }
+});
+if (current) { st.done = true; sim.onNode(w, 20, take); }
+}
+sim.onNode(w, 10, take);
+}
+WORKERS.forEach(worker);
+return {
+collect: function () {
+return { committed: committed, completion: committed / J, completionPct: pct(committed / J), primaryHitsDuringOutage: primHits, timeouts: timeouts, lateDropped: lateDropped, fenced: L.fenced, breakerOpens: br ? br.opens : 0 };
+}
+};
+},
+checks: function (m) {
+return [
+chk('작업 완료율 ≥ 98%', m.completion >= 0.98, m.completionPct + '%', '≥ 98%'),
+chk('고갈 중 주력 풀 호출 ≤ 14회', m.primaryHitsDuringOutage <= 14, m.primaryHitsDuringOutage + '회', '≤ 14회')
+];
+}
+},
+{
+id: 7, code: '07', short: '시계 역행',
+title: '시계 역행(Clock Skew +4.2s) 조기 리스 탈취 — 벽시계 대신 단조 클럭·임대 마진 방어',
+brief: 'W3의 벽시계가 4.2초 빠릅니다. 락 만료를 각자 벽시계로 판단하면 W3는 남의 리스가 이미 끝났다고 보고 강제로 빼앗습니다. 모든 워커의 단조 클럭은 1~5% 느리게 갑니다.',
+hint: '만료 판단은 코디네이터의 단조 클럭에 맡기고, 홀더는 요청을 보낸 시점부터 자기 단조 클럭으로 재되 드리프트를 덮는 마진만큼 일찍 손을 떼게 하세요.',
+lesson: '벽시계는 앞뒤로 튑니다. 경과 시간은 단조 클럭으로, 그리고 드리프트와 지연을 덮는 안전 마진으로 재야 합니다.',
+knobs: [
+{ id: 'clock', type: 'select', label: '만료 판단 시계', options: [['wall', '벽시계(wall clock)'], ['mono', '단조 클럭(monotonic)']] },
+{ id: 'margin', type: 'range', label: '임대 마진', min: 0, max: 2500, step: 50, unit: 'ms' }
+],
+naive: { clock: 'wall', margin: 0 },
+reference: { clock: 'mono', margin: 400 },
+horizon: 12000,
+setup: function (sim, cfg, E) {
+var L = new E.Ledger(sim, {}), ttl = 3000;
+WORKERS.forEach(function (w) { sim.nodes[w].drift = 1 - sim.rng.range(0.01, 0.05); });
+sim.nodes.W3.skew = 4200;
+var rec = null, epoch = 0, writes = 0, steals = 0, handovers = 0;
+function grant(w) { epoch++; handovers++; rec = { who: w, epoch: epoch, exp: sim.t + ttl, expWall: sim.wall('C1') + ttl, released: false }; return rec; }
+function poll(w) {
+var sentMono = sim.mono(w);
+sim.send(w, 'C1', 'req', 'lock?', function () {
+var g = null, info = null;
+if (!rec || sim.t >= rec.exp || rec.released) g = grant(w);
+else info = { who: rec.who, expWall: rec.expWall };
+sim.send('C1', w, g ? 'grant' : 'busy', g ? 'lock e' + g.epoch : 'held ' + info.who, function () {
+if (g) { hold(w, g, sentMono); return; }
+if (cfg.clock === 'wall' && sim.wall(w) > info.expWall) {
+var m2 = sim.mono(w);
+sim.send(w, 'C1', 'req', 'force lock', function () {
+steals++;
+sim.mark('steal', w + ' steals lock (its wall clock says expired)', [w]);
+var g2 = grant(w);
+sim.send('C1', w, 'grant', 'lock e' + g2.epoch, function () { hold(w, g2, m2); });
+});
+return;
+}
+sim.onNode(w, 100 + sim.rng.next() * 50, function () { poll(w); });
+});
+});
+}
+function hold(w, g, sentMono) {
+var valid = function () {
+return cfg.clock === 'wall' ? sim.wall(w) < g.expWall - cfg.margin : sim.mono(w) < sentMono + ttl - cfg.margin;
+};
+var step = function () {
+if (!valid()) {
+sim.send(w, 'C1', 'rel', 'unlock e' + g.epoch, function () { if (rec && rec.epoch === g.epoch) rec.released = true; });
+sim.onNode(w, 100 + sim.rng.next() * 100, function () { poll(w); });
+return;
+}
+sim.send(w, 'L', 'write', 'DATA e' + g.epoch, function () { if (L.write({ key: 'DATA', val: w, tok: g.epoch, by: w }) === 'ok') writes++; });
+sim.onNode(w, 100, step);
+};
+step();
+}
+WORKERS.forEach(function (w, i) { sim.onNode(w, 30 + i * 19, function () { poll(w); }); });
+return { collect: function () { return { writes: writes, steals: steals, handovers: handovers }; } };
+},
+checks: function (m) {
+return [chk('유효 쓰기 ≥ 105건', m.writes >= 105, m.writes + '건', '≥ 105건')];
+}
+},
+{
+id: 8, code: '08', short: '독성 메시지',
+title: '독성 메시지(Poison Pill) 무한 재큐잉 루프 — 최대 시도 횟수 + 격리 큐(DLQ) 분리',
+brief: '순서 보장 큐에 소비자를 매번 죽이는 메시지 하나가 섞였습니다. 무한 재전달이면 그 메시지가 큐 머리를 막아, 뒤의 메시지들이 보존 기간(2.5초)을 넘겨 버려집니다. 일부 메시지는 1~2번 일시 실패 후 성공합니다.',
+hint: '시도 횟수에 상한을 두고, 상한을 넘긴 메시지는 버리지 말고 격리 큐로 옮기세요. 상한이 너무 낮으면 일시 실패 메시지까지 격리됩니다.',
+lesson: '처리할 수 없는 메시지는 줄 전체를 막습니다. 상한과 DLQ로 떼어내야 나머지가 흐르고, 떼어낸 것도 잃지 않습니다.',
+knobs: [
+{ id: 'maxAttempts', type: 'range', label: '최대 시도 횟수 (13 = 무한)', min: 1, max: 13, step: 1, unit: '회' },
+{ id: 'dlq', type: 'toggle', label: '격리 큐(DLQ)' }
+],
+naive: { maxAttempts: 13, dlq: false },
+reference: { maxAttempts: 4, dlq: true },
+horizon: 12000,
+setup: function (sim, cfg, E) {
+var L = new E.Ledger(sim, {}), M = 60, retention = 2500, maxAtt = cfg.maxAttempts >= 13 ? Infinity : cfg.maxAttempts;
+var consumers = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6'], active = 0;
+var poison = sim.rng.int(15, 35), fails = {};
+var pool = []; for (var i = 0; i < M; i++) if (i !== poison) pool.push(i);
+sim.rng.shuffle(pool);
+for (var k = 0; k < 6; k++) fails[pool[k]] = k === 0 ? 2 : sim.rng.int(1, 2);
+var queue = [], inflight = null, lost = 0, dlq = [], falseQ = 0, committed = 0, crashes = 0;
+function pump() {
+if (inflight || !queue.length) return;
+var m = queue[0], c = consumers[active];
+inflight = m; m.att++;
+sim.send('C1', c, 'msg', 'm' + m.id + ' #' + m.att, function () {
+sim.onNode(c, 8 + sim.rng.next() * 4, function () {
+if (m.id === poison) {
+crashes++; sim.crash(c, 'poison m' + m.id);
+sim.after(300, function () { sim.restart(c); active = (active + 1) % consumers.length; failed(m, 0); });
+return;
+}
+if ((m.fd || 0) < (fails[m.id] || 0)) { m.fd = (m.fd || 0) + 1; sim.send(c, 'C1', 'nack', 'nack m' + m.id, function () { failed(m, 50); }); return; }
+sim.send(c, 'L', 'write', 'm' + m.id, function () { L.write({ key: 'm' + m.id, val: 1, rid: 'm' + m.id, by: c }); });
+sim.send(c, 'C1', 'ack', 'ack m' + m.id, function () { queue.shift(); inflight = null; committed++; pump(); });
+});
+});
+}
+function failed(m, delay) {
+inflight = null;
+if (m.att >= maxAtt) {
+queue.shift();
+if (cfg.dlq) { dlq.push(m.id); if (m.id !== poison) falseQ++; sim.mark('dlq', 'm' + m.id + ' → DLQ after ' + m.att, ['C1']); }
+else { lost++; sim.corrupt('lost-message', 'm' + m.id + ' dropped after ' + m.att + ' attempts', ['C1']); }
+}
+sim.after(delay, pump);
+}
+sim.every('C1', 100, function () {
+for (var j = queue.length - 1; j >= 0; j--) {
+var m = queue[j];
+if (m !== inflight && sim.t - m.born > retention) {
+queue.splice(j, 1); lost++;
+sim.corrupt('lost-message', 'm' + m.id + ' expired in queue', ['C1']);
+}
+}
+sim.series('queue', queue.length);
+});
+for (var n = 0; n < M; n++) (function (id) {
+sim.after(id * 120 + sim.rng.range(0, 40), function () {
+sim.send('W8', 'C1', 'msg', 'm' + id, function () { queue.push({ id: id, born: sim.t, att: 0 }); pump(); });
+});
+})(n);
+return {
+collect: function () {
+return { committed: committed, expected: M - 1, lost: lost, quarantined: dlq.length, poisonQuarantined: dlq.indexOf(poison) >= 0, falseQuarantine: falseQ, crashes: crashes };
+}
+};
+},
+checks: function (m) {
+return [
+chk('독성 메시지 DLQ 격리', m.poisonQuarantined, m.poisonQuarantined ? '격리됨' : '아님', '격리됨'),
+chk('정상 메시지 오격리 0건', m.falseQuarantine === 0, m.falseQuarantine + '건', '0건'),
+chk('정상 메시지 59건 모두 처리', m.committed >= m.expected, m.committed + '건', m.expected + '건')
+];
+}
+},
+{
+id: 9, code: '09', short: '배압 메모리 폭발',
+title: '느린 소비자 배압(Backpressure) 메모리 폭발 — 유한 링버퍼 및 부하 차단(Load Shedding)',
+brief: '생산자 4대가 1.5초 동안 초당 500개(개당 1MB)를 밀어 넣고, 소비자는 초당 200개만 처리합니다. 무한 버퍼는 메모리 한도(320MB)를 넘겨 OOM으로 버퍼째 날아가고, 덮어쓰기 링버퍼는 소리 없이 옛 메시지를 버립니다.',
+hint: '버퍼 크기를 메모리 한도와 지연 목표 안으로 묶고, 꽉 차면 새 메시지를 거절(429)해 생산자가 백오프 후 다시 보내게 하세요.',
+lesson: '배압 없는 큐는 메모리로 시간을 버는 것뿐입니다. 경계를 두고 거절 신호를 생산자에게 돌려줘야 아무것도 잃지 않습니다.',
+knobs: [
+{ id: 'mode', type: 'select', label: '버퍼 정책', options: [['unbounded', '무한 버퍼'], ['ring', '링버퍼(오래된 것 덮어쓰기)'], ['shed', '유한 버퍼 + 부하 차단(429)']] },
+{ id: 'cap', type: 'range', label: '버퍼 용량', min: 16, max: 2048, step: 16, unit: '개' }
+],
+naive: { mode: 'unbounded', cap: 1024 },
+reference: { mode: 'shed', cap: 128 },
+horizon: 9000,
+setup: function (sim, cfg, E) {
+var memLimit = 320, prods = ['W1', 'W2', 'W3', 'W4'];
+var buf = [], peakMem = 0, lost = 0, delivered = 0, produced = 0, rejected = 0, ooms = 0, soj = [], down = false, seqId = 0;
+var policy = { mode: 'exp', base: 40, cap: 640, jitter: 'full' };
+function deliverTry(p, m) {
+sim.send(p, 'C1', 'msg', 'm' + m.id, function () {
+if (down) return;
+if (cfg.mode === 'shed' && buf.length >= cfg.cap) {
+rejected++;
+sim.send('C1', p, 'nack', '429', function () { sim.onNode(p, E.retryDelay(policy, Math.min(m.att++, 8), sim.rng), function () { deliverTry(p, m); }); });
+return;
+}
+if (cfg.mode === 'ring' && buf.length >= cfg.cap) {
+var old = buf.shift(); lost++;
+sim.corrupt('lost-message', 'ring overwrote m' + old.id, ['C1']);
+}
+m.enq = sim.t; buf.push(m);
+if (buf.length > peakMem) peakMem = buf.length;
+sim.series('mem', buf.length);
+if (buf.length > memLimit) {
+ooms++; lost += buf.length;
+sim.corrupt('lost-message', 'OOM at ' + buf.length + 'MB: buffer lost', ['C1']);
+buf = []; down = true; sim.crash('C1', 'OOM');
+sim.after(400, function () { down = false; sim.restart('C1'); });
+return;
+}
+m.acked = true;
+sim.send('C1', p, 'ack', 'ack', null);
+});
+sim.onNode(p, 600, function () { if (!m.acked && !m.retrying && down) { m.retrying = true; sim.onNode(p, 200, function () { m.retrying = false; deliverTry(p, m); }); } });
+}
+prods.forEach(function (p) {
+var t = sim.rng.range(0, 20);
+while (t < 7000) {
+(function (tt) { sim.after(tt, function () { produced++; deliverTry(p, { id: seqId++, born: sim.t, att: 0 }); }); })(t);
+t += (t >= 500 && t < 2000) ? 8 : 80;
+}
+});
+sim.every('C1', 5, function () {
+if (!down && buf.length) {
+var m = buf.shift(); delivered++; soj.push(sim.t - m.enq);
+if (delivered % 3 === 0) sim.send('C1', 'W8', 'msg', 'm' + m.id);
+sim.series('mem', buf.length);
+}
+return true;
+});
+return {
+collect: function () {
+soj.sort(function (a, b) { return a - b; });
+var p99 = soj.length ? soj[Math.min(soj.length - 1, Math.floor(soj.length * 0.99))] : 0;
+return { produced: produced, delivered: delivered, lost: lost, rejected: rejected, peakMemMB: peakMem, ooms: ooms, p99Ms: r0(p99) };
+}
+};
+},
+checks: function (m) {
+return [
+chk('생산된 메시지 모두 전달', m.delivered >= m.produced, m.delivered + '/' + m.produced, '전부'),
+chk('p99 버퍼 지연 ≤ 1000ms', m.p99Ms <= 1000, m.p99Ms + 'ms', '≤ 1000ms'),
+chk('최대 메모리 ≤ 320MB', m.peakMemMB <= 320, m.peakMemMB + 'MB', '≤ 320MB')
+];
+}
+},
+{
+id: 10, code: '10', short: '복합 장애 훈련',
+title: '복합 장애 종합 훈련 — 파티션 + 좀비 워커 + 재시도 폭주 동시 진압 (무손실 일관성 100%)',
+brief: '좀비 W1이 리스 직후 GC로 멈추고, 이어서 클러스터가 2:3으로 갈라집니다. 파티션 직전에 출발한 120개 클라이언트 요청이 한꺼번에 실패하고 동시에 재시도합니다.',
+hint: '네 가지 방어가 모두 필요합니다: 펜싱 토큰, 과반 정족수, 지수 백오프 + Full Jitter, 멱등 키.',
+lesson: '실제 장애는 겹쳐서 옵니다. 각 방어선은 서로 다른 실패를 막기 때문에 하나만 빠져도 일관성이 깨집니다.',
+knobs: [
+{ id: 'fencing', type: 'toggle', label: '펜싱 토큰 검사' },
+{ id: 'quorum', type: 'range', label: '커밋 정족수 (투표자 5)', min: 1, max: 5, step: 1, unit: '' },
+{ id: 'retry', type: 'select', label: '재시도', options: [['fixed', '고정 250ms'], ['expjitter', '지수 백오프 + Full Jitter']] },
+{ id: 'idem', type: 'toggle', label: '멱등 키' }
+],
+naive: { fencing: false, quorum: 1, retry: 'fixed', idem: false },
+reference: { fencing: true, quorum: 3, retry: 'expjitter', idem: true },
+horizon: 26000,
+setup: function (sim, cfg, E) {
+var L = new E.Ledger(sim, { fencing: cfg.fencing, idem: cfg.idem });
+var Q = new E.Quorum(sim, {
+q: cfg.quorum, voters: ['C1', 'C2', 'W6', 'W7', 'W8'], coords: ['C1', 'C2'], svc: 2,
+onCommit: function (entry, idx) { if (entry.apply) entry.result = entry.apply(idx); }
+});
+var hosts = ['W2', 'W3', 'W4', 'W5'];
+var P = makePartition(sim, hosts, 1, [2800, 3200], [2500, 3500]);
+Q.start();
+var lease = null, zombieDone = false, zombieFenced = false;
+function leaseReq(w, cb) {
+var entry = { id: 'lease-' + w + '-' + sim.t.toFixed(1), label: 'lease Z', apply: function (idx) {
+if (lease && sim.t < lease.exp && lease.who !== w) return null;
+lease = { who: w, epoch: idx, exp: sim.t + 1000 }; return lease;
+} };
+Q.submit(w, entry, function (ok) { cb(ok ? entry.result : null); });
+}
+function writeZ(w, tok, cb) {
+var entry = { id: 'z-' + w + '-' + tok, label: 'Z e' + tok, apply: function () { return L.write({ key: 'Z', val: w, tok: tok, by: w }); } };
+Q.submit(w, entry, function (ok) { cb && cb(ok ? entry.result : null); });
+}
+var pauseLen = sim.rng.range(1800, 2400);
+sim.onNode('W1', 100, function () {
+leaseReq('W1', function (g) {
+if (!g) return;
+sim.pause('W1', pauseLen, 'GC pause');
+sim.onNode('W1', 20, function () { writeZ('W1', g.epoch, function (r) { zombieDone = true; zombieFenced = r === 'fenced'; }); });
+});
+});
+var w2got = false;
+var w2poll = function () {
+if (w2got) return;
+leaseReq('W2', function (g) {
+if (g) { w2got = true; writeZ('W2', g.epoch); }
+else sim.onNode('W2', 150, w2poll);
+});
+};
+sim.onNode('W2', 300, w2poll);
+var N = 120, done = 0, gave = 0;
+var policy = cfg.retry === 'fixed' ? { mode: 'fixed', base: 250, jitter: 'none' } : { mode: 'exp', base: 100, cap: 3200, jitter: 'full' };
+for (var c = 0; c < N; c++) (function (c) {
+var w = hosts[c % 4], att = 0, fin = false;
+var go = function () {
+if (fin) return;
+att++;
+var entry = { id: 'op' + c + '#' + att, label: 'op' + c, apply: function () { return L.write({ key: 'acct' + c, val: 1, rid: 'op' + c, by: w }); } };
+Q.submit(w, entry, function (ok) {
+if (fin) return;
+if (ok) { fin = true; done++; return; }
+if (att >= 12) { fin = true; gave++; return; }
+sim.onNode(w, E.retryDelay(policy, att - 1, sim.rng), go);
+});
+};
+sim.onNode(w, P.start - 60 + sim.rng.range(0, 60), go);
+})(c);
+return {
+collect: function () {
+return { completed: done, completion: done / N, completionPct: pct(done / N), gaveUp: gave, zombieFenced: zombieFenced, zombieWrote: zombieDone, peakLeaderWaitMs: r0(Q.peakWait), minority: P.minority.join(',') };
+}
+};
+},
+checks: function (m) {
+return [chk('클라이언트 요청 완료율 ≥ 95%', m.completion >= 0.95, m.completionPct + '%', '≥ 95%')];
+}
+}
+];
+function defaultsFor(stage) { var o = {}; for (var k in stage.naive) o[k] = stage.naive[k]; return o; }
+return { STAGES: STAGES, WORKERS: WORKERS, defaultsFor: defaultsFor };
+});
+</script>
+<script>
+(function (root, factory) {
+var api = factory();
+if (typeof module === 'object' && module.exports) module.exports = api;
+else root.Topology = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+'use strict';
+var IDS = ['C1', 'C2', 'L', 'W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'];
+var KIND_NAMES = ['req', 'ack', 'nack', 'grant', 'busy', 'write', 'hb', 'vote', 'app', 'abort', 'msg', 'err', 'rel'];
+var CHAR_EM = 0.62; // conservative monospace advance (Menlo/Consolas/DejaVu are ≈0.60em)
+var STRIP_H = 30;
+function textWidth(str, px) {
+var w = 0;
+for (var i = 0; i < str.length; i++) w += str.charCodeAt(i) > 0x2e80 ? 1.0 : CHAR_EM;
+return Math.ceil(w * px);
+}
+function canvasSize(containerW) {
+var w = Math.max(280, Math.floor(containerW));
+var h = Math.round(Math.min(520, Math.max(300, w * (w < 560 ? 0.95 : 0.6))));
+return { w: w, h: h };
+}
+var WIDE = {
+C1: [0.12, 0.2], C2: [0.12, 0.8], L: [0.88, 0.5],
+W1: [0.37, 0.12], W2: [0.63, 0.12], W3: [0.37, 0.37], W4: [0.63, 0.37],
+W5: [0.37, 0.63], W6: [0.63, 0.63], W7: [0.37, 0.88], W8: [0.63, 0.88]
+};
+var NARROW = {
+C1: [0.17, 0.12], L: [0.5, 0.12], C2: [0.83, 0.12],
+W1: [0.13, 0.5], W2: [0.38, 0.5], W3: [0.62, 0.5], W4: [0.87, 0.5],
+W5: [0.13, 0.84], W6: [0.38, 0.84], W7: [0.62, 0.84], W8: [0.87, 0.84]
+};
+function computeLayout(W, H) {
+var areaH = H - STRIP_H;
+var narrow = W < 560;
+var map = narrow ? NARROW : WIDE;
+var r = Math.round(Math.max(14, Math.min(24, Math.min(W, areaH) * 0.055)));
+var padX = r + (narrow ? 26 : 30), padTop = r + 6, padBot = r + 22;
+var nodes = {};
+IDS.forEach(function (id) {
+var p = map[id];
+nodes[id] = { id: id, x: Math.round(padX + p[0] * (W - 2 * padX)), y: Math.round(padTop + p[1] * (areaH - padTop - padBot)), r: r };
+});
+return { W: W, H: H, areaH: areaH, narrow: narrow, r: r, nodes: nodes, idPx: 12, subPx: narrow ? 10 : 11, pkPx: 10 };
+}
+function nodeRects(layout) {
+var out = [];
+IDS.forEach(function (id) {
+var n = layout.nodes[id];
+out.push({ x: n.x - n.r, y: n.y - n.r, w: 2 * n.r, h: 2 * n.r, kind: 'node', id: id });
+var sw = Math.max(textWidth('CORRUPT', layout.subPx) + 6, 2 * n.r); // longest sub-label
+out.push({ x: n.x - sw / 2, y: n.y + n.r + 2, w: sw, h: layout.subPx + 4, kind: 'sub', id: id });
+});
+return out;
+}
+function overlap(a, b) { return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; }
+function inside(a, W, H) { return a.x >= 0 && a.y >= 0 && a.x + a.w <= W && a.y + a.h <= H; }
+function placeLabels(items, obstacles, W, H, px) {
+var placed = [], taken = obstacles.slice();
+var hgt = px + 4;
+items.forEach(function (it) {
+var w = textWidth(it.text, px) + 6;
+var c = [[6, -hgt - 4], [6, 6], [-w - 6, -hgt - 4], [-w - 6, 6], [-w / 2, -hgt - 8], [-w / 2, 8], [10, -hgt / 2], [-w - 10, -hgt / 2]];
+for (var i = 0; i < c.length; i++) {
+var rct = { x: Math.round(it.x + c[i][0]), y: Math.round(it.y + c[i][1]), w: w, h: hgt, text: it.text, kind: 'pk', ref: it.ref };
+if (!inside(rct, W, H)) continue;
+var hit = false;
+for (var j = 0; j < taken.length; j++) if (overlap(rct, taken[j])) { hit = true; break; }
+if (!hit) { placed.push(rct); taken.push(rct); break; }
+}
+});
+return placed;
+}
+function frameAt(trace, t, opts) {
+opts = opts || {};
+var maxLabels = opts.maxLabels || 6;
+var live = [];
+var pk = trace.pk;
+for (var i = 0; i < pk.length; i++) {
+var p = pk[i];
+if (p[2] > t) break;
+if (p[3] >= t) live.push(p);
+}
+var mk = trace.mk, act = { paused: {}, dead: {}, scc: null, corrupt: {}, fenced: {}, partition: null, log: [] };
+for (var k = 0; k < mk.length; k++) {
+var m = mk[k];
+if (m.t > t) break;
+act.log.push(m);
+if (m.type === 'pause' && t < m.t + m.dur) m.nodes.forEach(function (n) { act.paused[n] = 1; });
+if (m.type === 'crash') m.nodes.forEach(function (n) { act.dead[n] = 1; });
+if (m.type === 'restart') m.nodes.forEach(function (n) { delete act.dead[n]; });
+if (m.type === 'scc' && t < m.t + 1600) act.scc = m.nodes;
+if (m.type === 'corrupt' && t < m.t + 1400) m.nodes.forEach(function (n) { act.corrupt[n] = 1; });
+if ((m.type === 'fenced' || m.type === 'preempt' || m.type === 'dlq' || m.type === 'sweep') && t < m.t + 1000) m.nodes.forEach(function (n) { act.fenced[n] = 1; });
+if (m.type === 'partition') act.partition = { nodes: m.nodes, until: m.t + m.dur };
+if (m.type === 'heal') act.partition = null;
+}
+if (act.partition && t > act.partition.until) act.partition = null;
+return { packets: live, act: act, labelCandidates: live.slice(-maxLabels) };
+}
+function frameLabels(layout, frame) {
+var items = frame.labelCandidates.map(function (p, i) {
+var a = layout.nodes[IDS[p[0]]], b = layout.nodes[IDS[p[1]]];
+var f = Math.min(1, Math.max(0, (frame.t - p[2]) / Math.max(1, p[3] - p[2])));
+return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, text: String(p[5]).slice(0, 18), ref: i };
+});
+return placeLabels(items, nodeRects(layout), layout.W, layout.areaH, layout.pkPx);
+}
+function subLabel(id, act) {
+if (act.dead[id]) return 'DEAD';
+if (act.paused[id]) return 'GC';
+if (act.corrupt[id]) return 'CORRUPT';
+if (act.fenced[id]) return 'BLOCK';
+return '';
+}
+function Renderer(canvas) { this.canvas = canvas; this.ctx = canvas.getContext ? canvas.getContext('2d') : null; this.layout = null; this.colors = null; }
+Renderer.prototype.resize = function (containerW) {
+var s = canvasSize(containerW), dpr = (typeof devicePixelRatio === 'number' ? devicePixelRatio : 1) || 1;
+this.canvas.style.height = s.h + 'px';
+this.canvas.width = Math.round(s.w * dpr); this.canvas.height = Math.round(s.h * dpr);
+if (this.ctx) this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+this.layout = computeLayout(s.w, s.h);
+return s;
+};
+Renderer.prototype.readColors = function (el) {
+var cs = getComputedStyle(el), g = function (n) { return cs.getPropertyValue(n).trim(); };
+this.colors = { bg: g('--canvas'), ink: g('--ink'), muted: g('--muted'), line: g('--line'), accent: g('--accent'), danger: g('--danger'), warn: g('--warn'), panel: g('--panel'), pk: g('--pk'), mono: g('--mono') || 'monospace' };
+};
+Renderer.prototype.draw = function (trace, t, horizon) {
+var ctx = this.ctx, L = this.layout, C = this.colors;
+if (!ctx || !L || !C) return null;
+var W = L.W, H = L.H, fr = frameAt(trace, t);
+fr.t = t;
+ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+var act = fr.act;
+// partition boundary: dashed outline around the minority side
+if (act.partition) {
+ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = C.danger; ctx.lineWidth = 1.5;
+act.partition.nodes.forEach(function (id) { var n = L.nodes[id]; if (!n) return; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 7, 0, Math.PI * 2); ctx.stroke(); });
+ctx.restore();
+}
+// faint links ledger/coordinators
+ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+['C1', 'C2', 'L'].forEach(function (hub) {
+IDS.forEach(function (id) { if (id[0] !== 'W') return; var a = L.nodes[hub], b = L.nodes[id]; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.globalAlpha = 0.35; ctx.stroke(); ctx.globalAlpha = 1; });
+});
+// SCC wait-for cycle
+if (act.scc && act.scc.length > 1) {
+ctx.save(); ctx.strokeStyle = C.accent; ctx.lineWidth = 2.5;
+for (var i = 0; i < act.scc.length; i++) {
+var a = L.nodes[act.scc[i]], b = L.nodes[act.scc[(i + 1) % act.scc.length]];
+if (!a || !b) continue;
+arrow(ctx, a, b);
+}
+ctx.restore();
+}
+// packets
+fr.packets.forEach(function (p) {
+var a = L.nodes[IDS[p[0]]], b = L.nodes[IDS[p[1]]];
+var f = Math.min(1, Math.max(0, (t - p[2]) / Math.max(1, p[3] - p[2])));
+if (p[6]) { // dropped: travels to the midpoint and dies there
+var fm = Math.min(f, 0.5), x = a.x + (b.x - a.x) * fm, y = a.y + (b.y - a.y) * fm;
+ctx.strokeStyle = C.danger; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 4, y - 4); ctx.lineTo(x + 4, y + 4); ctx.moveTo(x + 4, y - 4); ctx.lineTo(x - 4, y + 4); ctx.stroke();
+return;
+}
+var k = KIND_NAMES[p[4]];
+ctx.fillStyle = (k === 'write') ? C.accent : (k === 'nack' || k === 'err' || k === 'abort') ? C.danger : C.pk;
+ctx.beginPath(); ctx.arc(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f, k === 'hb' ? 2.5 : 3.5, 0, Math.PI * 2); ctx.fill();
+});
+// nodes
+ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+IDS.forEach(function (id) {
+var n = L.nodes[id], dead = act.dead[id], paused = act.paused[id], bad = act.corrupt[id];
+ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+ctx.fillStyle = C.panel; ctx.fill();
+ctx.lineWidth = bad ? 3 : 1.8;
+ctx.strokeStyle = bad ? C.danger : (act.scc && act.scc.indexOf(id) >= 0) ? C.accent : (id[0] === 'W' ? C.muted : C.ink);
+if (paused) ctx.setLineDash([4, 3]);
+ctx.stroke(); ctx.setLineDash([]);
+ctx.fillStyle = dead ? C.muted : C.ink;
+ctx.font = '700 ' + L.idPx + 'px ' + C.mono;
+ctx.fillText(id, n.x, n.y + 0.5);
+if (dead) { ctx.strokeStyle = C.danger; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(n.x - n.r * 0.7, n.y - n.r * 0.7); ctx.lineTo(n.x + n.r * 0.7, n.y + n.r * 0.7); ctx.stroke(); }
+var s = subLabel(id, act);
+if (s) {
+ctx.font = '700 ' + L.subPx + 'px ' + C.mono;
+ctx.fillStyle = (dead || bad) ? C.danger : paused ? C.warn : C.accent;
+ctx.fillText(s, n.x, n.y + n.r + 2 + (L.subPx + 4) / 2);
+}
+});
+// packet labels (collision-free)
+var labels = frameLabels(L, fr);
+ctx.font = L.pkPx + 'px ' + C.mono; ctx.textAlign = 'left';
+labels.forEach(function (r) {
+ctx.fillStyle = C.panel; ctx.globalAlpha = 0.92; ctx.fillRect(r.x, r.y, r.w, r.h); ctx.globalAlpha = 1;
+ctx.fillStyle = C.ink; ctx.fillText(r.text, r.x + 3, r.y + r.h / 2 + 0.5);
+});
+// timeline strip with corruption ticks and playhead
+var y0 = L.areaH, sw = W - 24;
+ctx.fillStyle = C.line; ctx.fillRect(12, y0 + 14, sw, 2);
+trace.mk.forEach(function (m) {
+if (m.type !== 'corrupt' && m.type !== 'fenced' && m.type !== 'partition' && m.type !== 'scc') return;
+ctx.fillStyle = m.type === 'corrupt' ? C.danger : C.accent;
+ctx.fillRect(12 + sw * Math.min(1, m.t / horizon) - 1, y0 + 7, 2, 16);
+});
+ctx.fillStyle = C.ink; ctx.fillRect(12 + sw * Math.min(1, t / horizon) - 1.5, y0 + 4, 3, 22);
+fr.labels = labels;
+return fr;
+};
+function arrow(ctx, a, b) {
+var dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / d, uy = dy / d;
+var sx = a.x + ux * (a.r + 3), sy = a.y + uy * (a.r + 3), ex = b.x - ux * (b.r + 4), ey = b.y - uy * (b.r + 4);
+ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - ux * 9 - uy * 5, ey - uy * 9 + ux * 5); ctx.lineTo(ex - ux * 9 + uy * 5, ey - uy * 9 - ux * 5); ctx.closePath(); ctx.fillStyle = ctx.strokeStyle; ctx.fill();
+}
+function Player(env, onFrame) {
+this.env = env; this.onFrame = onFrame; this.t = 0; this.horizon = 1; this.speed = 1; this.playing = false;
+this.visible = true; this.raf = 0; this.last = 0; this.frames = 0;
+var self = this;
+this._tick = function (ts) { self.tick(ts); };
+if (env.IntersectionObserver && env.target) {
+this.io = new env.IntersectionObserver(function (entries) {
+entries.forEach(function (e) { self.visible = e.isIntersecting; });
+self.sync();
+}, { threshold: 0.05 });
+this.io.observe(env.target);
+}
+}
+Player.prototype.load = function (horizon) { this.t = 0; this.horizon = horizon; this.onFrame(this.t); };
+Player.prototype.running = function () { return this.playing && this.visible && !(this.env.document && this.env.document.hidden); };
+Player.prototype.sync = function () {
+if (this.running()) { if (!this.raf) { this.last = 0; this.raf = this.env.requestAnimationFrame(this._tick); } }
+else if (this.raf) { this.env.cancelAnimationFrame(this.raf); this.raf = 0; }
+};
+Player.prototype.play = function () { if (this.t >= this.horizon) this.t = 0; this.playing = true; this.sync(); };
+Player.prototype.pause = function () { this.playing = false; this.sync(); };
+Player.prototype.seek = function (t) { this.t = Math.max(0, Math.min(this.horizon, t)); this.onFrame(this.t); };
+Player.prototype.tick = function (ts) {
+this.raf = 0;
+if (!this.running()) return;
+if (this.last) this.t += (ts - this.last) * this.speed;
+this.last = ts; this.frames++;
+if (this.t >= this.horizon) { this.t = this.horizon; this.playing = false; }
+this.onFrame(this.t);
+if (this.running()) this.raf = this.env.requestAnimationFrame(this._tick);
+};
+return {
+IDS: IDS, KIND_NAMES: KIND_NAMES, STRIP_H: STRIP_H, textWidth: textWidth, canvasSize: canvasSize, computeLayout: computeLayout,
+nodeRects: nodeRects, overlap: overlap, inside: inside, placeLabels: placeLabels, frameAt: frameAt, frameLabels: frameLabels,
+Renderer: Renderer, Player: Player
+};
+});
+</script>
+<script>
+{
+  const E = window.SimEngine, I = window.Incidents, T = window.Topology;
+  const $ = (id) => document.getElementById(id);
+  // ?embed=1 : read-only blog embed. Knobs are shown but locked, nothing is written to
+  // localStorage, and the reader flips between the incident and the reference rescue config.
+  // Optional: &stage=1..10, &view=incident|rescue, &theme=light|dark.
+  const Q = new URLSearchParams(location.search);
+  const EMBED = Q.get('embed') === '1';
+  const mem = {};
+  const store = EMBED ? {
+    get(k, d) { return k in mem ? mem[k] : d; },
+    set(k, v) { mem[k] = v; }
+  } : {
+    get(k, d) { try { const v = localStorage.getItem('dce09:' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('dce09:' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
+  };
+  if (EMBED) {
+    const st = parseInt(Q.get('stage'), 10);
+    if (st >= 1 && st <= I.STAGES.length) mem.stage = st - 1;
+    const th = Q.get('theme'); if (th === 'light' || th === 'dark') mem.theme = th;
+    document.documentElement.classList.add('embed');
+    $('embedOpen').hidden = false;
+    $('viewSw').hidden = false;
+    $('seedRow').hidden = true; $('actionRow').hidden = true;
+    $('knobsTitle').textContent = '구성 · 읽기 전용 비교';
+  }
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const state = { idx: store.get('stage', 0) | 0, cfg: null, result: null, cleared: store.get('cleared', {}), theme: store.get('theme', 'auto'), view: EMBED && Q.get('view') === 'rescue' ? 'rescue' : 'incident' };
+  if (!(state.idx >= 0 && state.idx < I.STAGES.length)) state.idx = 0;
+
+  const canvas = $('topo'), renderer = new T.Renderer(canvas);
+  let emptyTrace = { pk: [], mk: [], sr: {} };
+  const player = new T.Player({
+    requestAnimationFrame: (f) => requestAnimationFrame(f),
+    cancelAnimationFrame: (h) => cancelAnimationFrame(h),
+    IntersectionObserver: window.IntersectionObserver,
+    document: document,
+    target: canvas
+  }, drawAt);
+  document.addEventListener('visibilitychange', () => player.sync());
+
+  function applyTheme() {
+    const root = document.documentElement;
+    if (state.theme === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', state.theme);
+    $('themeBtn').textContent = '테마: ' + ({ auto: '자동', light: '라이트', dark: '다크' })[state.theme];
+    renderer.readColors(root);
+    drawAt(player.t);
+  }
+  $('themeBtn').addEventListener('click', () => {
+    state.theme = state.theme === 'auto' ? 'light' : state.theme === 'light' ? 'dark' : 'auto';
+    store.set('theme', state.theme); applyTheme();
+  });
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', () => { renderer.readColors(document.documentElement); drawAt(player.t); });
+  }
+
+  function stage() { return I.STAGES[state.idx]; }
+  function renderStages() {
+    $('stages').innerHTML = I.STAGES.map((s, i) =>
+      '<button type="button" class="stage-btn" data-i="' + i + '"' + (i === state.idx ? ' aria-current="true"' : '') + '>' +
+      '<span class="no">' + s.code + '</span><span class="nm">' + esc(s.short) + '</span><span class="ok">' + (state.cleared[s.id] ? '✓' : '') + '</span></button>'
+    ).join('');
+  }
+  $('stages').addEventListener('click', (e) => {
+    const b = e.target.closest('.stage-btn'); if (!b) return;
+    selectStage(+b.dataset.i);
+  });
+
+  function knobValueText(k, v) {
+    if (k.type === 'toggle') return v ? '켜짐' : '꺼짐';
+    if (k.type === 'select') { const o = k.options.find((x) => x[0] === v); return o ? o[1] : String(v); }
+    if (k.id === 'maxAttempts' && v >= 13) return '무한';
+    return v + (k.unit || '');
+  }
+  function renderKnobs() {
+    const s = stage();
+    $('knobs').innerHTML = s.knobs.map((k) => {
+      const v = state.cfg[k.id], id = 'k_' + k.id, dis = EMBED ? ' disabled' : '';
+      if (k.type === 'toggle') {
+        return '<div class="knob"><button type="button" class="toggle" id="' + id + '" data-k="' + k.id + '" aria-pressed="' + (!!v) + '"' + dis + '>' +
+          '<span>' + esc(k.label) + '</span><span class="state">' + (v ? '켜짐' : '꺼짐') + '</span></button></div>';
+      }
+      if (k.type === 'select') {
+        return '<div class="knob"><label for="' + id + '"><span>' + esc(k.label) + '</span></label><select id="' + id + '" data-k="' + k.id + '"' + dis + '>' +
+          k.options.map((o) => '<option value="' + esc(o[0]) + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select></div>';
+      }
+      return '<div class="knob"><label for="' + id + '"><span>' + esc(k.label) + '</span><span class="val" id="' + id + '_v">' + esc(knobValueText(k, v)) + '</span></label>' +
+        '<input type="range" id="' + id + '" data-k="' + k.id + '" min="' + k.min + '" max="' + k.max + '" step="' + k.step + '" value="' + v + '"' + dis + '></div>';
+    }).join('');
+  }
+  $('knobs').addEventListener('click', (e) => {
+    const b = e.target.closest('.toggle'); if (!b || EMBED) return;
+    const k = b.dataset.k; state.cfg[k] = !state.cfg[k];
+    b.setAttribute('aria-pressed', String(state.cfg[k])); b.querySelector('.state').textContent = state.cfg[k] ? '켜짐' : '꺼짐';
+    saveCfg();
+  });
+  $('knobs').addEventListener('input', (e) => {
+    const el = e.target, k = el.dataset.k; if (!k || EMBED) return;
+    const def = stage().knobs.find((x) => x.id === k);
+    state.cfg[k] = def.type === 'range' ? +el.value : el.value;
+    const vEl = $('k_' + k + '_v'); if (vEl) vEl.textContent = knobValueText(def, state.cfg[k]);
+    saveCfg();
+  });
+  function saveCfg() { const all = store.get('cfg', {}); all[stage().id] = state.cfg; store.set('cfg', all); }
+
+  function selectStage(i) {
+    state.idx = i; store.set('stage', i);
+    const s = stage(), saved = store.get('cfg', {})[s.id];
+    state.cfg = EMBED ? configFor(s, state.view) : Object.assign(I.defaultsFor(s), saved || {});
+    $('stageTag').textContent = 'STAGE ' + s.code;
+    $('stageTitle').textContent = s.title;
+    $('stageBrief').textContent = s.brief;
+    $('hint').textContent = s.hint; $('hint').hidden = true; $('hintBtn').setAttribute('aria-expanded', 'false');
+    renderStages(); renderKnobs();
+    run();
+  }
+  function configFor(s, view) { return Object.assign(I.defaultsFor(s), view === 'rescue' ? s.reference : {}); }
+  $('viewSw').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-view]'); if (!b || !EMBED) return;
+    state.view = b.dataset.view;
+    for (const x of $('viewSw').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
+    state.cfg = configFor(stage(), state.view); renderKnobs(); run();
+  });
+  $('hintBtn').addEventListener('click', () => {
+    const h = $('hint'); h.hidden = !h.hidden; $('hintBtn').setAttribute('aria-expanded', String(!h.hidden));
+  });
+  $('resetBtn').addEventListener('click', () => { state.cfg = I.defaultsFor(stage()); saveCfg(); renderKnobs(); run(); });
+  $('seedBtn').addEventListener('click', () => { $('seedIn').value = 1 + Math.floor(Math.random() * 4294967294); run(); });
+  $('seedIn').addEventListener('change', run);
+  $('runBtn').addEventListener('click', run);
+
+  const MET = {
+    commits: '커밋', fenced: '펜싱 거부', recoveryMs: '고아 리스 회수', pauseMs: 'GC 정지', committed: '커밋', wasted: '되돌린 비용', minCost: '최소 비용',
+    steals: '락 강탈', detections: 'SCC 감지', victims: '선점 피해자', balanceSum: '잔액 합계', finishMs: '완료 시각', completed: '완료', goodputPct: '완료율 %',
+    peakWaitMs: '최대 큐 대기', attempts: '총 시도', gaveUp: '포기', deduped: '멱등 중복 제거', lastDoneMs: '마지막 완료', quorum: '정족수', total: '전체',
+    completionPct: '완료율 %', commitsDuringPartition: '파티션 중 커밋', minority: '소수 측', jobs: '완료 작업', swept: '스윕 회수', falseSweeps: '산 홀더 스윕',
+    maxOrphanMs: '최장 고아 시간', primaryHitsDuringOutage: '고갈 중 주력 호출', timeouts: '타임아웃', lateDropped: '늦은 결과 폐기', breakerOpens: '브레이커 개방',
+    writes: '유효 쓰기', handovers: '리스 인계', expected: '기대 처리', lost: '유실', quarantined: 'DLQ 격리', poisonQuarantined: '독성 격리', falseQuarantine: '오격리',
+    crashes: '소비자 크래시', produced: '생산', delivered: '전달', rejected: '429 거절', peakMemMB: '최대 메모리 MB', ooms: 'OOM', p99Ms: 'p99 버퍼 지연',
+    zombieFenced: '좀비 쓰기 차단', zombieWrote: '좀비 쓰기 시도', peakLeaderWaitMs: '리더 최대 대기'
+  };
+  const KIND = { 'stale-overwrite': '만료 리스 덮어쓰기', 'lost-update': '갱신 유실', 'duplicate-apply': '중복 반영', 'split-brain': '스플릿 브레인 이중 커밋', 'lost-message': '메시지 유실' };
+  const fmt = (v) => typeof v === 'boolean' ? (v ? '예' : '아니오') : typeof v === 'number' ? (Number.isInteger(v) ? v : v.toFixed(2)) : String(v);
+
+  function run() {
+    const s = stage(), seed = Math.max(1, Math.min(4294967295, Math.floor(+$('seedIn').value || 1)));
+    $('seedIn').value = seed;
+    const r = E.runIncident(s, Object.assign({}, state.cfg), seed);
+    state.result = r;
+    const v = $('verdict');
+    if (r.win) {
+      v.className = 'verdict win'; v.textContent = '진압 성공 · 데이터 손상 0건';
+      if (!state.cleared[s.id]) { state.cleared[s.id] = 1; store.set('cleared', state.cleared); renderStages(); }
+    } else if (r.corrupted) {
+      v.className = 'verdict lose'; v.textContent = '데이터 손상 ' + r.corruptions.length + '건 · ' + (KIND[r.corruptions[0].kind] || r.corruptions[0].kind);
+    } else if (r.hang) {
+      v.className = 'verdict lose'; v.textContent = '엔진 이벤트 한도 초과';
+    } else {
+      v.className = 'verdict lose'; v.textContent = '손상은 없지만 목표 미달';
+    }
+    const checks = [{ label: '데이터 손상 0건', ok: !r.corrupted, value: r.corruptions.length + '건' }].concat(r.checks);
+    $('checks').innerHTML = checks.map((c) => '<li><span class="' + (c.ok ? 'y' : 'n') + '">' + (c.ok ? '✓' : '✕') + '</span><span>' + esc(c.label) + '</span><span class="v">' + esc(c.value) + '</span></li>').join('');
+    $('metrics').innerHTML = Object.keys(r.metrics).filter((k) => k !== 'goodput' && k !== 'completion').map((k) =>
+      '<div><span>' + esc(MET[k] || k) + '</span><span>' + esc(fmt(r.metrics[k])) + '</span></div>').join('') +
+      '<div><span>이벤트 수</span><span>' + r.events + '</span></div>' + (EMBED ? '' : '<div><span>재현 코드(동일 시드)</span><span>' + r.hash.toString(16) + '</span></div>') + '';
+    $('lesson').hidden = !r.win; $('lesson').textContent = r.win ? s.lesson : '';
+    $('scrub').max = String(Math.round(s.horizon));
+    player.pause(); player.load(s.horizon);
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce) { player.play(); }
+    updatePlayBtn();
+  }
+
+  let lastLogLen = -1;
+  function drawAt(t) {
+    const r = state.result, s = stage();
+    const fr = renderer.draw(r ? r.trace : emptyTrace, t, s ? s.horizon : 1);
+    window.__dce09Frame = fr; // read by the browser layout audit
+    $('timeLbl').textContent = 't=' + Math.round(t) + 'ms';
+    if (document.activeElement !== $('scrub')) $('scrub').value = String(Math.round(t));
+    if (fr && fr.act.log.length !== lastLogLen) {
+      lastLogLen = fr.act.log.length;
+      const items = fr.act.log.slice(-60).reverse();
+      $('log').innerHTML = items.map((m) => '<div class="' + (m.type === 'corrupt' ? 'c' : (m.type === 'fenced' || m.type === 'scc' || m.type === 'dlq' || m.type === 'preempt') ? 'a' : '') + '">' +
+        String(Math.round(m.t)).padStart(5, ' ') + 'ms ' + esc(m.text) + '</div>').join('');
+    }
+    if (!player.playing) updatePlayBtn();
+  }
+  function updatePlayBtn() { $('playBtn').textContent = player.playing ? '❚❚ 일시정지' : '▶ 재생'; }
+  $('playBtn').addEventListener('click', () => { if (player.playing) player.pause(); else player.play(); updatePlayBtn(); });
+  $('restartBtn').addEventListener('click', () => { player.seek(0); player.play(); updatePlayBtn(); });
+  $('speedSel').addEventListener('change', (e) => { player.speed = +e.target.value; });
+  $('scrub').addEventListener('input', (e) => { player.pause(); player.seek(+e.target.value); updatePlayBtn(); });
+
+  function resize() { renderer.resize($('canvasWrap').clientWidth); renderer.readColors(document.documentElement); drawAt(player.t); }
+  if (window.ResizeObserver) { const ro = new ResizeObserver(resize); ro.observe($('canvasWrap')); }
+  window.addEventListener('resize', resize);
+
+  resize();
+  applyTheme();
+  selectStage(state.idx);
+  function postEmbedHeight() {
+    try {
+      if (window.parent && window.parent !== window && window.location.origin && window.location.origin !== 'null') {
+        const h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+        window.parent.postMessage({ type: 'jhjoon-toy-height', height: h }, window.location.origin);
+      }
+    } catch (_) {}
+  }
+  window.addEventListener('message', (event) => {
+    if (event.origin !== window.location.origin) return;
+    const data = event.data;
+    if (!data || typeof data !== 'object' || data.type !== 'jhjoon-blog-theme') return;
+    if (data.theme === 'dark' || data.theme === 'light') {
+      state.theme = data.theme;
+      applyTheme();
+      postEmbedHeight();
+    }
+  });
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => postEmbedHeight()).observe(document.body);
+  }
+  document.addEventListener('click', () => window.setTimeout(postEmbedHeight, 60));
+  window.setTimeout(postEmbedHeight, 120);
+  try {
+    if (window.parent && window.parent !== window && window.location.origin && window.location.origin !== 'null') {
+      window.parent.postMessage({ type: 'jhjoon-toy-ready' }, window.location.origin);
+      postEmbedHeight();
+    }
+  } catch (_) {}
+  window.__dce09 = { player: player, layout: () => renderer.layout, embed: EMBED, ready: true };
+}
+</script>
+</body>
+</html>

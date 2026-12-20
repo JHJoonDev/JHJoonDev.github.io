@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; frame-src 'self'; connect-src 'none'; font-src 'self' data:; base-uri 'self'; form-action 'none'">
+  <title>미량 불순물 추리가 정반응 예측보다 어려운 이유: 브라우저로 옮긴 LC-MS 피크 탐정 시뮬레이터 · JHJoon</title>
+  <meta name="description" content="분석·QA 관점에서 0.05% 미지 피크를 추적하는 사고 과정을 공개 문헌 사례와 함께 결정론적 HRMS 정밀 질량·동위원소 패턴·MS/MS(CID) 6개 사건 시뮬레이터로 옮기고 검증 기준으로 확인한 기록입니다.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#FAF9F6">
+  <link rel="canonical" href="https://jhjoondev.github.io/posts/2026-12-13-lcms-peak-detective-chemoinfo-sim/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="JHJoon — Playable Tech Notes" href="../../rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="JHJoon">
+  <meta property="og:title" content="미량 불순물 추리가 정반응 예측보다 어려운 이유: 브라우저로 옮긴 LC-MS 피크 탐정 시뮬레이터 · JHJoon">
+  <meta property="og:description" content="분석·QA 관점에서 0.05% 미지 피크를 추적하는 사고 과정을 공개 문헌 사례와 함께 결정론적 HRMS 정밀 질량·동위원소 패턴·MS/MS(CID) 6개 사건 시뮬레이터로 옮기고 검증 기준으로 확인한 기록입니다.">
+  <meta property="og:url" content="https://jhjoondev.github.io/posts/2026-12-13-lcms-peak-detective-chemoinfo-sim/">
+  <meta property="og:image" content="https://jhjoondev.github.io/assets/og/2026-12-13-lcms-peak-detective-chemoinfo-sim.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="미량 불순물 추리가 정반응 예측보다 어려운 이유: 브라우저로 옮긴 LC-MS 피크 탐정 시뮬레이터 · JHJoon">
+  <meta name="twitter:description" content="분석·QA 관점에서 0.05% 미지 피크를 추적하는 사고 과정을 공개 문헌 사례와 함께 결정론적 HRMS 정밀 질량·동위원소 패턴·MS/MS(CID) 6개 사건 시뮬레이터로 옮기고 검증 기준으로 확인한 기록입니다.">
+  <meta name="twitter:image" content="https://jhjoondev.github.io/assets/og/2026-12-13-lcms-peak-detective-chemoinfo-sim.png">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <script defer src="../../assets/theme_toggle.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "미량 불순물 추리가 정반응 예측보다 어려운 이유: 브라우저로 옮긴 LC-MS 피크 탐정 시뮬레이터",
+  "alternativeHeadline": "단동위원소 M+2(3:1)·ΔDa 질량차·Carry-over 계보를 외부 서버 0건의 Zero-CDN 분석실로 구현한 기록",
+  "description": "분석·QA 관점에서 0.05% 미지 피크를 추적하는 사고 과정을 공개 문헌 사례와 함께 결정론적 HRMS 정밀 질량·동위원소 패턴·MS/MS(CID) 6개 사건 시뮬레이터로 옮기고 검증 기준으로 확인한 기록입니다.",
+  "image": [
+    "https://jhjoondev.github.io/assets/og/2026-12-13-lcms-peak-detective-chemoinfo-sim.png"
+  ],
+  "datePublished": "2026-12-13T17:20:00+09:00",
+  "dateModified": "2026-12-13T17:20:00+09:00",
+  "inLanguage": "ko-KR",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://jhjoondev.github.io/posts/2026-12-13-lcms-peak-detective-chemoinfo-sim/"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "JHJoon",
+    "url": "https://github.com/JHJoonDev"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "JHJoon",
+    "url": "https://jhjoondev.github.io/"
+  },
+  "keywords": "Chemoinformatics, LCMS, PharmaQA, PlayableBlog, ZeroCDN"
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="../../index.html">
+        <span class="brand-name">JHJoon</span>
+        <span class="brand-sub">Pharma QA → Chemoinformatics &amp; AI Agent Builder · Playable Tech Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a class="nav-link" href="../../index.html">글 목록</a>
+        <a class="nav-link" href="../../arcade/index.html">장난감 오락실</a>
+        <a class="nav-link" href="../../museum/index.html">분자 박물관</a>
+        <a class="nav-link" href="../../rss.xml">RSS</a>
+        <a class="nav-link" href="https://github.com/JHJoonDev" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        
+        <button type="button" class="theme-btn" id="themeToggle" aria-label="라이트 다크 테마 전환" aria-pressed="false">다크 모드</button>
+      </nav>
+    </div>
+  </header>
+  <main id="mainContent" class="post-shell">
+    <article>
+      <header class="article-narrow post-header">
+        <p class="post-meta-line">
+          Playable Toys · Bio × AI<span class="post-meta-sep" aria-hidden="true">·</span><time datetime="2026-12-13">2026-12-13</time><span class="post-meta-sep" aria-hidden="true">·</span>읽기 약 7분
+        </p>
+        <h1 class="post-title">미량 불순물 추리가 정반응 예측보다 어려운 이유: 브라우저로 옮긴 LC-MS 피크 탐정 시뮬레이터</h1>
+        <p class="post-subtitle">단동위원소 M+2(3:1)·ΔDa 질량차·Carry-over 계보를 외부 서버 0건의 Zero-CDN 분석실로 구현한 기록</p>
+        <div class="post-utility-bar">
+          <div class="post-byline">
+            <span>JHJoon</span>
+            <span class="post-byline-role">Pharma QA → Chemoinformatics &amp; AI Agent Builder</span>
+          </div>
+          <div class="post-utility-actions">
+            <a class="post-utility-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjhjoondev.github.io%2Fposts%2F2026-12-13-lcms-peak-detective-chemoinfo-sim%2F" target="_blank" rel="noopener noreferrer">LinkedIn 공유 ↗</a>
+            <button type="button" class="post-utility-btn btn-copy-link" data-copy-url="https://jhjoondev.github.io/posts/2026-12-13-lcms-peak-detective-chemoinfo-sim/" data-default-label="링크 복사">링크 복사</button>
+          </div>
+        </div>
+      </header>
+      
+    <section class="stage-breakout" aria-label="라이브 플레이 스테이지">
+      <div class="playable-stage">
+        <div class="stage-bar">
+          <span class="stage-title">
+            <span class="live-dot" aria-hidden="true"></span>
+            🔬 LIVE PLAYABLE TOY #03 · LC-MS Peak Detective
+          </span>
+          <div class="stage-controls">
+            <span id="focusFeedback" class="focus-feedback" role="status" aria-live="polite"></span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnFocusToy">시뮬레이터 포커스(단축키 H)</button>
+            <a class="btn btn-primary btn-sm" href="../../play/03-lcms-peak-detective/index.html" target="_blank" rel="noopener noreferrer">⛶ 새 탭 전체화면으로 크게 열기 ↗</a>
+          </div>
+        </div>
+        <div class="stage-viewport is-tall">
+          <iframe id="toyStageFrame" class="stage-iframe" src="../../play/03-lcms-peak-detective/index.html" title="LC-MS Peak Detective 인터랙티브 웹 장난감" allow="autoplay"></iframe>
+        </div>
+        <div class="stage-tip">
+          <span class="tip-desktop">💡 플레이 팁: 크로마토그램에서 미지 피크를 클릭한 뒤 [희석액 대조군] 전환, [M+2 동위원소 패턴] 비교, [CID 충돌 에너지 슬라이더(10~45 eV)]를 조절해 용의자·발생 경로·CAPA를 추리해 보세요.</span>
+          <span class="tip-mobile">📱 모바일 팁: 크로마토그램의 미지 피크를 터치해 MS1/MS2 스펙트럼을 확인하고, 희석액 대조군과 충돌 에너지 슬라이더를 옮겨 범인을 좁혀 보세요. 넓게 보려면 [⛶ 새 탭 전체화면]을 눌러 보세요.</span>
+        </div>
+      </div>
+    </section>
+      <div class="article-narrow prose">
+        <p>제약 분석·QA 현장에서 ICH Q3A(R2) 원료의약품 유연물질 가이드라인의 보고 기준(최대일일투여량 2g 이하 0.05%, 2g 초과 0.03%)을 넘는 <strong>0.18%~0.22% 미지 피크</strong>가 잡혀 원인 조사나 OOS(규격 일탈) 검토에 들어갈 때 가장 막막한 순간이 찾아옵니다. 보고 기준을 넘겼다고 바로 OOS로 확정되는 것은 아니지만, 확인·규명 기준과 내부 관리 기준에 따라 LC-MS 크로마토그램의 미지 피크 정체와 발생 경로를 근거 있게 좁혀야 하기 때문입니다.</p>
+
+<p>주반응(정반응) 예측 모델은 이미 수백만 건의 반응 데이터베이스로 학습할 수 있습니다. 하지만 0.1% 미량 불순물은 교과서 반응식 바깥에서 나타나는 경우가 많아, 공개 공정 문헌과 사례 보고에서도 전형적인 경로들이 반복해 다뤄집니다. 산성 메탄올 희석액에 시료를 24시간 세워 둔 사이 바이알 안에서 에스터화가 진행되는 분석 아티팩트부터, 문헌에 자주 나오는 고온(110 °C) 용매(DMF) 미량 분해 유래 디메틸아민의 아릴 플루오라이드 치환, 두 단계 전 합성 중간체에서 넘어오는 그림자 불순물(Carry-over)이 대표적입니다.</p>
+
+<p>이런 미지 피크 추리 과정을 문서로만 읽으면 실제 크로마토그램 앞에서 여전히 막막해지기 쉽습니다. 그래서 이번에는 고양이 사옥(<code>#01</code>)에 이어, <strong>브라우저 안에서 직접 크로마토그램 피크를 클릭하고 충돌 에너지(CID)를 조절하며 0.1% 미지 피크의 단서를 좁혀 보는 시뮬레이터(<code>#03 LC-MS Peak Detective</code>)</strong>를 AI 코딩 에이전트와 함께 외부 서버 요청 0건의 Zero-CDN 웹 장난감으로 만들었습니다.</p>
+
+<h2>왜 단순 퀴즈가 아니라 물리 계산 엔진을 넣었나</h2>
+
+<p>보통 웹용 화학 퀴즈는 미리 그려 둔 이미지 몇 장을 바꿔 끼우는 식으로 만듭니다. 그렇게 만들면 충돌 에너지 슬라이더를 움직이거나 분자식을 바꿨을 때 스펙트럼이 살아 움직이지 않습니다. 현업 분석실에서 느끼는 &quot;단서를 하나씩 좁혀 가는 손맛&quot;을 살리려면 브라우저가 직접 질량과 동위원소 비율을 계산해야 했습니다.</p>
+
+<p>그래서 외부 화학 라이브러리 없이 순수 JavaScript(<code>spectrum-engine.js</code>)로 돌아가는 4가지 결정론적 계산 모듈 구현은 에이전트에게 맡겼고, 저는 정밀 질량을 IUPAC 원자량 표와 대조하고 염소(<code>Cl</code>) <code>3:1</code>·브롬(<code>Br</code>) <code>1:1</code> 동위원소 패턴과 대조군 피크 소멸을 검증 케이스로 고정해 확인했습니다.</p>
+
+<ul><li><strong>IUPAC 단동위원소 정밀 질량(<code>Exact Mass</code>) 계산기</strong>: 탄소(<code>12.0000000 Da</code>), 수소(<code>1.0078250 Da</code>), 질소·산소·불소·황·염소·브롬의 정밀 질량과 전자 질량(<code>0.0005486 Da</code>)을 반영해 <code>[M+H]+</code>, <code>[M+Na]+</code>, <code>[M-H]-</code> 이온과 주성분(API) 대비 정밀 질량차(<code>ΔDa</code>)를 소수점 넷째 자리까지 실시간 산출합니다.</li><li><strong>다항 분포 동위원소 패턴(<code>Isotope pattern</code>)</strong>: <code>³⁵Cl : ³⁷Cl ≈ 75.76% : 24.24%</code>(약 <code>3:1</code> 쌍둥이 피크)와 <code>⁷⁹Br : ⁸¹Br ≈ 50.69% : 49.31%</code>(약 <code>1:1</code>)처럼 할로겐 원자가 붙어 있는지 떨어져 나갔는지를 <code>M+2</code> 상대 강도로 즉시 판별할 수 있습니다.</li><li><strong>비대칭 크로마토그램(<code>EMG</code>) 및 대조군 분기</strong>: 가우시안과 지수 꼬리를 합친 피크 모델로 상대 머무름 시간(<code>RRT</code>)과 UV/TIC(총이온크로마토그램) 신호를 나란히 그리고, <strong>시료 희석액 대조군(<code>MeOH</code> vs <code>MeCN/H2O</code>)</strong>을 토글하면 분석 아티팩트 피크가 그 자리에서 <code>0.00%</code>로 사라지는 장면을 재현합니다.</li><li><strong>MS/MS(CID) 충돌 에너지 곡선</strong>: 슬라이더를 <code>10 eV</code>에서 <code>45 eV</code>로 올리면 모이온이 서서히 줄어들고 <code>-18.0106 Da(H2O)</code>나 <code>-32.0262 Da(CH3OH)</code> 같은 특징적 중성 탈락 조각 이온이 깨어납니다.</li></ul>
+
+<figure class="diagram-figure">
+  <svg viewBox="0 0 760 230" width="760" height="230" role="img" aria-label="LC-MS 미지 불순물 3중 단서 교차 검증 흐름도">
+    <rect x="8" y="8" width="744" height="214" rx="14" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.5"/>
+    <rect x="28" y="34" width="206" height="114" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+    <text x="131" y="62" text-anchor="middle" font-size="13" font-weight="800" fill="var(--accent)">단서 1 · 정밀 질량차 (ΔDa)</text>
+    <text x="131" y="88" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">+14.0157 Da (+CH2)</text>
+    <text x="131" y="109" text-anchor="middle" font-size="12" fill="var(--ink-muted)">+25.0516 Da (-F + NMe2)</text>
+    <text x="131" y="130" text-anchor="middle" font-size="12" fill="var(--ink-muted)">분자식 후보군 1차 압축</text>
+
+    <rect x="277" y="34" width="206" height="114" rx="12" fill="var(--surface)" stroke="var(--warm)" stroke-width="2"/>
+    <text x="380" y="62" text-anchor="middle" font-size="13" font-weight="800" fill="var(--warm)">단서 2 · M+2 동위원소 패턴</text>
+    <text x="380" y="88" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">³⁵Cl / ³⁷Cl (3:1) 소실 여부</text>
+    <text x="380" y="109" text-anchor="middle" font-size="12" fill="var(--ink-muted)">탈할로겐화·치환 반응 판독</text>
+    <text x="380" y="130" text-anchor="middle" font-size="12" fill="var(--ink-muted)">원소 조성 확증</text>
+
+    <rect x="526" y="34" width="206" height="114" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+    <text x="629" y="62" text-anchor="middle" font-size="13" font-weight="800" fill="var(--accent)">단서 3 · 대조군 &amp; CID MS/MS</text>
+    <text x="629" y="88" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">MeOH vs MeCN 피크 소멸</text>
+    <text x="629" y="109" text-anchor="middle" font-size="12" fill="var(--ink-muted)">-32.026 Da (MeOH 탈락)</text>
+    <text x="629" y="130" text-anchor="middle" font-size="12" fill="var(--ink-muted)">위치 이성질체·CAPA 확정</text>
+
+    <line x1="234" y1="91" x2="275" y2="91" stroke="var(--ink-muted)" stroke-width="2"/>
+    <line x1="483" y1="91" x2="524" y2="91" stroke="var(--ink-muted)" stroke-width="2"/>
+
+    <rect x="130" y="168" width="500" height="36" rx="9" fill="var(--accent)"/>
+    <text x="380" y="191" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">용의자 구조 + 발생 경로(아티팩트·부반응·캐리오버) + 재발 방지 대책(CAPA) 판결</text>
+  </svg>
+  <figcaption>LC-MS Peak Detective가 실제 제약 분석실의 3중 교차 검증 절차를 시뮬레이션하는 구조</figcaption>
+</figure>
+
+<h2>분석 관점과 공정 문헌 사례를 묶은 6개 사건 에피소드</h2>
+
+<p>시뮬레이터에 담은 6개 에피소드는 두 축으로 나누어 구성했습니다. 희석액 아티팩트(<code>EP-01</code>)와 질량수지 결손(<code>EP-05</code>)은 분석·밸리데이션 관점에서 자주 부딪히는 점검 포인트를 담았고, DMF 열분해(<code>EP-02</code>)·탈염소화(<code>EP-03</code>)·TEA 시약 혼입(<code>EP-04</code>)·중간체 공정 잔류(<code>Carry-over</code>, <code>EP-06</code>)은 공개 공정 문헌 사례를 바탕으로 만든 시나리오입니다. <code>ΔDa</code> 숫자 하나만 보면 헷갈리게 설계된 이성질체 함정을 배치해, 반드시 희석액 대조군이나 <code>MS/MS</code> 조각 이온을 함께 확인해야 만점을 받도록 만들었습니다.</p>
+
+<div class="table-block"><div class="table-scroll" tabindex="0" role="region" aria-label="표 (좁은 화면에서는 옆으로 밀어 보기)"><table><thead><tr><th>사건 코드</th><th>에피소드 제목</th><th>핵심 단서와 현장 교훈</th></tr></thead><tbody><tr><td><code>EP-01</code></td><td><strong>희석용매의 함정</strong></td><td><code>+14.0157 Da</code> 동질량 이성질체 경합. <code>MeCN/H2O</code> 대조군에서 피크 소멸 및 <code>-32.026 Da</code> 탈락으로 산성 메탄올 피셔 에스터화(분석 아티팩트) 판별</td></tr><tr><td><code>EP-02</code></td><td><strong>DMF 용매 속 보이지 않는 손</strong></td><td>고온·염기 조건에서 DMF 열분해로 생긴 미량 디메틸아민(<code>HNMe2</code>)이 아릴 플루오라이드를 치환(<code>SNAr</code>, <code>+25.0516 Da</code>)</td></tr><tr><td><code>EP-03</code></td><td><strong>사라진 3:1 염소 쌍둥이</strong></td><td>주성분에 선명하던 <code>M+2</code> 염소 <code>3:1</code> 패턴이 미지 피크에서 사라진 이유를 탈염소화·치환 경로로 역추적</td></tr><tr><td><code>EP-04</code></td><td><strong>TEA 염기 병 속 스파이</strong></td><td>시약 등급 트리에틸아민(TEA) 속 미량 디에틸아민 혼입이 만드는 비의도적 부산물 추적</td></tr><tr><td><code>EP-05</code></td><td><strong>증발한 질량수지 (SMB vs RMB)</strong></td><td>UV 254 nm에서는 보이지 않는 발색단 소실 분해물이 <code>TIC</code> 스캔에서 드러나며 질량수지 결손을 설명</td></tr><tr><td><code>EP-06</code></td><td><strong>2단계 전부터 따라온 그림자</strong></td><td>최종 반응이 아니라 2단계 앞 중간체의 미량 불순물이 그대로 공정 잔류(<code>Carry-over</code>)되어 반응한 계보 추적</td></tr></tbody></table></div><p class="table-scroll-hint" aria-hidden="true">옆으로 밀어 표 전체 보기 →</p></div>
+
+<h2>블로그와 장난감 사이의 깔끔한 경계 지키기</h2>
+
+<p><code>#01 고양이 사옥</code> 때 세운 원칙을 이번에도 그대로 유지했습니다. 장난감 원본 저장소는 수정하지 않고 읽기 전용 번들(<code>dist/index.html</code>, <code>styles.css</code>, <code>app.js</code>)만 추출해 블로그 <code>/play/03-lcms-peak-detective/</code>에 담습니다.</p>
+
+<p>여기에 두 가지 UX 디테일을 보탰습니다. 첫째, 블로그 상단의 <code>🌙 다크 / ☀️ 라이트</code> 버튼을 누르면 동일 출처(<code>window.location.origin</code>)를 검증한 <code>postMessage</code>로 임베드된 분석실 화면의 테마가 함께 전환됩니다. 둘째, 전체 파일이 <code>180 KB</code> 남짓한 정적 자산이라 외부 CDN이나 백엔드 서버 없이 GitHub Pages에서 즉시 열립니다.</p>
+
+<h2>함께 추가한 #02 Minitool Launchpad</h2>
+
+<p>이번 업데이트에서 장난감 오락실에는 두 번째 웹 장난감인 <strong><a href="../../play/02-minitool-launchpad/index.html">#02 ToyLabs 5-MiniTool Launchpad</a></strong>도 함께 올렸습니다. 백엔드 전송 없이 브라우저 안에서 바로 실행되는 5가지 초경량 업무 도구(<code>PasteForge</code> 마크다운 정리, <code>SlideRedact</code> 슬라이드 민감정보 가림·EXIF 제거, <code>CoA-CTD Diff</code> 시험성적서·허가문서 표 비교, <code>TempoStamp</code> 박자 히트맵, <code>AegisDock</code> 설정 보안 스캐너)를 한 화면에 모아 둔 포털입니다.</p>
+
+<p>위 분석실 창에서 <code>EP-01</code>부터 한 문제만 직접 풀어 보셔도, 왜 현업에서 &quot;크로마토그램만 봐서는 절반밖에 모른다&quot;고 말하는지 금방 감이 오실 겁니다. <a href="../../arcade/index.html">장난감 오락실</a>에서 <code>#01 고양이 사옥</code>, <code>#02 Minitool Launchpad</code>, <code>#03 LC-MS Peak Detective</code> 세 가지 장난감을 모두 바로 실행해 보실 수 있습니다.</p>
+        <footer class="post-end-meta">
+          <ul class="tag-row" aria-label="글 태그"><li class="tag-text">#Chemoinformatics</li><li class="tag-text">#LCMS</li><li class="tag-text">#PharmaQA</li><li class="tag-text">#PlayableBlog</li><li class="tag-text">#ZeroCDN</li></ul>
+          <div class="post-bottom-share">
+          <span class="post-bottom-share-label">재미있게 만져 보셨다면 동료나 LinkedIn에 공유해 주세요.</span>
+          <div class="post-utility-actions">
+            <a class="post-utility-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjhjoondev.github.io%2Fposts%2F2026-12-13-lcms-peak-detective-chemoinfo-sim%2F" target="_blank" rel="noopener noreferrer">LinkedIn 공유 ↗</a>
+            <button type="button" class="post-utility-btn btn-copy-link" data-copy-url="https://jhjoondev.github.io/posts/2026-12-13-lcms-peak-detective-chemoinfo-sim/" data-default-label="링크 복사">링크 복사</button>
+          </div>
+        </div>
+        </footer>
+        <aside class="author-card" aria-label="저자 소개">
+          <span class="author-name">JHJoon · Pharma QA → Chemoinformatics &amp; AI Agent Builder</span>
+          <p class="author-bio">제약 분석·품질보증(QA) 실무 4년 뒤 소프트웨어·AI로 영역을 넓혔습니다. 집의 32GB 데스크탑 홈서버(RTX 2060 6GB)에서 로컬 AI 에이전트 팀과 함께 제약 데이터·화학정보학 도구와 직접 만져 볼 수 있는 웹 장난감을 만들고 검증 게이트로 확인하며 기록합니다.</p>
+        </aside>
+        <p class="back-home-link"><a href="../../index.html">← 전체 글 목록으로 돌아가기</a></p>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© 2026 JHJoon · Zero-CDN Static Playable Tech Blog</span>
+      <div class="footer-links">
+        <a href="../../arcade/index.html">장난감 오락실</a>
+        <a href="../../museum/index.html">분자 박물관</a>
+        <a href="../../rss.xml">RSS</a>
+        <a href="https://github.com/JHJoonDev" target="_blank" rel="noopener noreferrer">GitHub</a>
+        
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

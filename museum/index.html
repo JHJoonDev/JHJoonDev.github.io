@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; frame-src 'self'; connect-src 'none'; font-src 'self' data:; base-uri 'self'; form-action 'none'">
+  <title>약장 속 분자 박물관 · JHJoon</title>
+  <meta name="description" content="일상 속 약과 생활 소재 12종의 분자 작동 원리를 3D 시네마 루프, 쉬운 3줄 해설, PubChem·PMC 출처와 함께 탐색하는 인터랙티브 도감.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#FAF9F6">
+  <link rel="canonical" href="https://jhjoondev.github.io/museum/">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="JHJoon — Playable Tech Notes" href="../rss.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="JHJoon">
+  <meta property="og:title" content="약장 속 분자 박물관 · JHJoon">
+  <meta property="og:description" content="일상 속 약과 생활 소재 12종의 분자 작동 원리를 3D 시네마 루프, 쉬운 3줄 해설, PubChem·PMC 출처와 함께 탐색하는 인터랙티브 도감.">
+  <meta property="og:url" content="https://jhjoondev.github.io/museum/">
+  <meta property="og:image" content="https://jhjoondev.github.io/assets/og/2026-12-13-lcms-peak-detective-chemoinfo-sim.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="약장 속 분자 박물관 · JHJoon">
+  <meta name="twitter:description" content="일상 속 약과 생활 소재 12종의 분자 작동 원리를 3D 시네마 루프, 쉬운 3줄 해설, PubChem·PMC 출처와 함께 탐색하는 인터랙티브 도감.">
+  <meta name="twitter:image" content="https://jhjoondev.github.io/assets/og/2026-12-13-lcms-peak-detective-chemoinfo-sim.png">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script defer src="../assets/theme_toggle.js"></script>
+  <script defer src="../assets/museum_data.js"></script>
+  <script defer src="../assets/museum.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "약장 속 분자 박물관 · JHJoon",
+  "url": "https://jhjoondev.github.io/museum/",
+  "description": "일상 속 의약품과 생활 소재 12종의 분자 작동 원리를 3D 모션 루프와 쉬운 3줄 해설, PubChem·PMC 출처로 정리한 기초 과학 교양 도감.",
+  "inLanguage": "ko-KR"
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="../index.html">
+        <span class="brand-name">JHJoon</span>
+        <span class="brand-sub">Pharma QA → Chemoinformatics &amp; AI Agent Builder · Playable Tech Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a class="nav-link" href="../index.html">글 목록</a>
+        <a class="nav-link" href="../arcade/index.html">장난감 오락실</a>
+        <a class="nav-link" href="../museum/index.html" aria-current="page">분자 박물관</a>
+        <a class="nav-link" href="../rss.xml">RSS</a>
+        <a class="nav-link" href="https://github.com/JHJoonDev" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        
+        <button type="button" class="theme-btn" id="themeToggle" aria-label="라이트 다크 테마 전환" aria-pressed="false">다크 모드</button>
+      </nav>
+    </div>
+  </header>
+  <main id="mainContent" class="container museum-container">
+    <section class="intro-block museum-intro">
+      <span class="intro-kicker">Everyday Molecule Museum · 12 Interactive Exhibits</span>
+      <h1 class="intro-title">약장 속 분자 박물관</h1>
+      <p class="intro-lead">진통제부터 디카페인 커피, 장용 코팅 알약, 불소 치약, 페니실린까지. 일상에서 매일 만나는 12가지 약과 생활 소재에 숨어 있는 분자 설계 원리를 쉬운 3줄 해설과 공신력 출처로 정리했습니다.</p>
+    </section>
+
+    <aside class="museum-disclaimer" role="note" aria-label="비의료 기초 과학 교양 면책 고지">
+      <strong>기초 과학 교양 안내</strong>
+      <p>이 박물관은 일상 속 의약품과 생활 소재의 분자 구조와 물리화학적 작동 원리를 알기 쉽게 풀어낸 기초 과학 교양 아카이브입니다. 의학적 진단, 처방, 복용 안내를 제공하지 않습니다.</p>
+    </aside>
+
+    <section class="museum-toolbar" aria-label="분자 검색 및 카테고리 필터">
+      <div class="museum-search-wrap">
+        <label class="sr-only" for="museumSearch">분자 이름이나 작동 원리 검색</label>
+        <input type="search" id="museumSearch" class="museum-search-input" placeholder="분자·약물·원리 검색 (아스피린, pH, 불소)" autocomplete="off">
+        <button type="button" id="museumSearchClear" class="btn btn-secondary btn-sm museum-clear-btn hidden" aria-label="검색어 지우기">지우기</button>
+      </div>
+      <div class="museum-filter-row" role="group" aria-label="분자 주제 분류">
+        <button type="button" class="filter-chip museum-cat-chip" data-museum-cat="all" aria-pressed="true">전체 (12)</button><button type="button" class="filter-chip museum-cat-chip" data-museum-cat="enzyme-receptor" aria-pressed="false">효소·수용체 잠금</button><button type="button" class="filter-chip museum-cat-chip" data-museum-cat="formulation-delivery" aria-pressed="false">제형·전달 공학</button><button type="button" class="filter-chip museum-cat-chip" data-museum-cat="barrier-extraction" aria-pressed="false">선택 차단·장벽</button><button type="button" class="filter-chip museum-cat-chip" data-museum-cat="light-crystal" aria-pressed="false">빛·결정 화학</button>
+      </div>
+      <p id="museumCount" class="museum-count" role="status" aria-live="polite">전체 12종 중 12종 표시</p>
+    </section>
+
+    <section class="museum-grid" id="museumGrid" aria-label="일상 속 약과 분자 12종 전시 목록">
+      <article class="museum-card" data-cinema-card="mol_01_analgesic_cox" data-cinema-state="video-ready" data-museum-item="mol_01_analgesic_cox" data-museum-cat="enzyme-receptor" data-search="아세트아미노펜 · 이부프로펜 cox enzyme active-site tunnel recognition 진통제는 아픈 부위를 어떻게 알아보고 통증 신호만 줄일까? 효소·수용체 잠금 206 da 진통제 타이레놀 애드빌 아세트아미노펜 이부프로펜 cox 효소 통증 염증 nsaid">
+          <button type="button" class="museum-card-trigger" data-open-exhibit="mol_01_analgesic_cox" aria-label="아세트아미노펜 · 이부프로펜 상세 해설 열기">
+            <div class="cinema-media museum-media">
+              <img class="cinema-poster" src="../assets/museum/mol_01_analgesic_cox_poster.webp" alt="아세트아미노펜 · 이부프로펜 분자 일러스트" width="960" height="540" loading="lazy">
+              <video class="cinema-video" muted loop playsinline preload="none" poster="../assets/museum/mol_01_analgesic_cox_poster.webp" aria-hidden="true"><source src="../assets/museum/mol_01_analgesic_cox.webm" type="video/webm"><source src="../assets/museum/mol_01_analgesic_cox.mp4" type="video/mp4"></video>
+              <span class="museum-index-chip">01</span>
+            </div>
+            <div class="museum-card-body">
+              <div class="museum-meta-line">
+                <span class="cinema-domain">효소·수용체 잠금</span>
+                <span class="museum-stat-pill">206 Da</span>
+              </div>
+              <h2 class="museum-card-title">아세트아미노펜 · 이부프로펜</h2>
+              <p class="museum-card-hook">진통제는 아픈 부위를 어떻게 알아보고 통증 신호만 줄일까?</p>
+              <span class="museum-card-action">원리 3줄 &amp; 출처 보기 →</span>
+            </div>
+          </button>
+        </article><article class="museum-card" data-cinema-card="mol_02_decaf_co2" data-cinema-state="video-ready" data-museum-item="mol_02_decaf_co2" data-museum-cat="barrier-extraction" data-search="디카페인 커피 · 초임계 co2 supercritical carbon dioxide selective extraction 수백 가지 커피 향 분자는 남기고 카페인만 쏙 빼내는 화학 체는? 선택 차단·장벽 73.8 bar 디카페인 커피 카페인 초임계 이산화탄소 co2 scco2 추출 용매">
+          <button type="button" class="museum-card-trigger" data-open-exhibit="mol_02_decaf_co2" aria-label="디카페인 커피 · 초임계 CO2 상세 해설 열기">
+            <div class="cinema-media museum-media">
+              <img class="cinema-poster" src="../assets/museum/mol_02_decaf_co2_poster.webp" alt="디카페인 커피 · 초임계 CO2 분자 일러스트" width="960" height="540" loading="lazy">
+              <video class="cinema-video" muted loop playsinline preload="none" poster="../assets/museum/mol_02_decaf_co2_poster.webp" aria-hidden="true"><source src="../assets/museum/mol_02_decaf_co2.webm" type="video/webm"><source src="../assets/museum/mol_02_decaf_co2.mp4" type="video/mp4"></video>
+              <span class="museum-index-chip">02</span>
+            </div>
+            <div class="museum-card-body">
+              <div class="museum-meta-line">
+                <span class="cinema-domain">선택 차단·장벽</span>
+                <span class="museum-stat-pill">73.8 bar</span>
+              </div>
+              <h2 class="museum-card-title">디카페인 커피 · 초임계 CO2</h2>
+              <p class="museum-card-hook">수백 가지 커피 향 분자는 남기고 카페인만 쏙 빼내는 화학 체는?</p>
+              <span class="museum-card-action">원리 3줄 &amp; 출처 보기 →</span>
+            </div>
+          </button>
+        </article><article class="museum-card" data-cinema-card="mol_03_enteric_coating" data-cinema-state="video-ready" data-museum-item="mol_03_enteric_coating" data-museum-cat="formulation-delivery" data-search="장용 코팅 알약 · ph 개폐 막 ph-responsive methacrylic enteric polymer coating ph 1.5 강산성 위장을 통과해 장에서만 열리는 알약의 스위치는? 제형·전달 공학 ph 1.5 → 6.8 장용 코팅 알약 ph 고분자 메타크릴산 위산 소장 이온화">
+          <button type="button" class="museum-card-trigger" data-open-exhibit="mol_03_enteric_coating" aria-label="장용 코팅 알약 · pH 개폐 막 상세 해설 열기">
+            <div class="cinema-media museum-media">
+              <img class="cinema-poster" src="../assets/museum/mol_03_enteric_coating_poster.webp" alt="장용 코팅 알약 · pH 개폐 막 분자 일러스트" width="960" height="540" loading="lazy">
+              <video class="cinema-video" muted loop playsinline preload="none" poster="../assets/museum/mol_03_enteric_coating_poster.webp" aria-hidden="true"><source src="../assets/museum/mol_03_enteric_coating.webm" type="video/webm"><source src="../assets/museum/mol_03_enteric_coating.mp4" type="video/mp4"></video>
+              <span class="museum-index-chip">03</span>
+            </div>
+            <div class="museum-card-body">
+              <div class="museum-meta-line">
+                <span class="cinema-domain">제형·전달 공학</span>
+                <span class="museum-stat-pill">pH 1.5 → 6.8</span>
+              </div>
+              <h2 class="museum-card-title">장용 코팅 알약 · pH 개폐 막</h2>
+              <p class="museum-card-hook">pH 1.5 강산성 위장을 통과해 장에서만 열리는 알약의 스위치는?</p>
+              <span class="museum-card-action">원리 3줄 &amp; 출처 보기 →</span>
+            </div>
+          </button>
+        </article><article class="museum-card" data-cinema-card="mol_04_glp1_albumin" data-cinema-state="video-ready" data-museum-item="mol_04_glp1_albumin" data-museum-cat="formulation-delivery" data-search="glp-1 · 알부민 결합 지방산 사슬 peptide engineering &amp; reversible albumin hitchhiking 몸속에서 2분 만에 사라지던 호르몬이 어떻게 일주일 동안 유지될까? 제형·전달 공학 2분 → 168시간 glp-1 세마글루타이드 알부민 펩타이드 지방산 사슬 반감기 호르몬 dpp-4">
+          <button type="button" class="museum-card-trigger" data-open-exhibit="mol_04_glp1_albumin" aria-label="GLP-1 · 알부민 결합 지방산 사슬 상세 해설 열기">
+            <div class="cinema-media museum-media">
+              <img class="cinema-poster" src="../assets/museum/mol_04_glp1_albumin_poster.webp" alt="GLP-1 · 알부민 결합 지방산 사슬 분자 일러스트" width="960" height="540" loading="lazy">
+              <video class="cinema-video" muted loop playsinline preload="none" poster="../assets/museum/mol_04_glp1_albumin_poster.webp" aria-hidden="true"><source src="../assets/museum/mol_04_glp1_albumin.webm" type="video/webm"><source src="../assets/museum/mol_04_glp1_albumin.mp4" type="video/mp4"></video>
+              <span class="museum-index-chip">04</span>
+            </div>
+            <div class="museum-card-body">
+              <div class="museum-meta-line">
+                <span class="cinema-domain">제형·전달 공학</span>
+                <span class="museum-stat-pill">2분 → 168시간</span>
+              </div>
+              <h2 class="museum-card-title">GLP-1 · 알부민 결합 지방산 사슬</h2>
+              <p class="museum-card-hook">몸속에서 2분 만에 사라지던 호르몬이 어떻게 일주일 동안 유지될까?</p>
+              <span class="museum-card-action">원리 3줄 &amp; 출처 보기 →</span>
+            </div>
+          </button>
+        </article><article class="museum-card" data-cinema-card="mol_05_antihistamine_bbb" data-cinema-state="video-ready" data-museum-item="mol_05_antihistamine_bbb" data-museum-cat="barrier-extraction" data-search="2세대 항히스타민제 · 뇌혈관장벽 차단 zwitterionic polarity &amp; blood-brain barrier exclusion 분자 끝에 작용기 하나를 붙였을 뿐인데 왜 2세대 알레르기약은 덜 졸릴까? 선택 차단·장벽 53.0 å² 항히스타민제 알레르기약 졸음 2세대 세티리진 뇌혈관장벽 bbb 극성 양쪽성이온">
+          <button type="button" class="museum-card-trigger" data-open-exhibit="mol_05_antihistamine_bbb" aria-label="2세대 항히스타민제 · 뇌혈관장벽 차단 상세 해설 열기">
+            <div class="cinema-media museum-media">
+              <img class="cinema-poster" src="../assets/museum/mol_05_antihistamine_bbb_poster.webp" alt="2세대 항히스타민제 · 뇌혈관장벽 차단 분자 일러스트" width="960" height="540" loading="lazy">
+              <video class="cinema-video" muted loop playsinline preload="none" poster="../assets/museum/mol_05_antihistamine_bbb_poster.webp" aria-hidden="true"><source src="../assets/museum/mol_05_antihistamine_bbb.webm" type="video/webm"><source src="../assets/museum/mol_05_antihistamine_bbb.mp4" type="video/mp4"></video>
+              <span class="museum-index-chip">05</span>
+            </div>
+            <div class="museum-card-body">
+              <div class="museum-meta-line">
+                <span class="cinema-domain">선택 차단·장벽</span>
+                <span class="museum-stat-pill">53.0 Å²</span>
+              </div>
+              <h2 class="museum-card-title">2세대 항히스타민제 · 뇌혈관장벽 차단</h2>
+              <p class="museum-card-hook">분자 끝에 작용기 하나를 붙였을 뿐인데 왜 2세대 알레르기약은 덜 졸릴까?</p>
+              <span class="museum-card-action">원리 3줄 &amp; 출처 보기 →</span>
+            </div>
+          </button>
+        </article><article class="museum-card" data-cinema-card="mol_06_ppi_prodrug" data-cinema-state="video-ready" data-museum-item="mol_06_ppi_prodrug" data-museum-cat="formulation-delivery" data-search="위장약 ppi · 산성 프로드러그 스위치 acid-triggered ion trapping &amp; covalent pump lock 혈액에선 잠들어 있다가 위산 주머니 안에서만 깨어나는 분자 스위치는? 제형·전달 공학 ph 1.0 활성 위장약 ppi 오메프라졸 프로드러그 전구약물 위산 양성자펌프 이온트래핑 ph">
+          <button type="button" class="museum-card-trigger" data-open-exhibit="mol_06_ppi_prodrug" aria-label="위장약 PPI · 산성 프로드러그 스위치 상세 해설 열기">
+            <div class="cinema-media museum-media">
+              <img class="cinema-poster" src="../assets/museum/mol_06_ppi_prodrug_poster.webp" alt="위장약 PPI · 산성 프로드러그 스위치 분자 일러스트" width="960" height="540" loading="lazy">
+              <video class="cinema-video" muted loop playsinline preload="none" poster="../assets/museum/mol_06_ppi_prodrug_poster.webp" aria-hidden="true"><source src="../assets/museum/mol_06_ppi_prodrug.webm" type="video/webm"><source src="../assets/museum/mol_06_ppi_prodrug.mp4" type="video/mp4"></video>
+              <span class="museum-index-chip">06</span>
+            </div>
+            <div class="museum-card-body">
+              <div class="museum-meta-line">
+                <span class="cinema-domain">제형·전달 공학</span>
+                <span class="museum-stat-pill">pH 1.0 활성</span>
+              </div>
+              <h2 class="museum-card-title">위장약 PPI · 산성 프로드러그 스위치</h2>
+              <p class="museum-card-hook">혈액에선 잠들어 있다가 위산 주머니 안에서만 깨어나는 분자 스위치는?</p>
+              <span class="museum-card-action">원리 3줄 &amp; 출처 보기 →</span>
+            </div>
+          </button>
+        </article><article class="museum-card" data-cinema-card="mol_07_capsaicin_trpv1" data-cinema-state="video-ready" data-museum-item="mol_07_capsaicin_trpv1" data-museum-cat="enzyme-receptor" data-search="캡사이신 · trpv1 수용체와 카제인 thermal ion channel deception &amp; casein micelle solubilization 차가운 매운 음식인데 왜 입안이 뜨겁고 물로 안 씻길까? 효소·수용체 잠금 43°c 캡사이신 매운맛 trpv1 온도 수용체 우유 카제인 미셀 비극성 용해">
+          <button type="button" class="museum-card-trigger" data-open-exhibit="mol_07_capsaicin_trpv1" aria-label="캡사이신 · TRPV1 수용체와 카제인 상세 해설 열기">
+            <div class="cinema-media museum-media">
+              <img class="cinema-poster" src="../assets/museum/mol_07_capsaicin_trpv1_poster.webp" alt="캡사이신 · TRPV1 수용체와 카제인 분자 일러스트" width="960" height="540" loading="lazy">
+              <video class="cinema-video" muted loop playsinline preload="none" poster="../assets/museum/mol_07_capsaicin_trpv1_poster.webp" aria-hidden="true"><source src="../assets/museum/mol_07_capsaicin_trpv1.webm" type="video/webm"><source src="../assets/museum/mol_07_capsaicin_trpv1.mp4" type="video/mp4"></video>
+              <span class="museum-index-chip">07</span>
+            </div>
+            <div class="museum-card-body">
+              <div class="museum-meta-line">
+                <span class="cinema-domain">효소·수용체 잠금</span>
+                <span class="museum-stat-pill">43°C</span>
+              </div>
+              <h2 class="museum-card-title">캡사이신 · TRPV1 수용체와 카제인</h2>
+              <p class="museum-card-hook">차가운 매운 음식인데 왜 입안이 뜨겁고 물로 안 씻길까?</p>
+              <span class="museum-card-action">원리 3줄 &amp; 출처 보기 →</span>
+            </div>
+          </button>
+        </article><article class="museum-card" data-cinema-card="mol_08_sunscreen_uv" data-cinema-state="video-ready" data-museum-item="mol_08_sunscreen_uv" data-museum-cat="light-crystal" data-search="자외선 차단제 · 공액 이중결합 conjugated pi-electron uv absorption &amp; thermal relaxation 투명한 자외선 차단제는 눈에 보이는 빛은 통과시키고 자외선만 어떻게 막을까? 빛·결정 화학 280~400 nm 자외선 차단제 선크림 공액 이중결합 아보벤존 산화아연 uva uvb 광화학">
+          <button type="button" class="museum-card-trigger" data-open-exhibit="mol_08_sunscreen_uv" aria-label="자외선 차단제 · 공액 이중결합 상세 해설 열기">
+            <div class="cinema-media museum-media">
+              <img class="cinema-poster" src="../assets/museum/mol_08_sunscreen_uv_poster.webp" alt="자외선 차단제 · 공액 이중결합 분자 일러스트" width="960" height="540" loading="lazy">
+              <video class="cinema-video" muted loop playsinline preload="none" poster="../assets/museum/mol_08_sunscreen_uv_poster.webp" aria-hidden="true"><source src="../assets/museum/mol_08_sunscreen_uv.webm" type="video/webm"><source src="../assets/museum/mol_08_sunscreen_uv.mp4" type="video/mp4"></video>
+              <span class="museum-index-chip">08</span>
+            </div>
+            <div class="museum-card-body">
+              <div class="museum-meta-line">
+                <span class="cinema-domain">빛·결정 화학</span>
+                <span class="museum-stat-pill">280~400 nm</span>
+              </div>
+              <h2 class="museum-card-title">자외선 차단제 · 공액 이중결합</h2>
+              <p class="museum-card-hook">투명한 자외선 차단제는 눈에 보이는 빛은 통과시키고 자외선만 어떻게 막을까?</p>
+              <span class="museum-card-action">원리 3줄 &amp; 출처 보기 →</span>
+            </div>
+          </button>
+        </article><article class="museum-card" data-cinema-card="mol_09_transdermal_patch" data-cinema-state="video-ready" data-museum-item="mol_09_transdermal_patch" data-museum-cat="formulation-delivery" data-search="멀미 패치 · 각질층 500 da 확산 stratum corneum diffusion &amp; rate-controlling membrane 방수 장벽인 피부를 뚫고 72시간 동안 일정 속도로 스며드는 분자 조건은? 제형·전달 공학 303 da 멀미 패치 경피 전달 각질층 500 달톤 스코폴라민 확산 제어막 피부">
+          <button type="button" class="museum-card-trigger" data-open-exhibit="mol_09_transdermal_patch" aria-label="멀미 패치 · 각질층 500 Da 확산 상세 해설 열기">
+            <div class="cinema-media museum-media">
+              <img class="cinema-poster" src="../assets/museum/mol_09_transdermal_patch_poster.webp" alt="멀미 패치 · 각질층 500 Da 확산 분자 일러스트" width="960" height="540" loading="lazy">
+              <video class="cinema-video" muted loop playsinline preload="none" poster="../assets/museum/mol_09_transdermal_patch_poster.webp" aria-hidden="true"><source src="../assets/museum/mol_09_transdermal_patch.webm" type="video/webm"><source src="../assets/museum/mol_09_transdermal_patch.mp4" type="video/mp4"></video>
+              <span class="museum-index-chip">09</span>
+            </div>
+            <div class="museum-card-body">
+              <div class="museum-meta-line">
+                <span class="cinema-domain">제형·전달 공학</span>
+                <span class="museum-stat-pill">303 Da</span>
+              </div>
+              <h2 class="museum-card-title">멀미 패치 · 각질층 500 Da 확산</h2>
+              <p class="museum-card-hook">방수 장벽인 피부를 뚫고 72시간 동안 일정 속도로 스며드는 분자 조건은?</p>
+              <span class="museum-card-action">원리 3줄 &amp; 출처 보기 →</span>
+            </div>
+          </button>
+        </article><article class="museum-card" data-cinema-card="mol_10_fluoride_enamel" data-cinema-state="video-ready" data-museum-item="mol_10_fluoride_enamel" data-museum-cat="light-crystal" data-search="불소 치약 · 법랑질 격자 치환 hydroxyapatite to fluorapatite crystal lattice substitution 치아 표면의 수산화 이온 하나를 불소 이온으로 바꾸면 결정이 왜 단단해질까? 빛·결정 화학 ph 5.5 → 4.5 불소 치약 법랑질 치아 결정 격자 수산화인회석 플루오르아파타이트 이온 치환 ph">
+          <button type="button" class="museum-card-trigger" data-open-exhibit="mol_10_fluoride_enamel" aria-label="불소 치약 · 법랑질 격자 치환 상세 해설 열기">
+            <div class="cinema-media museum-media">
+              <img class="cinema-poster" src="../assets/museum/mol_10_fluoride_enamel_poster.webp" alt="불소 치약 · 법랑질 격자 치환 분자 일러스트" width="960" height="540" loading="lazy">
+              <video class="cinema-video" muted loop playsinline preload="none" poster="../assets/museum/mol_10_fluoride_enamel_poster.webp" aria-hidden="true"><source src="../assets/museum/mol_10_fluoride_enamel.webm" type="video/webm"><source src="../assets/museum/mol_10_fluoride_enamel.mp4" type="video/mp4"></video>
+              <span class="museum-index-chip">10</span>
+            </div>
+            <div class="museum-card-body">
+              <div class="museum-meta-line">
+                <span class="cinema-domain">빛·결정 화학</span>
+                <span class="museum-stat-pill">pH 5.5 → 4.5</span>
+              </div>
+              <h2 class="museum-card-title">불소 치약 · 법랑질 격자 치환</h2>
+              <p class="museum-card-hook">치아 표면의 수산화 이온 하나를 불소 이온으로 바꾸면 결정이 왜 단단해질까?</p>
+              <span class="museum-card-action">원리 3줄 &amp; 출처 보기 →</span>
+            </div>
+          </button>
+        </article><article class="museum-card" data-cinema-card="mol_11_aspirin_acetylation" data-cinema-state="video-ready" data-museum-item="mol_11_aspirin_acetylation" data-museum-cat="enzyme-receptor" data-search="아스피린 · 비가역적 아세틸화 irreversible covalent acetylation of cox-1 serine-530 아스피린이 몸에서 사라진 뒤에도 혈소판 효소 차단이 며칠씩 이어지는 이유는? 효소·수용체 잠금 ser-530 아스피린 비가역 아세틸화 공유 결합 cox-1 혈소판 ser-530 세린 살리실산">
+          <button type="button" class="museum-card-trigger" data-open-exhibit="mol_11_aspirin_acetylation" aria-label="아스피린 · 비가역적 아세틸화 상세 해설 열기">
+            <div class="cinema-media museum-media">
+              <img class="cinema-poster" src="../assets/museum/mol_11_aspirin_acetylation_poster.webp" alt="아스피린 · 비가역적 아세틸화 분자 일러스트" width="960" height="540" loading="lazy">
+              <video class="cinema-video" muted loop playsinline preload="none" poster="../assets/museum/mol_11_aspirin_acetylation_poster.webp" aria-hidden="true"><source src="../assets/museum/mol_11_aspirin_acetylation.webm" type="video/webm"><source src="../assets/museum/mol_11_aspirin_acetylation.mp4" type="video/mp4"></video>
+              <span class="museum-index-chip">11</span>
+            </div>
+            <div class="museum-card-body">
+              <div class="museum-meta-line">
+                <span class="cinema-domain">효소·수용체 잠금</span>
+                <span class="museum-stat-pill">Ser-530</span>
+              </div>
+              <h2 class="museum-card-title">아스피린 · 비가역적 아세틸화</h2>
+              <p class="museum-card-hook">아스피린이 몸에서 사라진 뒤에도 혈소판 효소 차단이 며칠씩 이어지는 이유는?</p>
+              <span class="museum-card-action">원리 3줄 &amp; 출처 보기 →</span>
+            </div>
+          </button>
+        </article><article class="museum-card" data-cinema-card="mol_12_penicillin_lactam" data-cinema-state="video-ready" data-museum-item="mol_12_penicillin_lactam" data-museum-cat="enzyme-receptor" data-search="페니실린 · 베타-락탐 90도 고리 strained 4-membered beta-lactam ring &amp; pbp acylation 109.5도로 펴지고 싶은 탄소 결합을 90도 사각형에 가둬 둔 분자 스프링은? 효소·수용체 잠금 90° 페니실린 베타락탐 90도 사각형 고리 결합각 변형 에너지 항생제 세포벽 pbp">
+          <button type="button" class="museum-card-trigger" data-open-exhibit="mol_12_penicillin_lactam" aria-label="페니실린 · 베타-락탐 90도 고리 상세 해설 열기">
+            <div class="cinema-media museum-media">
+              <img class="cinema-poster" src="../assets/museum/mol_12_penicillin_lactam_poster.webp" alt="페니실린 · 베타-락탐 90도 고리 분자 일러스트" width="960" height="540" loading="lazy">
+              <video class="cinema-video" muted loop playsinline preload="none" poster="../assets/museum/mol_12_penicillin_lactam_poster.webp" aria-hidden="true"><source src="../assets/museum/mol_12_penicillin_lactam.webm" type="video/webm"><source src="../assets/museum/mol_12_penicillin_lactam.mp4" type="video/mp4"></video>
+              <span class="museum-index-chip">12</span>
+            </div>
+            <div class="museum-card-body">
+              <div class="museum-meta-line">
+                <span class="cinema-domain">효소·수용체 잠금</span>
+                <span class="museum-stat-pill">90°</span>
+              </div>
+              <h2 class="museum-card-title">페니실린 · 베타-락탐 90도 고리</h2>
+              <p class="museum-card-hook">109.5도로 펴지고 싶은 탄소 결합을 90도 사각형에 가둬 둔 분자 스프링은?</p>
+              <span class="museum-card-action">원리 3줄 &amp; 출처 보기 →</span>
+            </div>
+          </button>
+        </article>
+    </section>
+
+    <div id="museumEmptyState" class="empty-state hidden" role="status">
+      <p>입력하신 조건에 맞는 분자 전시를 찾지 못했습니다.</p>
+      <button type="button" id="museumResetBtn" class="btn btn-secondary">필터 초기화</button>
+    </div>
+
+    <aside class="museum-disclaimer museum-disclaimer-footer" role="note" aria-label="상세 면책 고지">
+      <p>기초 과학 교양 면책 고지: 이 페이지의 모든 전시 해설은 화학정보학과 분자 구조 관점에서 일상 속 약과 소재의 작동 원리를 소개하는 비의료 과학 교양 콘텐츠입니다. 특정 질환의 진단, 치료, 의약품 선택이나 복용량 판단의 근거로 사용할 수 없으며, 건강과 복약에 관한 결정은 반드시 의사 또는 약사와 상담하시기 바랍니다.</p>
+    </aside>
+
+    <dialog id="moleculeDialog" class="molecule-dialog" aria-labelledby="dialogMoleculeTitle">
+      <div class="dialog-shell">
+        <div class="dialog-topbar">
+          <div class="dialog-topbar-meta">
+            <span id="dialogCategory" class="cinema-domain"></span>
+            <span id="dialogOrder" class="museum-order-label"></span>
+          </div>
+          <button type="button" id="dialogCloseBtn" class="btn btn-secondary btn-sm dialog-close-btn" aria-label="전시 창 닫기">닫기 ✕</button>
+        </div>
+
+        <div class="dialog-body-grid">
+          <div class="dialog-stage-col">
+            <div class="dialog-cinema-frame" id="dialogCinemaFrame">
+              <img id="dialogPoster" class="dialog-poster" src="" alt="" width="960" height="540">
+              <video id="dialogVideo" class="dialog-video hidden" muted loop playsinline preload="metadata"></video>
+              <button type="button" id="dialogMotionToggle" class="hero-motion-toggle hidden" aria-label="분자 시네마 모션 전환" aria-pressed="false">⏸ 모션</button>
+            </div>
+            <p id="dialogMediaNote" class="dialog-media-note"></p>
+            <div class="dialog-metric-strip">
+              <span id="dialogFocalStat" class="dialog-focal-stat"></span>
+              <div class="dialog-focal-meta">
+                <strong id="dialogFocalLabel"></strong>
+                <span id="dialogFocalVerdict"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dialog-info-col">
+            <h2 id="dialogMoleculeTitle" class="dialog-title"></h2>
+            <p id="dialogSubtitleEn" class="dialog-subtitle-en"></p>
+            <p id="dialogHook" class="dialog-hook"></p>
+
+            <h3 class="dialog-subhead">쉬운 3줄 작동 원리</h3>
+            <ol id="dialogSteps" class="museum-steps"></ol>
+
+            <h3 class="dialog-subhead">핵심 비교 포인트</h3>
+            <dl id="dialogCompare" class="museum-compare-list"></dl>
+
+            <h3 class="dialog-subhead">공신력 1차 참고 문헌</h3>
+            <ul id="dialogSources" class="museum-source-list"></ul>
+
+            <p id="dialogDisclaimer" class="dialog-disclaimer"></p>
+          </div>
+        </div>
+
+        <div class="dialog-footer-nav">
+          <button type="button" id="dialogPrevBtn" class="btn btn-secondary">← 이전 분자</button>
+          <button type="button" id="dialogNextBtn" class="btn btn-primary">다음 분자 →</button>
+        </div>
+      </div>
+    </dialog>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© 2026 JHJoon · Zero-CDN Static Playable Tech Blog</span>
+      <div class="footer-links">
+        <a href="../arcade/index.html">장난감 오락실</a>
+        <a href="../museum/index.html">분자 박물관</a>
+        <a href="../rss.xml">RSS</a>
+        <a href="https://github.com/JHJoonDev" target="_blank" rel="noopener noreferrer">GitHub</a>
+        
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
