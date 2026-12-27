@@ -1,0 +1,9 @@
+{
+  "name": "사내 업무 오프라인 미니툴 5종",
+  "short_name": "업무 미니툴 5종",
+  "description": "설치나 인터넷 연결 없이 브라우저에서 바로 쓰는 사내 업무 오프라인 미니툴 5종",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0B0D10",
+  "theme_color": "#0B0D10"
+}

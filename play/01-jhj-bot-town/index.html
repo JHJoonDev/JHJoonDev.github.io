@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="day">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; connect-src 'none'; font-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>JHJ 냥이 사옥 · 12마리 멀티에이전트 미니어처 오피스 타이쿤</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../shared-iso-engine/iso_stage_tokens.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="../shared-iso-engine/iso_stage_core.js"></script>
+  <script defer src="./data/live_snapshot.js"></script>
+  <script defer src="./data/sprite_atlas.js"></script>
+  <script defer src="./data/cutscene_assets.js"></script>
+  <script defer src="./cutscene_player.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="game-shell" id="gameShell">
+    <!-- Top Casual Tycoon HUD (Cozy Cat Office Style) -->
+    <header class="hud-bar" role="banner">
+      <div class="hud-left">
+        <div class="hud-brand">
+          <span class="brand-badge" aria-hidden="true">🐱</span>
+          <div>
+            <h1>JHJ 냥이 사옥</h1>
+            <span class="hud-sub">말랑한 고양이 오피스 타이쿤 &amp; 꾸미기</span>
+          </div>
+        </div>
+        <div class="hud-stats" aria-label="사옥 현황">
+          <span class="stat-chip stat-coin" id="hudCoins" role="status">
+            <img id="coinIconImg" class="coin-icon hidden" alt="" width="16" height="16">
+            <span id="hudCoinsText">🐾 120 냥코인</span>
+          </span>
+          <span class="stat-chip stat-comfort" id="hudComfort" role="status">🏡 행복도 0점</span>
+          <span class="stat-chip stat-cats" id="hudCatCount">🐱 12마리 근무 중</span>
+          <span class="stat-chip" id="hudGpu">🖥️ 그래픽카드 쾌적</span>
+          <span class="stat-chip stat-player hidden" id="hudPlayerTag">🎮 조종 중: ToyBot</span>
+        </div>
+      </div>
+
+      <div class="hud-actions" role="toolbar" aria-label="게임 조작 도구">
+        <!-- View & Theme -->
+        <div class="seg-group" role="group" aria-label="화면 시점">
+          <button type="button" class="seg-btn is-active" id="btnViewIso" aria-pressed="true">입체 뷰</button>
+          <button type="button" class="seg-btn" id="btnViewPlan" aria-pressed="false">평면도</button>
+        </div>
+
+        <button type="button" class="hud-btn btn-warm" id="btnTheme" aria-label="낮 밤 조명 전환" aria-pressed="false">☀️ 낮</button>
+
+        <!-- Speed -->
+        <div class="seg-group" role="group" aria-label="진행 배속">
+          <button type="button" class="seg-btn" id="btnSpeedPause" data-speed="0" aria-pressed="false" title="일시정지">⏸</button>
+          <button type="button" class="seg-btn is-active" id="btnSpeed1x" data-speed="1" aria-pressed="true">1x</button>
+          <button type="button" class="seg-btn" id="btnSpeed2x" data-speed="2" aria-pressed="false">2x</button>
+        </div>
+
+        <!-- Core Play Modes -->
+        <button type="button" class="hud-btn btn-mint" id="btnPlayerMode" aria-pressed="false">🎮 직접 조종</button>
+        <button type="button" class="hud-btn btn-coral" id="btnBuildMode" aria-pressed="false">🛠️ 가구 꾸미기</button>
+
+        <!-- Office Crowd Events -->
+        <div class="event-group" role="group" aria-label="오피스 이벤트">
+          <button type="button" class="hud-btn" data-event="shorts-rush">🔥 쇼츠 긴급 마감</button>
+          <button type="button" class="hud-btn" data-event="bug-hunt">🚨 버그 수색 작전</button>
+          <button type="button" class="hud-btn" data-event="snack-time">🐟 전 사원 간식 타임</button>
+        </div>
+
+        <button type="button" class="hud-btn btn-warm" id="btnCinema" aria-label="사옥 시네마 컷신 열기">🎬 사옥 시네마</button>
+        <button type="button" class="hud-btn" id="btnFit" aria-label="화면 맞춤">화면 맞춤</button>
+        <button type="button" class="hud-btn" id="btnSound" aria-label="효과음 전환" aria-pressed="false">🔇</button>
+      </div>
+    </header>
+
+    <!-- Main 60fps Canvas World -->
+    <main class="canvas-stage" id="canvasStage">
+      <canvas id="officeCanvas" aria-label="JHJ 냥이 사옥 미니어처 오피스 캔버스"></canvas>
+
+      <!-- Subtle Toast & Proximity Prompt -->
+      <div class="toast-banner hidden" id="toastBanner" role="status" aria-live="polite"></div>
+      <div class="interact-hint hidden" id="interactHint" role="status">
+        <span id="interactText">Space / E 키로 상호작용하기</span>
+      </div>
+
+      <!-- Cat Employee ID Card / Furniture Info Card -->
+      <aside class="mini-card hidden" id="infoCard" aria-label="고양이 사원증 및 가구 정보 카드">
+        <div class="mini-card-head">
+          <div>
+            <span class="mini-kind" id="cardKind">냥이 사원증</span>
+            <h2 id="cardTitle">ToyBot</h2>
+          </div>
+          <button type="button" class="icon-close" id="btnCloseCard" aria-label="정보 카드 닫기">✕</button>
+        </div>
+        <div class="mini-card-body" id="cardBody"></div>
+      </aside>
+
+      <!-- Tycoon Build Mode Bottom Shop Dock (Real Nano Banana Thumbnails) -->
+      <section class="build-dock hidden" id="buildDock" aria-label="가구 꾸미기 상점 도크">
+        <div class="build-toolbar">
+          <div class="build-tools">
+            <span class="build-title">🛠️ 고양이 사옥 인테리어 샵</span>
+            <button type="button" class="hud-btn is-active" id="toolPlace" data-tool="place">배치</button>
+            <button type="button" class="hud-btn" id="toolMove" data-tool="move">이동</button>
+            <button type="button" class="hud-btn" id="toolRotate">회전 (R)</button>
+            <button type="button" class="hud-btn" id="toolRemove" data-tool="remove">철거</button>
+          </div>
+          <div class="build-tools">
+            <span class="build-hint" id="buildHint">원하는 가구를 고르고 빈 바닥을 클릭해 꾸며보세요!</span>
+            <button type="button" class="hud-btn" id="btnResetLayout">초기 배치 복원</button>
+            <button type="button" class="hud-btn btn-mint" id="btnBuildDone">완료</button>
+          </div>
+        </div>
+        <div class="catalog-strip" id="catalogStrip" role="listbox" aria-label="14종 고양이 가구 카탈로그"></div>
+      </section>
+
+      <!-- Zero-CDN Silent-Loop Cinematic Cutscene Corner Dock -->
+      <aside class="cutscene-dock hidden" id="cutsceneDock" aria-label="사옥 시네마 컷신 카드" data-testid="cutscene-card"></aside>
+    </main>
+
+    <!-- Zero-CDN Silent-Loop Cinematic Cutscene Theater Modal -->
+    <div class="cutscene-modal-backdrop hidden" id="cutsceneModalBackdrop" data-testid="cutscene-modal-backdrop"></div>
+  </div>
+</body>
+</html>

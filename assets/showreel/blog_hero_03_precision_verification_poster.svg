@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0C1520"/>
+      <stop offset="100%" stop-color="#152436"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="48%" r="55%">
+      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0E1621" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <rect width="960" height="540" fill="url(#halo)"/>
+  <g stroke="rgba(148,163,184,0.09)" stroke-width="1">
+    <line x1="0" y1="108" x2="960" y2="108"/><line x1="0" y1="216" x2="960" y2="216"/>
+    <line x1="0" y1="324" x2="960" y2="324"/><line x1="0" y1="432" x2="960" y2="432"/>
+    <line x1="160" y1="0" x2="160" y2="540"/><line x1="320" y1="0" x2="320" y2="540"/>
+    <line x1="480" y1="0" x2="480" y2="540"/><line x1="640" y1="0" x2="640" y2="540"/>
+    <line x1="800" y1="0" x2="800" y2="540"/>
+  </g>
+
+  <!-- Left & Center: Dual SOP Document Plates under Laser Diff Scan -->
+  <rect x="52" y="54" width="268" height="432" rx="18" fill="#101C2C" stroke="#38BDF8" stroke-width="2.5"/>
+  <rect x="80" y="92" width="124" height="14" rx="7" fill="#38BDF8" opacity="0.85"/>
+  <rect x="80" y="128" width="212" height="10" rx="5" fill="#475569"/>
+  <rect x="80" y="154" width="188" height="10" rx="5" fill="#475569"/>
+  <rect x="80" y="188" width="212" height="32" rx="8" fill="rgba(56,189,248,0.18)" stroke="#38BDF8" stroke-width="1.5"/>
+  <rect x="80" y="240" width="196" height="10" rx="5" fill="#475569"/>
+  <rect x="80" y="266" width="212" height="10" rx="5" fill="#475569"/>
+  <rect x="80" y="298" width="212" height="32" rx="8" fill="rgba(245,158,11,0.18)" stroke="#F59E0B" stroke-width="1.5"/>
+  <rect x="80" y="352" width="166" height="10" rx="5" fill="#475569"/>
+  <rect x="80" y="378" width="198" height="10" rx="5" fill="#475569"/>
+
+  <rect x="346" y="54" width="268" height="432" rx="18" fill="#101C2C" stroke="#2DD4BF" stroke-width="2.5"/>
+  <rect x="374" y="92" width="142" height="14" rx="7" fill="#2DD4BF" opacity="0.85"/>
+  <rect x="374" y="128" width="212" height="10" rx="5" fill="#475569"/>
+  <rect x="374" y="154" width="188" height="10" rx="5" fill="#475569"/>
+  <rect x="374" y="188" width="212" height="32" rx="8" fill="rgba(45,212,191,0.20)" stroke="#2DD4BF" stroke-width="1.5"/>
+  <rect x="374" y="240" width="204" height="10" rx="5" fill="#475569"/>
+  <rect x="374" y="266" width="180" height="10" rx="5" fill="#475569"/>
+  <rect x="374" y="298" width="212" height="32" rx="8" fill="rgba(45,212,191,0.20)" stroke="#2DD4BF" stroke-width="1.5"/>
+  <rect x="374" y="352" width="196" height="10" rx="5" fill="#475569"/>
+  <rect x="374" y="378" width="154" height="10" rx="5" fill="#475569"/>
+
+  <!-- Precision Optical Scan Beam -->
+  <rect x="36" y="190" width="594" height="28" fill="rgba(56,189,248,0.12)"/>
+  <line x1="36" y1="204" x2="630" y2="204" stroke="#38BDF8" stroke-width="3"/>
+
+  <!-- Right Column: Cryptographic Hash Seal & 8-Gate Pass Matrix -->
+  <rect x="646" y="54" width="262" height="248" rx="18" fill="#101C2C" stroke="#2A3B4F" stroke-width="2"/>
+  <g transform="translate(777, 178)">
+    <circle cx="0" cy="0" r="88" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="8 7" opacity="0.7"/>
+    <path d="M0,-66 L54,-44 L54,8 C54,44 30,66 0,78 C-30,66 -54,44 -54,8 L-54,-44 Z" fill="rgba(45,212,191,0.16)" stroke="#2DD4BF" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M-24,4 L-6,22 L28,-16" fill="none" stroke="#2DD4BF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <rect x="646" y="324" width="262" height="162" rx="18" fill="#101C2C" stroke="#2A3B4F" stroke-width="2"/>
+  <g transform="translate(674, 352)">
+    <rect x="0" y="0" width="44" height="44" rx="10" fill="rgba(45,212,191,0.22)" stroke="#2DD4BF" stroke-width="2"/>
+    <rect x="54" y="0" width="44" height="44" rx="10" fill="rgba(45,212,191,0.22)" stroke="#2DD4BF" stroke-width="2"/>
+    <rect x="108" y="0" width="44" height="44" rx="10" fill="rgba(45,212,191,0.22)" stroke="#2DD4BF" stroke-width="2"/>
+    <rect x="162" y="0" width="44" height="44" rx="10" fill="rgba(45,212,191,0.22)" stroke="#2DD4BF" stroke-width="2"/>
+    <rect x="0" y="56" width="44" height="44" rx="10" fill="rgba(45,212,191,0.22)" stroke="#2DD4BF" stroke-width="2"/>
+    <rect x="54" y="56" width="44" height="44" rx="10" fill="rgba(45,212,191,0.22)" stroke="#2DD4BF" stroke-width="2"/>
+    <rect x="108" y="56" width="44" height="44" rx="10" fill="rgba(45,212,191,0.22)" stroke="#2DD4BF" stroke-width="2"/>
+    <rect x="162" y="56" width="44" height="44" rx="10" fill="rgba(245,158,11,0.25)" stroke="#F59E0B" stroke-width="2"/>
+  </g>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#171311"/>
+      <stop offset="100%" stop-color="#271E17"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="52%" cy="48%" r="55%">
+      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <rect width="960" height="540" fill="url(#glow)"/>
+  <g stroke="rgba(148,163,184,0.09)" stroke-width="1">
+    <line x1="0" y1="108" x2="960" y2="108"/><line x1="0" y1="216" x2="960" y2="216"/>
+    <line x1="0" y1="324" x2="960" y2="324"/><line x1="0" y1="432" x2="960" y2="432"/>
+    <line x1="160" y1="0" x2="160" y2="540"/><line x1="320" y1="0" x2="320" y2="540"/>
+    <line x1="480" y1="0" x2="480" y2="540"/><line x1="640" y1="0" x2="640" y2="540"/>
+    <line x1="800" y1="0" x2="800" y2="540"/>
+  </g>
+
+  <g transform="translate(130, 74)">
+    <polygon points="350,36 664,194 350,352 36,194" fill="rgba(245,158,11,0.10)" stroke="#F59E0B" stroke-width="3.5"/>
+    <polygon points="350,94 568,194 350,294 132,194" fill="rgba(45,212,191,0.10)" stroke="#2DD4BF" stroke-width="2.5"/>
+    <circle cx="350" cy="194" r="24" fill="#F59E0B" opacity="0.9"/>
+    <circle cx="232" cy="146" r="15" fill="#2DD4BF"/>
+    <circle cx="468" cy="146" r="15" fill="#38BDF8"/>
+    <circle cx="232" cy="242" r="15" fill="#38BDF8"/>
+    <circle cx="468" cy="242" r="15" fill="#2DD4BF"/>
+    <line x1="246" y1="152" x2="328" y2="184" stroke="#94A3B8" stroke-width="2.5" stroke-dasharray="5 5"/>
+    <line x1="454" y1="152" x2="372" y2="184" stroke="#94A3B8" stroke-width="2.5" stroke-dasharray="5 5"/>
+    <line x1="246" y1="236" x2="328" y2="204" stroke="#94A3B8" stroke-width="2.5" stroke-dasharray="5 5"/>
+    <line x1="454" y1="236" x2="372" y2="204" stroke="#94A3B8" stroke-width="2.5" stroke-dasharray="5 5"/>
+  </g>
+</svg>

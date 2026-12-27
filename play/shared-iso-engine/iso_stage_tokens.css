@@ -1,0 +1,119 @@
+/* ==========================================================================
+   JHJ Toy Labs — Shared Isometric Diorama Design Tokens (Zero-CDN)
+   Reusable across Toy Labs #1 (Bot Town), #2 (Home Map), #3 (Pharma Mystery)
+   ========================================================================== */
+
+:root,
+[data-theme="day"] {
+  /* Architectural Model Paper Palette */
+  --iso-bg: #f6f4ef;
+  --iso-bg-grid: rgba(138, 127, 109, 0.14);
+  --iso-surface: #ffffff;
+  --iso-surface-soft: #f0ece3;
+  --iso-surface-elevated: rgba(255, 255, 255, 0.94);
+  --iso-wall: #eae4d7;
+  --iso-wall-left: #ddd5c3;
+  --iso-wall-right: #cfc5b0;
+  --iso-wall-stroke: #b5a992;
+  --iso-border: #d8d0c0;
+  --iso-border-strong: #b6ab96;
+
+  /* Ink & Typography */
+  --iso-ink: #1e242b;
+  --iso-ink-soft: #4c5664;
+  --iso-ink-muted: #6e7784;
+
+  /* Semantic Status Tokens */
+  --iso-accent: #2563eb;
+  --iso-accent-soft: #dbeafe;
+  --iso-ok: #15803d;
+  --iso-ok-bg: #dcfce7;
+  --iso-scoped: #1d4ed8;
+  --iso-scoped-bg: #dbeafe;
+  --iso-warn: #b45309;
+  --iso-warn-bg: #fef3c7;
+  --iso-fail: #b91c1c;
+  --iso-fail-bg: #fee2e2;
+  --iso-gold: #ca8a04;
+  --iso-gold-bg: #fef9c3;
+
+  /* Elevation & Glow */
+  --iso-shadow-sm: 0 2px 6px rgba(30, 36, 43, 0.08);
+  --iso-shadow-md: 0 8px 24px rgba(30, 36, 43, 0.12);
+  --iso-shadow-lg: 0 16px 40px rgba(30, 36, 43, 0.18);
+  --iso-led-glow: none;
+  --iso-focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.45);
+
+  /* Typography Stacks (100% Local / Zero-CDN) */
+  --iso-font-sans: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --iso-font-mono: "Cascadia Code", "Consolas", "D2Coding", ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii & Motion */
+  --iso-radius-sm: 6px;
+  --iso-radius-md: 10px;
+  --iso-radius-lg: 14px;
+  --iso-radius-pill: 999px;
+  --iso-transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --iso-transition-stage: 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="night"] {
+  /* Precision Dark Ops Console Palette */
+  --iso-bg: #0f172a;
+  --iso-bg-grid: rgba(148, 163, 184, 0.11);
+  --iso-surface: #1e293b;
+  --iso-surface-soft: #162033;
+  --iso-surface-elevated: rgba(15, 23, 42, 0.92);
+  --iso-wall: #263449;
+  --iso-wall-left: #1c283a;
+  --iso-wall-right: #152030;
+  --iso-wall-stroke: #475569;
+  --iso-border: #334155;
+  --iso-border-strong: #475569;
+
+  --iso-ink: #f1f5f9;
+  --iso-ink-soft: #cbd5e1;
+  --iso-ink-muted: #94a3b8;
+
+  --iso-accent: #60a5fa;
+  --iso-accent-soft: rgba(59, 130, 246, 0.2);
+  --iso-ok: #4ade80;
+  --iso-ok-bg: rgba(34, 197, 94, 0.18);
+  --iso-scoped: #60a5fa;
+  --iso-scoped-bg: rgba(59, 130, 246, 0.22);
+  --iso-warn: #fbbf24;
+  --iso-warn-bg: rgba(245, 158, 11, 0.2);
+  --iso-fail: #f87171;
+  --iso-fail-bg: rgba(239, 68, 68, 0.22);
+  --iso-gold: #facc15;
+  --iso-gold-bg: rgba(234, 179, 8, 0.22);
+
+  --iso-shadow-sm: 0 2px 8px rgba(2, 6, 23, 0.45);
+  --iso-shadow-md: 0 10px 28px rgba(2, 6, 23, 0.6);
+  --iso-shadow-lg: 0 18px 46px rgba(2, 6, 23, 0.72);
+  --iso-led-glow: drop-shadow(0 0 6px rgba(96, 165, 250, 0.65));
+  --iso-focus-ring: 0 0 0 3px rgba(96, 165, 250, 0.55);
+}
+
+/* Global Accessible Focus & Reduced Motion */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--iso-focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-theme="day"],
+  [data-theme="night"] {
+    --iso-transition-fast: 0ms linear;
+    --iso-transition-stage: 0ms linear;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

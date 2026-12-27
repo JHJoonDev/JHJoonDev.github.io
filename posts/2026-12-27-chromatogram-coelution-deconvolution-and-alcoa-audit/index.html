@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; frame-src 'self'; connect-src 'none'; font-src 'self' data:; base-uri 'self'; form-action 'none'">
+  <title>겹친 크로마토그램 피크는 왜 수동 적분 논란을 부르는가: Multi-EMG 분리 경계와 FDA·EMA ALCOA+ 감사 추적 규칙 · JHJoon</title>
+  <meta name="description" content="HPLC·UHPLC 유연물질 시험에서 공용출 숄더 피크가 수동 적분 분쟁으로 번지는 물리적 원인을 15,000파형 Multi-EMG 벤치마크와 FDA·EMA 30건 ALCOA+ 규제 집행 사례로 대조하고, 브라우저에서 직접 분리도·노이즈·감사 추적 규칙을 실험하는 인터랙티브 도구를 정리합니다.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#FAF9F6">
+  <link rel="canonical" href="https://jhjoondev.github.io/posts/2026-12-27-chromatogram-coelution-deconvolution-and-alcoa-audit/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="JHJoon — Playable Tech Notes" href="../../rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="JHJoon">
+  <meta property="og:title" content="겹친 크로마토그램 피크는 왜 수동 적분 논란을 부르는가: Multi-EMG 분리 경계와 FDA·EMA ALCOA+ 감사 추적 규칙 · JHJoon">
+  <meta property="og:description" content="HPLC·UHPLC 유연물질 시험에서 공용출 숄더 피크가 수동 적분 분쟁으로 번지는 물리적 원인을 15,000파형 Multi-EMG 벤치마크와 FDA·EMA 30건 ALCOA+ 규제 집행 사례로 대조하고, 브라우저에서 직접 분리도·노이즈·감사 추적 규칙을 실험하는 인터랙티브 도구를 정리합니다.">
+  <meta property="og:url" content="https://jhjoondev.github.io/posts/2026-12-27-chromatogram-coelution-deconvolution-and-alcoa-audit/">
+  <meta property="og:image" content="https://jhjoondev.github.io/assets/og/2026-12-27-chromatogram-coelution-deconvolution-and-alcoa-audit.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="겹친 크로마토그램 피크는 왜 수동 적분 논란을 부르는가: Multi-EMG 분리 경계와 FDA·EMA ALCOA+ 감사 추적 규칙 · JHJoon">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="겹친 크로마토그램 피크는 왜 수동 적분 논란을 부르는가: Multi-EMG 분리 경계와 FDA·EMA ALCOA+ 감사 추적 규칙 · JHJoon">
+  <meta name="twitter:description" content="HPLC·UHPLC 유연물질 시험에서 공용출 숄더 피크가 수동 적분 분쟁으로 번지는 물리적 원인을 15,000파형 Multi-EMG 벤치마크와 FDA·EMA 30건 ALCOA+ 규제 집행 사례로 대조하고, 브라우저에서 직접 분리도·노이즈·감사 추적 규칙을 실험하는 인터랙티브 도구를 정리합니다.">
+  <meta name="twitter:image" content="https://jhjoondev.github.io/assets/og/2026-12-27-chromatogram-coelution-deconvolution-and-alcoa-audit.png">
+  <meta name="twitter:image:alt" content="겹친 크로마토그램 피크는 왜 수동 적분 논란을 부르는가: Multi-EMG 분리 경계와 FDA·EMA ALCOA+ 감사 추적 규칙 · JHJoon">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <script defer src="../../assets/theme_toggle.js"></script>
+  <script defer src="../../assets/coelution_audit_lab.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "겹친 크로마토그램 피크는 왜 수동 적분 논란을 부르는가: Multi-EMG 분리 경계와 FDA·EMA ALCOA+ 감사 추적 규칙",
+  "alternativeHeadline": "AMV·GMP QC·연구 QA 실무 관점에서 검증한 수직 분할·탄젠트 스킴·EM 디컨볼루션 오차와 글로벌 규제 집행 30건의 CDS 탐지 조건",
+  "description": "HPLC·UHPLC 유연물질 시험에서 공용출 숄더 피크가 수동 적분 분쟁으로 번지는 물리적 원인을 15,000파형 Multi-EMG 벤치마크와 FDA·EMA 30건 ALCOA+ 규제 집행 사례로 대조하고, 브라우저에서 직접 분리도·노이즈·감사 추적 규칙을 실험하는 인터랙티브 도구를 정리합니다.",
+  "image": [
+    "https://jhjoondev.github.io/assets/og/2026-12-27-chromatogram-coelution-deconvolution-and-alcoa-audit.png"
+  ],
+  "datePublished": "2026-12-27T17:30:00+09:00",
+  "dateModified": "2026-12-27T17:30:00+09:00",
+  "inLanguage": "ko-KR",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://jhjoondev.github.io/posts/2026-12-27-chromatogram-coelution-deconvolution-and-alcoa-audit/"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "JHJoon",
+    "url": "https://github.com/JHJoonDev"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "JHJoon",
+    "url": "https://jhjoondev.github.io/"
+  },
+  "keywords": "Chromatography, AMV, Data-Integrity, ALCOA-Plus, Pharma-QA"
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="../../index.html">
+        <span class="brand-name">JHJoon</span>
+        <span class="brand-sub">Pharma QA → Chemoinformatics &amp; AI Agent Builder · Playable Tech Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a class="nav-link" href="../../index.html">글 목록</a>
+        <a class="nav-link" href="../../arcade/index.html">장난감 오락실</a>
+        <a class="nav-link" href="../../museum/index.html">분자 박물관</a>
+        <a class="nav-link" href="../../rss.xml">RSS</a>
+        <a class="nav-link" href="https://github.com/JHJoonDev" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        
+        <button type="button" class="theme-btn" id="themeToggle" aria-label="라이트 다크 테마 전환" aria-pressed="false">다크 모드</button>
+      </nav>
+    </div>
+  </header>
+  <main id="mainContent" class="post-shell">
+    <article>
+      <header class="article-narrow post-header">
+        <p class="post-meta-line">
+          Bio × AI<span class="post-meta-sep" aria-hidden="true">·</span><time datetime="2026-12-27">2026-12-27</time><span class="post-meta-sep" aria-hidden="true">·</span>읽기 약 11분
+        </p>
+        <h1 class="post-title">겹친 크로마토그램 피크는 왜 수동 적분 논란을 부르는가: Multi-EMG 분리 경계와 FDA·EMA ALCOA+ 감사 추적 규칙</h1>
+        <p class="post-subtitle">AMV·GMP QC·연구 QA 실무 관점에서 검증한 수직 분할·탄젠트 스킴·EM 디컨볼루션 오차와 글로벌 규제 집행 30건의 CDS 탐지 조건</p>
+        <div class="post-utility-bar">
+          <div class="post-byline">
+            <span>JHJoon</span>
+            <span class="post-byline-role">Pharma QA → Chemoinformatics &amp; AI Agent Builder</span>
+          </div>
+          <div class="post-utility-actions">
+            <a class="post-utility-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjhjoondev.github.io%2Fposts%2F2026-12-27-chromatogram-coelution-deconvolution-and-alcoa-audit%2F" target="_blank" rel="noopener noreferrer">LinkedIn 공유 ↗</a>
+            <button type="button" class="post-utility-btn btn-copy-link" data-copy-url="https://jhjoondev.github.io/posts/2026-12-27-chromatogram-coelution-deconvolution-and-alcoa-audit/" data-default-label="링크 복사">링크 복사</button>
+          </div>
+        </div>
+      </header>
+      
+    <style>:root { --coel-design-pack: "web-swiss-grid"; }</style>
+    <section class="stage-breakout coel-widget-section" id="coelutionAuditLab" aria-label="크로마토그램 공용출 피크 분리 및 ALCOA+ 감사 추적 시뮬레이터">
+      <div class="coel-head">
+        <div class="coel-kicker-row">
+          <span class="coel-red-module" aria-hidden="true"></span>
+          <span class="coel-kicker">01 · 크로마토그래피 공용출과 ALCOA+ 감사 추적</span>
+        </div>
+        <h2 class="coel-title">공용출(Co-elution) 피크 적분 오차 · ALCOA+ 감사 추적 시뮬레이터</h2>
+        <p class="coel-summary-line">분리도(Rs)·꼬리끌림(τ/σ)·유연물질 면적비·노이즈를 조정해 수직 분할·탄젠트 스킴·Multi-EMG 디컨볼루션 오차와 CDS 감사 추적 적발 조건을 실시간으로 대조합니다.</p>
+      </div>
+
+      <div class="coel-controls-top">
+        <div class="audit-tablist" role="tablist" aria-label="시뮬레이터 및 근거 원장 전환">
+          <button type="button" class="audit-tab" id="coeltab-sim" role="tab" aria-selected="true" aria-controls="coelpanel-sim" data-coel-tab="sim">01 인터랙티브 적분 · 감사 추적 시뮬레이터</button>
+          <button type="button" class="audit-tab" id="coeltab-bench" role="tab" aria-selected="false" aria-controls="coelpanel-bench" data-coel-tab="bench" tabindex="-1">02 15,000파형 벤치마크 · FDA/EMA 사례 원장</button>
+        </div>
+        <div class="coel-presets" role="group" aria-label="대표 시나리오 프리셋">
+          <button type="button" class="coel-preset-btn" data-coel-preset="baseline" aria-pressed="false">완전 분리 (Rs 1.55)</button>
+          <button type="button" class="coel-preset-btn" data-coel-preset="shoulder" aria-pressed="true">꼬리끌림 숄더 은폐 (Rs 0.85)</button>
+          <button type="button" class="coel-preset-btn" data-coel-preset="trace" aria-pressed="false">미량 1.0% 유연물질</button>
+          <button type="button" class="coel-preset-btn" data-coel-preset="lowSnr" aria-pressed="false">고노이즈 한계 (SNR &lt; 10)</button>
+        </div>
+      </div>
+
+      <div id="coelLiveStatus" class="sr-only" role="status" aria-live="polite"></div>
+
+      <!-- Panel 1: Interactive Simulator -->
+      <div class="coel-panel" id="coelpanel-sim" role="tabpanel" aria-labelledby="coeltab-sim" data-coel-panel="sim">
+        <div class="coel-slider-grid" aria-label="크로마토그램 파라미터 슬라이더">
+          <label class="coel-slider-item" for="coelRsSlider">
+            <span class="coel-slider-head"><span>분리도 (Rs)</span><strong id="coelRsVal" class="coel-num">Rs 0.85</strong></span>
+            <input type="range" id="coelRsSlider" class="coel-range" min="0.55" max="1.65" step="0.05" value="0.85">
+          </label>
+          <label class="coel-slider-item" for="coelTailSlider">
+            <span class="coel-slider-head"><span>주성분 꼬리끌림 (τ/σ)</span><strong id="coelTailVal" class="coel-num">0.70</strong></span>
+            <input type="range" id="coelTailSlider" class="coel-range" min="0.00" max="1.80" step="0.10" value="0.70">
+          </label>
+          <label class="coel-slider-item" for="coelImpSlider">
+            <span class="coel-slider-head"><span>유연물질 면적비</span><strong id="coelImpVal" class="coel-num">3.0%</strong></span>
+            <input type="range" id="coelImpSlider" class="coel-range" min="0.5" max="15.0" step="0.5" value="3.0">
+          </label>
+          <label class="coel-slider-item" for="coelNoiseSlider">
+            <span class="coel-slider-head"><span>기저선 노이즈 RMS</span><strong id="coelNoiseVal" class="coel-num">0.12%</strong></span>
+            <input type="range" id="coelNoiseSlider" class="coel-range" min="0.05" max="1.50" step="0.05" value="0.12">
+          </label>
+        </div>
+
+        <div class="coel-overlay-bar" role="group" aria-label="곡선 오버레이 표시">
+          <span class="coel-overlay-title">오버레이 표시</span>
+          <label class="coel-check"><input type="checkbox" id="coelShowDrop" checked><span>수직 분할선</span></label>
+          <label class="coel-check"><input type="checkbox" id="coelShowSkim" checked><span>탄젠트 스킴 접선</span></label>
+          <label class="coel-check"><input type="checkbox" id="coelShowEm" checked><span>Multi-EMG 분리 곡선</span></label>
+        </div>
+
+        <div id="coelVerdictLine" class="coel-verdict-line">시뮬레이션을 계산하는 중입니다.</div>
+
+        <div class="coel-viz-wrap">
+          <svg id="coelChromSvg" class="coel-svg" viewBox="0 0 760 310" role="img" aria-label="주성분과 유연물질 공용출 크로마토그램 및 적분 분할선 비교"></svg>
+          <svg id="coelResidSvg" class="coel-svg coel-svg-resid" viewBox="0 0 760 104" role="img" aria-label="1피크 모델 잔차와 2-EMG 모델 잔차 및 2시그마 노이즈 대역"></svg>
+        </div>
+
+        <div class="coel-table-wrap">
+          <table class="coel-table" aria-label="적분 방식별 유연물질 면적 오차 비교">
+            <thead>
+              <tr>
+                <th scope="col">적분 방식</th>
+                <th scope="col" class="coel-num">참값 면적</th>
+                <th scope="col" class="coel-num">추정 면적</th>
+                <th scope="col" class="coel-num">상대 오차</th>
+                <th scope="col">실무 판정</th>
+              </tr>
+            </thead>
+            <tbody id="coelMetricsBody"></tbody>
+          </table>
+        </div>
+
+        <!-- ALCOA+ CDS Audit Trail Simulator -->
+        <div class="coel-audit-block">
+          <div class="coel-audit-head">
+            <span class="coel-kicker">ALCOA+ CDS 감사 추적 시뮬레이터 (4대 탐지 규칙)</span>
+            <p class="coel-audit-sub">수동 적분·권한 설정 조건을 토글하면 FDA·EMA 30건 규제 집행 사례에 매핑된 결정론적 탐지 규칙이 즉시 동작합니다.</p>
+          </div>
+          <div class="coel-rule-toggles" role="group" aria-label="ALCOA+ 감사 추적 위반 시나리오 토글">
+            <label class="coel-rule-toggle"><input type="checkbox" id="coelRuleMi01"><span><strong>규칙 01</strong> 미검증 RT 구간 적분 억제(Inhibit Integration) 추가</span></label>
+            <label class="coel-rule-toggle"><input type="checkbox" id="coelRuleMi02" checked><span><strong>규칙 02</strong> OOS→PASS 3회 이상 반복 재적분 / Skim 사후 전환</span></label>
+            <label class="coel-rule-toggle"><input type="checkbox" id="coelRuleMi03"><span><strong>규칙 03</strong> 수동 적분 플래그(MM) 미표기 종이 출력물 출하 검토</span></label>
+            <label class="coel-rule-toggle"><input type="checkbox" id="coelRuleMi04"><span><strong>규칙 04</strong> QC 분석자 무제한 메서드 편집 권한 허용</span></label>
+          </div>
+          <div id="coelAuditVerdict" class="coel-audit-verdict">CDS 감사 추적 판정 계산 중</div>
+          <div id="coelAuditTriggers" class="coel-audit-triggers"></div>
+        </div>
+      </div>
+
+      <!-- Panel 2: 15,000-Waveform Benchmark & Real Enforcement Ledger -->
+      <div class="coel-panel coel-panel-bench" id="coelpanel-bench" role="tabpanel" aria-labelledby="coeltab-bench" data-coel-panel="bench" hidden>
+        <div class="coel-ledger-block">
+          <h3 class="coel-subhead">15,000개 합성 파형 벤치마크 요약 (엔진 오류 0건)</h3>
+          <div class="coel-table-wrap">
+            <table class="coel-table">
+              <thead>
+                <tr>
+                  <th scope="col">방법</th>
+                  <th scope="col" class="coel-num">전체 중앙 오차</th>
+                  <th scope="col" class="coel-num">주성분 오차</th>
+                  <th scope="col" class="coel-num">숨은 미량 재현율 (SNR≥25)</th>
+                  <th scope="col" class="coel-num">재현율 (SNR&lt;25)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Multi-EMG 디컨볼루션</td>
+                  <td class="coel-num">0.520%</td>
+                  <td class="coel-num">0.052%</td>
+                  <td class="coel-num">80.6% (단일 숄더 95.2%)</td>
+                  <td class="coel-num">55.8%</td>
+                </tr>
+                <tr>
+                  <td>수직 분할 (AsLS 기저선)</td>
+                  <td class="coel-num">100.0%</td>
+                  <td class="coel-num">1.420%</td>
+                  <td class="coel-num">1.6% (127/7,726)</td>
+                  <td class="coel-num">1.3%</td>
+                </tr>
+                <tr>
+                  <td>탄젠트 스킴 (AsLS 기저선)</td>
+                  <td class="coel-num">100.0%</td>
+                  <td class="coel-num">1.469%</td>
+                  <td class="coel-num">1.6% (127/7,726)</td>
+                  <td class="coel-num">1.3%</td>
+                </tr>
+                <tr>
+                  <td>수직 분할 (참 기저선)</td>
+                  <td class="coel-num">100.0%</td>
+                  <td class="coel-num">0.504%</td>
+                  <td class="coel-num">2.5% (194/7,726)</td>
+                  <td class="coel-num">2.1%</td>
+                </tr>
+                <tr>
+                  <td>탄젠트 스킴 (참 기저선)</td>
+                  <td class="coel-num">100.0%</td>
+                  <td class="coel-num">0.592%</td>
+                  <td class="coel-num">2.5% (194/7,726)</td>
+                  <td class="coel-num">2.1%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="coel-note">주: 공동 Legendre+리플 기저선 결합 적합의 중앙 부호 면적 편향은 0.0001%(단독 AsLS 1.503%, airPLS 0.297%). 단, 3중 중첩(triple) 계층 재현율은 39.0%, 단일 피크 과적합률은 2.06%로 물리적 분리를 대체할 수 없습니다.</p>
+        </div>
+
+        <div class="coel-ledger-block">
+          <h3 class="coel-subhead">FDA·EMA 수동 적분 ALCOA+ 규제 집행 원장 (2019–2026)</h3>
+          <div class="coel-table-wrap">
+            <table class="coel-table">
+              <thead>
+                <tr>
+                  <th scope="col">사례</th>
+                  <th scope="col">문서 · 일자</th>
+                  <th scope="col">CDS · 법령</th>
+                  <th scope="col">핵심 적발 내용</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Grupo Quimico SRL</td>
+                  <td>FDA WL #674010 (2024-04-30)</td>
+                  <td>HPLC · 21 CFR 211.194(a), 211.68(b)</td>
+                  <td>SOP 없는 수동 적분, 종이 출력물 수동 적분 표식 누락, 미처리 OOS 주입 누락</td>
+                </tr>
+                <tr>
+                  <td>Unipack LLC</td>
+                  <td>FDA WL #716621 (2025-12-19)</td>
+                  <td>HPLC · 21 CFR 211.192, 211.194(a), 211.160(b)</td>
+                  <td>근거 없는 수동 적분, 미지 유연물질 미조사, 미검증 RT 구간 Inhibit Integration</td>
+                </tr>
+                <tr>
+                  <td>Intas Pharmaceuticals</td>
+                  <td>FDA WL #652067 (2023-07-28)</td>
+                  <td>CDS · 21 CFR 211.194(a)</td>
+                  <td>QC 승인·SOP 없이 적분 이벤트 수동 추가 재처리</td>
+                </tr>
+                <tr>
+                  <td>FOIA 비공개 완제 제조소</td>
+                  <td>FDA Form 483 Media 193887</td>
+                  <td>Chromeleon 7.3.2 · 21 CFR 211.68(b)</td>
+                  <td>분석자 계정에 Restricted/Custom Ruleset 없이 2023.01~2026.03 기간 무제한 메서드 수정 권한 부여</td>
+                </tr>
+                <tr>
+                  <td>Sichuan New Hawk Biotech</td>
+                  <td>EMA EudraGMDP (2026-07-03)</td>
+                  <td>QC 시스템 · EU GMP Ch. 1, 4, 6</td>
+                  <td>품질시스템·데이터 무결성·QC 통제 결함으로 공급 금지 및 허가 제한</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+      <div class="article-narrow prose">
+        <p>제약 분석법 개발·밸리데이션(<code>AMV</code>)과 <code>GMP QC</code>·연구 <code>QA</code> 현장에서 <code>OOS</code>·일탈 조사 보고서를 검토하다 보면, 유독 판단이 팽팽하게 갈리는 지점이 있습니다. 바로 주성분 피크의 꼬리끌림(Tailing) 옆에 근접 유연물질 피크가 어깨(Shoulder)처럼 붙어 나오는 공용출(Co-elution) 크로마토그램입니다.</p>
+
+<p>자동 적분(Auto-Integration)에서는 주성분과 어깨 피크 사이에 뚜렷한 골짜기(Valley)가 생기지 않아 두 피크가 하나로 합쳐지거나, 반대로 미세한 노이즈 탓에 수직 분할(Drop Perpendicular)과 탄젠트 스킴(Tangent Skim) 사이에서 유연물질 면적이 몇 배씩 흔들립니다. 이때 분석자가 규격 적합 여부를 맞추려고 기저선(Baseline) 시작·종료점을 손으로 당기거나 특정 <code>RT</code> 구간에 적분 억제(<code>Inhibit Integration</code>)를 걸면, 분석법의 분리 한계 문제가 순식간에 <code>ALCOA+</code> 데이터 무결성 위반으로 번집니다.</p>
+
+<p>이번 글에서는 2019년부터 2026년 12월까지 공표된 FDA Warning Letter·Form 483과 EMA·MHRA 부적합 보고서 30건에서 반복된 수동 적분 위반 패턴을 정리하고, 문헌의 지수 수정 가우시안(<code>EMG</code>, Exponentially Modified Gaussian) 모델을 로컬 AI 코딩 에이전트와 함께 구현해 15,000개 합성 파형에서 검증한 분리 한계를 실무 <code>QA</code> 관점으로 기록했습니다. 위 인터랙티브 시뮬레이터에서 분리도(<code>Rs</code>), 주성분 꼬리끌림(<code>τ/σ</code>), 유연물질 면적비, 기저선 노이즈를 직접 움직여 수직 분할·탄젠트 스킴·<code>EM</code> 디컨볼루션의 면적 오차와 <code>CDS</code> 감사 추적 적발 조건을 바로 비교해 볼 수 있습니다.</p>
+
+<h2>1. 골짜기가 사라지는 순간: 수직 분할과 탄젠트 스킴이 무너지는 지점</h2>
+
+<p><code>HPLC</code>·<code>UHPLC</code> 유연물질 시험에서 <code>USP</code>·<code>EP</code> 분리도 <code>Rs</code>가 <code>1.5</code> 이상이면 두 피크가 기저선까지 깔끔하게 갈라집니다. 문제는 안정성 시험 도중 새로 자라나는 미량 분해산물이나 컬럼 열화로 꼬리끌림이 커진 배치에서 발생합니다. 주성분 대비 면적이 <code>0.5%~3.0%</code>에 불과한 유연물질 피크가 <code>Rs 0.70~1.05</code> 구간에 걸치면, 두 피크의 합곡선에서 국소 최솟값(Valley) 자체가 사라집니다.</p>
+
+<div class="table-block"><div class="table-scroll" tabindex="0" role="region" aria-label="표 (좁은 화면에서는 옆으로 밀어 보기)"><table><thead><tr><th>적분 방식</th><th>분할 원리</th><th>골짜기 존재 시 편향</th><th>골짜기 소실(숄더) 시 거동</th><th>실무 한계</th></tr></thead><tbody><tr><td>수직 분할(Drop Perpendicular)</td><td>두 정점 사이 최솟값에서 기저선까지 수직선 하강</td><td>주성분 꼬리 면적이 미량 유연물질 쪽으로 넘어가 과대 추정</td><td>별도 피크로 분할 불가(어깨 피크 미검출)</td><td>비대칭 면적비(주성분 95%+유연물질 5% 이하)에서 오차 확대</td></tr><tr><td>탄젠트 스킴(Tangent Skim)</td><td>골짜기에서 꼬리 피크 하단으로 접선을 그어 상부만 적분</td><td>접선이 직선으로 잘라내어 꼬리 피크 하부 면적을 과소 추정</td><td>골짜기가 없으면 접선 기준점 부재로 미검출</td><td>두 피크 크기가 비슷할수록 과소 오차 급증</td></tr><tr><td>Multi-EMG 디컨볼루션</td><td>복합 파형을 여러 개의 비대칭 <code>EMG</code> 성분과 기저선으로 동시 적합</td><td>꼬리끌림과 중첩 면적을 모델로 분리해 편향 최소화</td><td>골짜기가 없어도 1피크 적합 잔차(Residual)에서 숄더 신호 포착</td><td>3중 중첩이나 낮은 <code>SNR</code>(<code>&lt; 25</code>)에서는 정보량 한계로 미검출 증가</td></tr></tbody></table></div><p class="table-scroll-hint" aria-hidden="true">옆으로 밀어 표 전체 보기 →</p></div>
+
+<p>위 시뮬레이터에서 프리셋 <strong>꼬리끌림 숄더 은폐 (<code>Rs 0.85</code>)</strong>를 눌러 보면 이 차이가 한눈에 드러납니다. 주성분 꼬리끌림(<code>τ/σ = 0.70</code>) 위에 <code>3.0%</code> 유연물질 피크가 얹히면 합곡선에 골짜기가 거의 사라져 수직 분할과 탄젠트 스킴이 미량 성분을 놓치거나 크게 왜곡하지만, 1피크 모델의 잔차 곡선에는 노이즈 대역(<code>±2σ</code>)을 뚫고 올라오는 뚜렷한 양의 로브(Lobe)가 남습니다.</p>
+
+<h2>2. 15,000개 합성 파형 벤치마크: 잘 되는 구간과 실패하는 경계</h2>
+
+<p>직관에 기대지 않고 정량 경계를 확인하기 위해, 문헌의 오버플로 방지 <code>EMG</code> 커널(<code>erfcx</code> 스케일드 오차함수 분기)과 공동 기저선(Legendre 다항식 + 리플) 결합 적합 엔진을 AI 코딩 에이전트와 함께 구현해 시드 <code>0</code>~<code>14,999</code>의 15,000개 합성 파형(파형당 1,500샘플, 엔진 오류 0건, 결정론적 재현 1,000/1,000 일치, <code>mypy --strict</code> 44개 파일 통과, <code>pytest</code> 180건 통과, 변이 테스트 <code>mutmut</code> 96.2%)에서 회귀 검증을 돌렸습니다.</p>
+
+<div class="table-block"><div class="table-scroll" tabindex="0" role="region" aria-label="표 (좁은 화면에서는 옆으로 밀어 보기)"><table><thead><tr><th>방법</th><th>전체 성분 면적 중앙 오차</th><th>주성분 중앙 오차</th><th>유사 크기 쌍(Pair)</th><th>숨은 미량 성분 재현율(<code>SNR &gt;= 25</code>)</th><th>숨은 미량 재현율(<code>SNR &lt; 25</code>)</th></tr></thead><tbody><tr><td>Multi-EMG 디컨볼루션</td><td><code>0.520%</code></td><td><code>0.052%</code></td><td><code>0.39%</code></td><td><code>80.6%</code> (<code>6,226 / 7,726</code>)</td><td><code>55.8%</code></td></tr><tr><td>수직 분할(AsLS 기저선)</td><td><code>100.0%</code></td><td><code>1.420%</code></td><td><code>100.0%</code></td><td><code>1.6%</code> (<code>127 / 7,726</code>)</td><td><code>1.3%</code></td></tr><tr><td>탄젠트 스킴(AsLS 기저선)</td><td><code>100.0%</code></td><td><code>1.469%</code></td><td><code>100.0%</code></td><td><code>1.6%</code> (<code>127 / 7,726</code>)</td><td><code>1.3%</code></td></tr><tr><td>수직 분할(참 기저선)</td><td><code>100.0%</code></td><td><code>0.504%</code></td><td><code>100.0%</code></td><td><code>2.5%</code> (<code>194 / 7,726</code>)</td><td><code>2.1%</code></td></tr><tr><td>탄젠트 스킴(참 기저선)</td><td><code>100.0%</code></td><td><code>0.592%</code></td><td><code>100.0%</code></td><td><code>2.5%</code> (<code>194 / 7,726</code>)</td><td><code>2.1%</code></td></tr></tbody></table></div><p class="table-scroll-hint" aria-hidden="true">옆으로 밀어 표 전체 보기 →</p></div>
+
+<p>수치를 그대로 들여다보면 두 가지 사실이 분명해집니다.</p>
+
+<ul><li><strong>기저선 결합 적합과 단일 숄더 탐지의 효용</strong>: 드리프트나 리플이 섞인 미포화 파형 11,007건에서 단독 기저선 보정(<code>AsLS</code> 중앙 편향 <code>1.503%</code>, <code>airPLS</code> <code>0.297%</code>)은 피크 면적을 체계적으로 깎아 먹었지만, <code>EMG</code> 적합 안에 기저선을 함께 푼 모델은 중앙 부호 편향을 <code>0.0001%</code>(중앙 절대 오차 <code>0.0023%</code>)까지 낮췄습니다. 또한 단일 숄더 계층(<code>shoulder</code>, <code>n = 6,131</code>)에서 <code>SNR &gt;= 25</code> 기준 숨은 성분 재현율은 <code>95.2%</code>, 숨은 공용출 경보(Hidden Co-Signal Alert)의 정밀도는 <code>97.2%</code>(재현율 <code>86.1%</code>)를 기록했습니다.</li><li><strong>초기 목표 미달과 수학적 정보 한계</strong>: 처음 잡았던 공격적 기준(전체 성분 중앙 오차 <code>&lt; 0.25%</code>, 전체 숨은 미량 재현율 <code>&gt;= 97.5%</code>)은 달성하지 못했습니다. 미검출 2,833건을 참 파라미터에서 다시 적합해 원인을 분해해 보니, 탐색 실패는 363건에 불과했고 1,704건은 <code>BIC</code>(베이지안 정보 기준) 자체가 적은 성분 수를 선호하는 <strong>정보량 한계</strong>였습니다. 특히 세 피크가 한꺼번에 겹친 3중 계층(<code>triple</code>, <code>n = 2,311</code>)에서는 재현율이 <code>39.0%</code>로 떨어졌고, 단일 피크(<code>null</code>, <code>n = 2,184</code>)에서도 <code>2.06%</code>는 가짜 성분을 추가하는 과적합이 발생했습니다.</li></ul>
+
+<p>이 결과는 현업 분석법 밸리데이션(<code>ICH Q2</code>) 원칙과 정확히 맞닿아 있습니다. 수학적 디컨볼루션은 <strong>기존 수직 분할·탄젠트 스킴이 놓친 숄더 이상 신호를 조기 경고하는 스크리닝·포렌식 도구</strong>로 쓸 때 가치가 크며, 최종 유연물질 정량 규격을 맞추는 수단으로 물리적 크로마토그래피 분리를 대체할 수는 없습니다.</p>
+
+<h2>3. FDA·EMA 30건 규제 집행에서 적발된 수동 적분 ALCOA+ 시그니처</h2>
+
+<p>그렇다면 실제 규제 실사에서는 크로마토그램 적분이 어디서 치명적 결함으로 이어졌을까요. 2019년부터 2026년 12월까지 공개된 30건의 글로벌 규제 집행 문서(FDA Warning Letter 21건, FDA Form 483 4건, UK MHRA 부적합 2건, EMA EudraGMDP 부적합 3건)를 점검해 보면, 규제 당국의 시선은 이미 종이 성적서(<code>CoA</code>)가 아니라 <strong><code>CDS</code> 데이터베이스와 감사 추적 로그</strong>로 옮겨 갔습니다.</p>
+
+<p>실제로 2026년 12월 기준 EMA EudraGMDP·UK MHRA 활성 부적합 보고서 89건 중 51건(<code>57%</code>)이 품질관리 실험실·<code>OOS</code>·안정성 시험(<code>EU GMP Chapter 6</code>) 위반과 연결되어 있었고, 2019~2026년 EudraGMDP 중대 부적합 72건 집계에서도 37건(<code>51.4%</code>)이 데이터 무결성 또는 컴퓨터화 시스템 결함을 지적받았습니다. 그중에서도 공용출·미지 피크와 직결되는 <strong>시그니처 1(적합 판정 유도 수동 적분)</strong> 대표 사례 5건은 현업 담당자라면 반드시 구조를 짚어 두어야 합니다.</p>
+
+<div class="table-block"><div class="table-scroll" tabindex="0" role="region" aria-label="표 (좁은 화면에서는 옆으로 밀어 보기)"><table><thead><tr><th>규제 사례</th><th>발행 기관 · 문서</th><th>대상 CDS · 법령</th><th>실사에서 적발된 구체적 결함</th></tr></thead><tbody><tr><td>Grupo Quimico SRL</td><td>FDA WL <code>#674010</code> (<code>2024-04-30</code>)</td><td>HPLC 전자 데이터 · <code>21 CFR 211.194(a), 211.68(b)</code></td><td>승인된 <code>SOP</code> 없이 수동 적분을 수행했고, <code>QU</code>가 검토한 종이 출력물에 수동 적분 표식이 누락되어 미처리 <code>OOS</code> 주입이 그대로 통과</td></tr><tr><td>Unipack LLC</td><td>FDA WL <code>#716621</code> (<code>2025-12-19</code>)</td><td>HPLC 시스템 · <code>21 CFR 211.192, 211.194(a), 211.160(b)</code></td><td>과학적 근거 없는 수동 적분, 미지 유연물질 피크 미적분·미조사, 검증된 시험법에 없는 <code>RT</code> 구간에 <code>Inhibit Peak Retention Time</code> 설정</td></tr><tr><td>Intas Pharmaceuticals</td><td>FDA WL <code>#652067</code> (<code>2023-07-28</code>)</td><td>크로마토그래피 CDS · <code>21 CFR 211.194(a)</code></td><td><code>QC</code> 경영진 승인 및 허용 조건·검토 <code>SOP</code> 없이 분석자가 적분 이벤트(Integration Events)를 수동 입력해 재처리</td></tr><tr><td>FOIA 비공개 완제 제조소</td><td>FDA Form 483 <code>Media ID 193887</code> (<code>2023.01~2026.03</code>)</td><td>Thermo Chromeleon 7.3.2 · <code>21 CFR 211.68(b)</code> 영역</td><td>일반 <code>QC</code> 분석자 역할(<code>User Type 2 - F1_Analyst</code>)에 <code>Restricted</code>/<code>Custom</code> Ruleset 잠금 없이 무제한 <code>Modify Processing Method</code> 권한을 <code>2023.01~2026.03</code> 기간 방치</td></tr><tr><td>Sichuan New Hawk Biotech</td><td>EMA EudraGMDP (<code>2026-07-03</code>, BASG/AGES)</td><td>QC 분석 시스템 · <code>EU GMP Ch. 1, 4, 6</code></td><td>품질시스템·데이터 무결성·<code>QC</code> 실험실 통제 복합 결함으로 공급 금지 및 품목허가 제한 조치</td></tr></tbody></table></div><p class="table-scroll-hint" aria-hidden="true">옆으로 밀어 표 전체 보기 →</p></div>
+
+<p>이 사례들을 소프트웨어 검증 규칙으로 번역하면, 사람이 수백 장의 종이 크로마토그램을 넘기며 찾지 않아도 <strong>4개의 결정론적 <code>CDS</code> 감사 규칙</strong>으로 출하 전 자동 탐지할 수 있습니다.</p>
+
+<ol><li><strong>규칙 01 · 미검증 적분 억제 구간 탐지 (<code>CRITICAL</code>)</strong>: 보이드 볼륨 이후 <code>RT</code> 구간에 적분 억제(<code>Inhibit Integration</code>) 이벤트가 들어갔는데, 해당 구간이 검증된 마스터 시험법 해시에 등록되어 있지 않으면 즉시 차단합니다(<code>21 CFR 211.160(b), 211.192</code>).</li><li><strong>규칙 02 · 적합 유도 반복 재적분 (<code>CRITICAL</code>)</strong>: 동일 주입에 대해 결과 버전이 3회 이상 생성되면서 초기 버전은 <code>OOS</code>·<code>OOT</code>였다가 최종 보고만 <code>PASS</code>로 바뀌었거나, 주입 후 <code>Valley-to-Valley</code>·<code>Tangent Skim</code> 모드를 사후 전환한 이력을 잡아냅니다(<code>21 CFR 211.194(a)</code>).</li><li><strong>규칙 03 · 수동 적분 플래그 누락 불일치 (<code>CRITICAL</code>)</strong>: <code>CDS</code> 동적 결과 메타데이터에 수동 적분 플래그나 피크 코드(<code>MM</code>)가 남아 있는데 전자서명 보고서 PDF에 수동 적분 표식이 빠져 있으면 출하 승인을 잠급니다.</li><li><strong>규칙 04 · 분석자 무제한 메서드 편집 권한 (<code>HIGH</code>)</strong>: 일반 <code>QC</code> 분석자 역할에 메서드 수정 권한이 열려 있으면서 Ruleset 제한(<code>Restricted</code>/<code>Custom</code>)이 꺼져 있으면 권한 직무 분리(<code>SoD</code>) 위반으로 경보를 띄웁니다(<code>21 CFR 211.68(b)</code>).</li></ol>
+
+<h2>4. 현업 QC·QA 관점에서 정리한 4단계 대응 기준</h2>
+
+<p>공용출 피크가 의심될 때 수학 도구와 규제 통제를 섞지 않고 역할을 분리하면 불필요한 일탈과 데이터 무결성 리스크를 함께 줄일 수 있습니다.</p>
+
+<ul><li><strong>01 물리적 분리 확보가 우선이다</strong>: <code>Rs &lt; 1.5</code>이거나 잔차 곡선에서 <code>±2σ</code>를 넘는 비대칭 숄더 경보가 반복되면, 수동 적분으로 숫자를 맞추려 들지 말고 컬럼 고정상·이동상 기울기·온도 조건을 재검토해 물리적 분리를 확보해야 합니다.</li><li><strong>02 디컨볼루션은 탐색·경보 보조로 한정한다</strong>: <code>Multi-EMG</code> 피팅과 잔차 분석은 기존 수직 분할·탄젠트 스킴이 놓치는 공용출 후보를 조기 포착하는 데 매우 유효하지만, 최종 구조·순도 확증은 반드시 <code>PDA</code> 스펙트럼 순도(Peak Purity), <code>LC-MS</code> <code>EIC</code> 및 표준품(Reference Standard) <code>RT</code> 대조로 마감해야 합니다.</li><li><strong>03 수동 적분은 Ruleset과 SOP 경계 안에서만 허용한다</strong>: <code>Waters Empower</code>, <code>Agilent OpenLab</code>, <code>Thermo Chromeleon</code> 등 <code>CDS</code>에서 <code>QC</code> 분석자의 무제한 메서드 수정과 비인가 <code>Inhibit Integration</code>을 기술적으로 잠그고, 불가피한 수동 적분은 사전 승인된 <code>SOP</code> 조건과 전자 사유 기재, 2인 검토를 필수화합니다.</li><li><strong>04 종이 출력물이 아닌 동적 전자 원본을 검토한다</strong>: <code>QA</code> 출하 검토 시 인쇄된 최종 크로마토그램만 보지 않고 <code>CDS</code> 동적 전자 원본, 결과 버전 이력, 4대 감사 규칙 이상 탐지 요약을 함께 확인해 기록의 원본성·완전성·일관성을 입증합니다.</li></ul>
+
+<p>---</p>
+
+<h3>참고 문헌 및 1차 규제 출처</h3>
+
+<ul><li>FDA Warning Letters: Grupo Quimico SRL (<code>#674010</code>, 2024-04-30), Unipack LLC (<code>#716621</code>, 2025-12-19), Intas Pharmaceuticals Limited (<code>#652067</code>, 2023-07-28)</li><li>FDA Form 483 (FOIA 공개): <code>Media ID 193887</code> (Thermo Scientific Chromeleon 7.3.2 권한·Ruleset 통제 관찰), <code>Media ID 111224</code> (Valley-to-Valley · Inhibit Integration 관찰)</li><li>EMA EudraGMDP Non-Compliance Report: Sichuan New Hawk Biotechnology Co. Ltd. (<code>INS-484650-105391479-21678300</code>, 2026-07-03, Austria BASG/AGES, <code>EU GMP Ch. 1, 4, 6</code>)</li><li>로컬 합성 파형 검증 데이터셋: 15,000개 합성 크로마토그램 파형(파형당 1,500샘플, 엔진 오류 0건, 단위 테스트 180건 통과, 변이 테스트 96.2%)</li></ul>
+        <footer class="post-end-meta">
+          <ul class="tag-row" aria-label="글 태그"><li class="tag-text">#Chromatography</li><li class="tag-text">#AMV</li><li class="tag-text">#Data-Integrity</li><li class="tag-text">#ALCOA-Plus</li><li class="tag-text">#Pharma-QA</li></ul>
+          <div class="post-bottom-share">
+          <span class="post-bottom-share-label">실증 데이터가 유용했다면 동료나 LinkedIn에 공유해 주세요.</span>
+          <div class="post-utility-actions">
+            <a class="post-utility-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjhjoondev.github.io%2Fposts%2F2026-12-27-chromatogram-coelution-deconvolution-and-alcoa-audit%2F" target="_blank" rel="noopener noreferrer">LinkedIn 공유 ↗</a>
+            <button type="button" class="post-utility-btn btn-copy-link" data-copy-url="https://jhjoondev.github.io/posts/2026-12-27-chromatogram-coelution-deconvolution-and-alcoa-audit/" data-default-label="링크 복사">링크 복사</button>
+          </div>
+        </div>
+        </footer>
+        <aside class="author-card" aria-label="저자 소개">
+          <span class="author-name">JHJoon · Pharma QA → Chemoinformatics &amp; AI Agent Builder</span>
+          <p class="author-bio">제약 분석법 개발(AMV)·GMP QC·연구 QA(Data Integrity) 실무 4년 뒤 화학정보학·불확실성 정량화·AI 엔지니어링으로 영역을 넓혔습니다. 집의 32GB 데스크탑 홈서버(RTX 2060 6GB)에서 로컬 AI 에이전트 팀과 함께 브라우저 공학 시뮬레이터(Toy-Labs), 실시간 오디오 DSP 도구(TempoStamp), 분석·품질 알고리즘 실측 기록을 검증 게이트로 확인하며 공개합니다.</p>
+        </aside>
+        <p class="back-home-link"><a href="../../index.html">← 전체 글 목록으로 돌아가기</a></p>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© 2026 JHJoon · Zero-CDN Static Playable Tech Blog</span>
+      <div class="footer-links">
+        <a href="../../arcade/index.html">장난감 오락실</a>
+        <a href="../../museum/index.html">분자 박물관</a>
+        <a href="../../rss.xml">RSS</a>
+        <a href="https://github.com/JHJoonDev" target="_blank" rel="noopener noreferrer">GitHub</a>
+        
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
