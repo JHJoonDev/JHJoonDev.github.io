@@ -1455,7 +1455,7 @@ const I18N = {
     convSrBody: '회의 슬라이드·화면 캡처의 민감정보를 복구 불가능하게 가리고, 사진 속 위치·기기 정보를 자동으로 삭제합니다.',
     convCcTitle: '시험성적서 · 허가문서 수치 대조기',
     convCcBody: '제출 전에 시험성적서와 허가문서의 소수점 자릿수·단위·누락 항목·기준 초과를 내 PC에서 자동 점검합니다.',
-    convTsTitle: 'TempoStamp — 리듬 · 박자 연습 도구',
+    convTsTitle: '리듬 · 박자 정확도 측정 미니툴',
     convTsBody: '마이크 권한이나 외부 업로드 없이 브라우저에서 바로 박자 정확도와 일관성을 확인합니다.',
     convAdTitle: 'AI 질문 전 민감정보 점검 — 오프라인 보안 스캐너',
     convAdBody: 'AI 코딩 도구 권한 점검, 외부 전송 차단, 작업 스냅샷 복원을 외부 통신 없이 내 PC에서만 실행합니다.',
@@ -1575,7 +1575,7 @@ const I18N = {
     convSrBody: 'Permanently hides sensitive parts of slides or captures and clears hidden photo location/device info.',
     convCcTitle: 'Certificate vs Filing Number Checker',
     convCcBody: 'Automatically verifies decimal places, units, missing rows, and spec limits locally before submission.',
-    convTsTitle: 'TempoStamp — Rhythm & Timing Practice Tool',
+    convTsTitle: 'Beat & Rhythm Precision Mini-Tool',
     convTsBody: 'Checks beat precision and consistency in your browser with no microphone permission or uploads.',
     convAdTitle: 'Pre-AI Privacy Check — Offline Config & Secret Scanner',
     convAdBody: 'Audits AI coding tools, blocks accidental leaks, and saves local workspace snapshots completely offline.',
@@ -1695,7 +1695,7 @@ const I18N = {
     convSrBody: 'スライドやキャプチャの機密部分を復元不可能に隠し、写真の位置・端末情報を削除します。',
     convCcTitle: '試験成績書・申請書の数値照合ツール',
     convCcBody: '提出前に桁数・単位・抜け漏れ・基準超過をローカルPCで自動確認します。',
-    convTsTitle: 'TempoStamp — リズム練習ツール',
+    convTsTitle: 'リズム精度チェックツール',
     convTsBody: 'マイク権限やアップロードなしで拍の精度をすぐ可視化します。',
     convAdTitle: 'AI質問前の機密チェック — オフライン設定スキャナー',
     convAdBody: 'AIツールの権限確認・流出防止・作業スナップショット復元を完全オフラインで実行します。',
@@ -1763,7 +1763,7 @@ const TOOLS = [
     descKey: 'tsDesc',
     convTitleKey: 'convTsTitle',
     convBodyKey: 'convTsBody',
-    publicUrl: 'https://tempo-stamp.pages.dev'
+    publicUrl: 'https://hyang-sanjo.com'
   },
   {
     id: 'aegisdock',

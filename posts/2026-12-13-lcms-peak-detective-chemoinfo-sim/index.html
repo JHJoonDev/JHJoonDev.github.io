@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#FAF9F6">
   <link rel="canonical" href="https://jhjoondev.github.io/posts/2026-12-13-lcms-peak-detective-chemoinfo-sim/">
   <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
-  <link rel="alternate" type="application/rss+xml" title="JHJoon — Playable Tech Notes" href="../../rss.xml">
+  <link rel="alternate" type="application/rss+xml" title="JHJoon — 제약 데이터·AI 검증 기술 노트" href="../../rss.xml">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="JHJoon">
   <meta property="og:title" content="미량 불순물 추리가 정반응 예측보다 어려운 이유: 브라우저로 옮긴 LC-MS 피크 탐정 시뮬레이터 · JHJoon">
@@ -65,11 +65,11 @@
     <div class="header-inner">
       <a class="brand-link" href="../../index.html">
         <span class="brand-name">JHJoon</span>
-        <span class="brand-sub">Pharma QA → Chemoinformatics &amp; AI Agent Builder · Playable Tech Notes</span>
+        <span class="brand-sub">Pharma QA · Chemoinformatics · AI Verification Engineering</span>
       </a>
       <nav class="site-nav" aria-label="주요 메뉴">
         <a class="nav-link" href="../../index.html">글 목록</a>
-        <a class="nav-link" href="../../arcade/index.html">장난감 오락실</a>
+        <a class="nav-link" href="../../arcade/index.html">실무 도구·시뮬레이터</a>
         <a class="nav-link" href="../../museum/index.html">분자 박물관</a>
         <a class="nav-link" href="../../rss.xml">RSS</a>
         <a class="nav-link" href="https://github.com/JHJoonDev" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
@@ -82,14 +82,14 @@
     <article>
       <header class="article-narrow post-header">
         <p class="post-meta-line">
-          Playable Toys · Bio × AI<span class="post-meta-sep" aria-hidden="true">·</span><time datetime="2026-12-13">2026-12-13</time><span class="post-meta-sep" aria-hidden="true">·</span>읽기 약 7분
+          인터랙티브 실무 도구·시뮬레이터 · 제약 데이터·CMC 무결성<span class="post-meta-sep" aria-hidden="true">·</span><time datetime="2026-12-13">2026-12-13</time><span class="post-meta-sep" aria-hidden="true">·</span>읽기 약 7분
         </p>
         <h1 class="post-title">미량 불순물 추리가 정반응 예측보다 어려운 이유: 브라우저로 옮긴 LC-MS 피크 탐정 시뮬레이터</h1>
         <p class="post-subtitle">단동위원소 M+2(3:1)·ΔDa 질량차·Carry-over 계보를 외부 서버 0건의 Zero-CDN 분석실로 구현한 기록</p>
         <div class="post-utility-bar">
           <div class="post-byline">
             <span>JHJoon</span>
-            <span class="post-byline-role">Pharma QA → Chemoinformatics &amp; AI Agent Builder</span>
+            <span class="post-byline-role">Pharma QA · Chemoinformatics &amp; AI Verification Engineer</span>
           </div>
           <div class="post-utility-actions">
             <a class="post-utility-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjhjoondev.github.io%2Fposts%2F2026-12-13-lcms-peak-detective-chemoinfo-sim%2F" target="_blank" rel="noopener noreferrer">LinkedIn 공유 ↗</a>
@@ -179,7 +179,7 @@
 
 <h2>함께 추가한 #02 Minitool Launchpad</h2>
 
-<p>이번 업데이트에서 장난감 오락실에는 두 번째 웹 장난감인 <strong><a href="../../play/02-minitool-launchpad/index.html">#02 ToyLabs 5-MiniTool Launchpad</a></strong>도 함께 올렸습니다. 백엔드 전송 없이 브라우저 안에서 바로 실행되는 5가지 초경량 업무 도구(<code>PasteForge</code> 마크다운 정리, <code>SlideRedact</code> 슬라이드 민감정보 가림·EXIF 제거, <code>CoA-CTD Diff</code> 시험성적서·허가문서 표 비교, <code>TempoStamp</code> 박자 히트맵, 설정 보안 점검)를 한 화면에 모아 둔 포털입니다.</p>
+<p>이번 업데이트에서 장난감 오락실에는 두 번째 웹 장난감인 <strong><a href="../../play/02-minitool-launchpad/index.html">#02 ToyLabs 5-MiniTool Launchpad</a></strong>도 함께 올렸습니다. 백엔드 전송 없이 브라우저 안에서 바로 실행되는 5가지 초경량 업무 도구(<code>PasteForge</code> 마크다운 정리, <code>SlideRedact</code> 슬라이드 민감정보 가림·EXIF 제거, <code>CoA-CTD Diff</code> 시험성적서·허가문서 표 비교, 박자 정확도 히트맵, 설정 보안 점검)를 한 화면에 모아 둔 포털입니다.</p>
 
 <p>위 분석실 창에서 <code>EP-01</code>부터 한 문제만 직접 풀어 보셔도, 왜 현업에서 &quot;크로마토그램만 봐서는 절반밖에 모른다&quot;고 말하는지 금방 감이 오실 겁니다. <a href="../../arcade/index.html">장난감 오락실</a>에서 <code>#01 고양이 사옥</code>, <code>#02 Minitool Launchpad</code>, <code>#03 LC-MS Peak Detective</code> 세 가지 장난감을 모두 바로 실행해 보실 수 있습니다.</p>
         <footer class="post-end-meta">
@@ -193,8 +193,8 @@
         </div>
         </footer>
         <aside class="author-card" aria-label="저자 소개">
-          <span class="author-name">JHJoon · Pharma QA → Chemoinformatics &amp; AI Agent Builder</span>
-          <p class="author-bio">제약 분석법 개발(AMV)·GMP QC·연구 QA(Data Integrity) 실무 4년 뒤 화학정보학·불확실성 정량화·AI 엔지니어링으로 영역을 넓혔습니다. 집의 32GB 데스크탑 홈서버(RTX 2060 6GB)에서 로컬 AI 에이전트 팀과 함께 브라우저 공학 시뮬레이터(Toy-Labs), 실시간 오디오 DSP 도구(TempoStamp), 분석·품질 알고리즘 실측 기록을 검증 게이트로 확인하며 공개합니다.</p>
+          <span class="author-name">JHJoon · Pharma QA · Chemoinformatics &amp; AI Verification Engineer</span>
+          <p class="author-bio">제약 분석법 개발(AMV)·GMP QC·연구 QA(Data Integrity) 4년 실무를 바탕으로 화학정보학, AI 품질 검증 파이프라인, 브라우저 기반 실무 시뮬레이터를 설계하고 검증합니다. 외부 서버 전송 없는(Zero-CDN) 인터랙티브 랩과 실측 기록을 직접 실행해 보실 수 있습니다.</p>
         </aside>
         <p class="back-home-link"><a href="../../index.html">← 전체 글 목록으로 돌아가기</a></p>
       </div>
@@ -204,7 +204,7 @@
     <div class="footer-inner">
       <span>© 2026 JHJoon · Zero-CDN Static Playable Tech Blog</span>
       <div class="footer-links">
-        <a href="../../arcade/index.html">장난감 오락실</a>
+        <a href="../../arcade/index.html">실무 도구·시뮬레이터</a>
         <a href="../../museum/index.html">분자 박물관</a>
         <a href="../../rss.xml">RSS</a>
         <a href="https://github.com/JHJoonDev" target="_blank" rel="noopener noreferrer">GitHub</a>
